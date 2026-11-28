@@ -414,10 +414,12 @@ namespace CombatSimulation.Core
             }
         }
 
-        // Stage 4. The target grid takes the ship poses at the start of the step. A retreating ship has its engine
-        // off and drifts (legacy ShipRetreatEffect); it stays a missile target. Then homing bullets steer.
+        // Stage 4. Black holes pull first, so engines, steering and ramming see the pulled velocities. The target grid
+        // takes the ship poses at the start of the step. A retreating ship has its engine off and drifts (legacy
+        // ShipRetreatEffect); it stays a missile target. Then homing bullets steer.
         private void UpdateMotion()
         {
+            _pullFields.Update(this);
             _targets.Clear();
             for (var i = 0; i < _world.ShipEntryCount; ++i)
             {
@@ -796,6 +798,7 @@ namespace CombatSimulation.Core
         private readonly ContactSystem _contacts;
         private readonly DamageSystem _damage;
         private readonly TargetGrid _targets;
+        private readonly PullFields _pullFields = new PullFields();
         private readonly bool[] _destroySide = new bool[BattleSetup.SideCount];
         private BattleSnapshot _published;
         private BattleSnapshot _writing;

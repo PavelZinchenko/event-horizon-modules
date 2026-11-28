@@ -255,6 +255,17 @@ Phase 5, step 6c. `ImpactEffects.Teleport` carries the raw distance; weapon modi
    `SessionCodecTests` covers ship and segment records and rejects teleport intervals or typed damage records.
    Visual flashes remain outside this phase's scope.
 
+## Black hole pull
+
+Step 6f-a (`TODO/black_hole.md` in the parent repository). `BulletDefinition.PullRadius` and `PullAcceleration` describe the field of legacy `GravityField`; `PullFields` (`Bullets/PullFields.cs`) runs it. The mapper does not set them yet (6f-c).
+
+1. **Pull.** At the start of stage 4, each field adds `PullAcceleration × (1 − d / PullRadius) × dt` toward its centre to a unit's velocity. `d` is the distance between the centres. The change does not depend on mass, and it is 0 at the radius and beyond. Engines, steering and ramming then see the pulled velocity. A charge leaves both values.
+2. **Targets.** A circle query with the field's own bullet filter finds them, so friendly fire decides the allegiance. With friendly fire, the firing ship, its drones and its bullets are not pulled (`BulletStore.CollectHits` rules). Ships, drones, decoys, asteroids and free bullets are pulled; a shield or several hull parts count once. Beams, beam bolts, zones, attached bullets, tail segments, repair bots and satellites are not. An energy filter skips every energy bolt, so only missiles are pulled among bullets.
+3. **Turn.** A pulled bullet that does not home turns toward its new velocity after every query. Homing steering keeps its own heading.
+4. **Order.** Fields run in entity ID order, so a unit in two fields sums the changes in one order.
+5. **Network.** No records: each peer pulls every unit it simulates; copies follow corrections.
+6. **Checks.** `BlackHoleTests` covers mass, the radius, the step, friendly fire, asteroids, missiles and bolts, attached and homing bullets, two fields and a removed field.
+
 ## Capture and crazy drones
 
 Phase 5, step 6d. The mapper supports `CaptureDrones` and `DriveDronesCrazy`, including capture-only ammunition.

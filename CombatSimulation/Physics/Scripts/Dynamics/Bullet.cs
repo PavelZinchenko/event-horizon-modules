@@ -194,6 +194,8 @@ namespace CombatSimulation.Physics
         // Capture changes the group that excludes contacts with the firing body and its other bullets.
         public void SetBulletOwner(BulletId id, BodyId owner) => _bullets[ResolveBullet(id)].Owner = owner;
 
+        public Filter GetBulletFilter(BulletId id) => _bullets[ResolveBullet(id)].Shape.Filter;
+
         // A change of allegiance or similar rules. Hits follow at the next step.
         public void SetBulletFilter(BulletId id, in Filter filter)
         {
