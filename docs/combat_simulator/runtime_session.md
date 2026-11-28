@@ -218,6 +218,7 @@ opens `DuelLobbyScene` as a modal state over `MainMenuState`.
      Version 12 adds shield bypass: `DamageIgnoringShield` keeps the damage type and optional projectile push.
      `ProgressiveDamageIgnoringShield` keeps the ramp time. Both name ship targets; bullets and segments use ordinary damage.
      Version 13 adds `Teleport`: distance on entry for a ship, destruction for a tail segment. It has no damage type or impulse.
+     `Devour` (black hole, step 6f-b; the version stays 13) kills a drone, or a decoy as a contact target. It comes once on entry, with amount 0, and has no damage type or impulse.
    - Retreat: ship control index. Roster changes and drone launches are rare and keep full-width IDs, records and poses.
    - Missile target (kind 7, 9d P3): missile bullet age, a segment flag (1 bit; version 11, phase 5 step 5a), then the target
      control index + 1 in the receiver's stream (`VarUInt`; 0: no target), or with the flag a sticky bullet's tail segment as

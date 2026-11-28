@@ -28,20 +28,22 @@ namespace CombatSimulation.Core
                 hit.DeviceIndex < -1 || hit.TargetShape < 0 || !Finite(hit.Amount) || hit.Amount < 0f ||
                 hit.ContactState < HitContactState.Start || hit.ContactState > HitContactState.End ||
                 hit.ImpactKind < HitImpactKind.Impact || hit.ImpactKind > HitImpactKind.Stop ||
-                !Setup.DamageTypes.Contains(hit.DamageType) || hit.Effect > HitEffect.Teleport)
+                !Setup.DamageTypes.Contains(hit.DamageType) || hit.Effect > HitEffect.Devour)
                 return false;
-            // An effect names a ship target (or a segment for Teleport), without damage type or push. The progressive ramp
+            // An effect names a ship target (or a segment for Teleport; a drone or a decoy for Devour), without damage type
+            // or push. The progressive ramp
             // (step 5c) is damage of a type over time on shape 0, or on a shield shape (step 10d); only it carries a ramp
             // time.
             var ramp = hit.Effect == HitEffect.ProgressiveDamage || hit.Effect == HitEffect.ProgressiveDamageIgnoringShield;
-            if (hit.TargetIsBullet && hit.Effect != HitEffect.Damage && hit.Effect != HitEffect.Teleport) return false;
+            if (hit.TargetIsBullet && hit.Effect != HitEffect.Damage && hit.Effect != HitEffect.Teleport &&
+                hit.Effect != HitEffect.Devour) return false;
             if (hit.Effect != HitEffect.Damage && hit.Effect != HitEffect.DamageIgnoringShield &&
                 (hit.Impulse.X != 0f || hit.Impulse.Y != 0f || hit.DamageType != 0 && !ramp)) return false;
             if (ramp ? hit.ImpactKind != HitImpactKind.DamageOverTime ||
                     hit.TargetShape != 0 && !IsShieldShape(hit) || !Finite(hit.RampTime) || hit.RampTime < 0f
                 : hit.RampTime != 0f)
                 return false;
-            if ((hit.Effect == HitEffect.Roll || hit.Effect == HitEffect.Teleport) &&
+            if ((hit.Effect == HitEffect.Roll || hit.Effect == HitEffect.Teleport || hit.Effect == HitEffect.Devour) &&
                 (hit.ImpactKind > HitImpactKind.Energy ||
                 hit.ContactState != HitContactState.Start)) return false;
             // A bullet target: one record per contact. Disarm and Stop name bullets only.
@@ -62,6 +64,10 @@ namespace CombatSimulation.Core
                 (IsContactTarget(handle) != hit.TargetIsBullet || _world.EntityOwner(handle) != hit.TargetOwner)) return false;
             if (hit.TargetIsBullet && hit.Effect == HitEffect.Teleport &&
                 _world.Entities.TryGet(hit.TargetId, out handle) && handle.Kind != EntityKind.Segment) return false;
+            // Devour (step 6f-b) kills a drone (a ship target) or a decoy (a contact target), nothing else.
+            if (hit.Effect == HitEffect.Devour && _world.Entities.TryGet(hit.TargetId, out handle) &&
+                (hit.TargetIsBullet ? !IsDecoy(handle) : _world.Ships.Get(handle)?.IsDrone != true))
+                return false;
             if (!AcceptSequence(_hitSequences, record.SenderOwner, record.Sequence)) return false;
             var index = _remoteHits.Count;
             while (index > 0 && CompareHits(record, _remoteHits[index - 1]) < 0) --index;

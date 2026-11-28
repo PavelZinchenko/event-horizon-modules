@@ -259,6 +259,7 @@ namespace CombatSimulation.Core
                 Allegiance targetAllegiance;
                 Vec2 targetPosition;
                 float targetScale;
+                var devouredHitPoints = 0f;
                 if (hit.Target.IsBullet)
                 {
                     // Legacy: only a missile takes damage from a bullet (MissileDamageHandler), and a missile does not
@@ -275,6 +276,7 @@ namespace CombatSimulation.Core
                     candidate.TargetHitPoints = targetBullet.HitPoints;
                     targetPosition = world.GetBulletPosition(targetBullet.Body);
                     targetScale = targetBullet.Definition.Scale;
+                    if (definition.Effects.Devour) devouredHitPoints = targetBullet.Definition.HitPoints;
                 }
                 else
                 {
@@ -293,6 +295,10 @@ namespace CombatSimulation.Core
                     if ((definition.IsSticky || definition.IsHarpoon) && !bullet.Stuck && bullet.TargetId.IsNull && satellite == null)
                         _items[index].TargetId = target.OwnerId;
 
+                    // A black hole collapses at an asteroid, a starbase or a Special ship (step 6f-b): it stops there.
+                    if (definition.Effects.Devour && (asteroid != null || ship != null && !ship.IsDrone && !ship.IsDecoy &&
+                            ship.Definition.TeleportImmune && target.Priority != ShapeHitPriority.Shield))
+                        candidate.AttackerPassThrough = false;
                     candidate.TargetPriority = target.Priority;
                     candidate.Target = target.OwnerId;
                     candidate.TargetShapeOrder = target.Order;
@@ -309,6 +315,9 @@ namespace CombatSimulation.Core
                 candidate.Damage = TotalDamage(definition, candidate.Falloff) +
                     definition.Effects.DamageAgainst(bullet.Allegiance, targetAllegiance) *
                     (definition.Impact == BulletImpact.OverTime ? Battle.TickDuration : 1f);
+                // A black hole kills a bullet with at least its full hit points, so the resolver, the copies and the hit
+                // records treat it as any other death by damage.
+                if (devouredHitPoints > candidate.Damage) candidate.Damage = devouredHitPoints;
                 resolver.Add(candidate);
             }
         }

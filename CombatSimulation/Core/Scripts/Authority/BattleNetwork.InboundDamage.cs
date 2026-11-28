@@ -115,6 +115,12 @@ namespace CombatSimulation.Core
         private void AddRemoteDamage(in ResolvedHit hit, float amount)
         {
             var ship = LocalHitTarget(hit);
+            // A black hole kills a drone (step 6f-b); Submit accepts the record on drones only.
+            if (ship != null && hit.Effect == HitEffect.Devour)
+            {
+                if (ship.IsDrone && !ship.IsDecoy) _battle.QueueDeath(ship.Id);
+                return;
+            }
             if (ship == null || !(amount > 0f)) return;
             var shield = hit.TargetShape >= ship.ShapeCount ? ShieldRules.Find(ship, hit.TargetShape) : null;
             if (shield != null)
@@ -208,7 +214,7 @@ namespace CombatSimulation.Core
                 if (decoy != null && decoy.IsDecoy) _world.Decoys.ApplyHit(hit, decoy);
                 return;
             }
-            if (hit.Effect == HitEffect.Teleport) return;
+            if (hit.Effect == HitEffect.Teleport || hit.Effect == HitEffect.Devour) return;
             if (!_world.Bullets.TryGet(handle, out var index)) return;
             ref readonly var bullet = ref _world.Bullets[index];
             if (bullet.Owner != hit.TargetOwner || !Setup.IsLocalOwner(bullet.Owner)) return;

@@ -134,6 +134,11 @@ namespace CombatSimulation.Core
                 }
 
                 BattleEventAuthority authority;
+                if (TryDevour(hit, out authority))
+                {
+                    _world.Events.Add(BattleEvent.HitEvent(BattleId, Tick, _world.Events.Count, hit, authority));
+                    continue;
+                }
                 if (hit.TargetHandle.Kind == EntityKind.Bullet)
                 {
                     if (!_world.Bullets.TryGet(hit.TargetHandle, out var index)) continue;
@@ -458,6 +463,62 @@ namespace CombatSimulation.Core
             }
             _network?.OutgoingHits.CompleteContacts(Tick);
             MarkTouches();
+        }
+
+        // Black hole (TODO/black_hole.md, step 6f-b): a drone or decoy dies, and an asteroid dies (the bullet stops at it:
+        // BulletStore.CollectHits). A drone belongs to the ship rule: the attacker's owner kills it, or sends a Devour
+        // record to its owner. A decoy follows the contact rule: its owner kills it at the first copy of the contact it
+        // sees, and a local attacker sends the contact to a remote owner. Ships and shields (damage and teleport),
+        // bullets (killed by damage) and the parts of a ship take the ordinary path: tail segments (WormTails), repair
+        // bots and satellites take the damage only (owner, 2026-11-28).
+        private bool TryDevour(in ContactCandidate hit, out BattleEventAuthority authority)
+        {
+            authority = BattleEventAuthority.Committed;
+            if (!_world.Bullets.TryGet(hit.AttackerHandle, out var index)) return false;
+            ref readonly var attacker = ref _world.Bullets[index];
+            if (attacker.IsBeam || !attacker.Definition.Effects.Devour) return false;
+
+            switch (hit.TargetHandle.Kind)
+            {
+                case EntityKind.Asteroid:
+                    // Every owner is local in a battle with asteroids (owner question 2).
+                    var asteroid = _world.Asteroids.Get(hit.TargetHandle);
+                    if (asteroid == null) return false;
+                    asteroid.PendingDeath = true;
+                    return true;
+                case EntityKind.Ship:
+                    var target = _world.Ships.Get(hit.TargetHandle);
+                    if (target == null || hit.TargetPriority == ShapeHitPriority.Shield) return false;
+                    if (target.IsDecoy)
+                    {
+                        authority = _world.Authority(target.Owner);
+                        if (ClaimKill(hit, attacker, target.Owner)) _battle.QueueDeath(target.Id);
+                        return true;
+                    }
+                    if (!target.IsDrone) return false;
+                    authority = _world.Authority(attacker.Owner);
+                    if (authority != BattleEventAuthority.Committed) return true;
+                    if (Setup.IsLocalOwner(target.Owner)) _battle.QueueDeath(target.Id);
+                    else
+                        _network.OutgoingHits.Add(new ResolvedHit(BattleId, Tick, hit.Attacker, attacker.Owner,
+                            attacker.DeviceIndex, hit.Target, target.Owner, hit.TargetShapeOrder, HitContactState.Start,
+                            HitImpactKind.Energy, 0f, effect: HitEffect.Devour));
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        // The contact rule of Decoys.Resolve: true when this device kills the target.
+        private bool ClaimKill(in ContactCandidate hit, in BulletEntity attacker, int targetOwner)
+        {
+            if (Setup.IsLocalOwner(targetOwner))
+                return Setup.IsLocalOwner(attacker.Owner) || _ledger.Record(hit.Attacker, hit.Target, -1);
+            if (Setup.IsLocalOwner(attacker.Owner))
+                _network?.SendBulletContact(new ResolvedHit(BattleId, Tick, hit.Attacker, attacker.Owner, attacker.DeviceIndex,
+                    hit.Target, targetOwner, 0, HitContactState.Start, HitImpactKind.Energy, 0f, targetIsBullet: true,
+                    effect: HitEffect.Devour));
+            return false;
         }
 
         // Phase 5, step 11c (owner decisions 4 and 5, question 6): a gravity wave removes a bullet with reason Death, so its

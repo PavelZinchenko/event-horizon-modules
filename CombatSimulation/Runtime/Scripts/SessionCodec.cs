@@ -99,7 +99,8 @@ namespace CombatSimulation.Runtime
     //     ship target, with damage type 0 and no impulse); a ProgressiveDamage effect (phase 5, step 5c) then has the
     //     ramp time (32-bit float), on a ship target over time at shape 0, with its damage type and no impulse.
     //     Version 12 adds DamageIgnoringShield and ProgressiveDamageIgnoringShield; the latter also carries ramp time.
-    //     Version 13 adds Teleport: distance once on entry for a ship, or destruction of a tail segment.
+    //     Version 13 adds Teleport: distance once on entry for a ship, or destruction of a tail segment. Devour (black
+    //     hole, step 6f-b; the version stays 13) kills a drone or a decoy (a contact target) once on entry, with amount 0.
     //     The sequence is the hit's position in the stream.
     //   Roster: entity (64), roster ID (32), revision (VarUInt), previous status (2), status (2), reason (3),
     //     deployment count and order (VarUInt), armor deficit, shield deficit, damage fraction (32-bit floats), pose.
@@ -333,11 +334,12 @@ namespace CombatSimulation.Runtime
                         Require(contact <= (ulong)HitContactState.End && impact <= (ulong)HitImpactKind.Stop && amount >= 0 &&
                             damageType < DamageTypeTable.MaxTypes &&
                             (targetBullet ? targetName != 0 : impact <= (ulong)HitImpactKind.DamageOverTime) &&
-                            effect <= (ulong)HitEffect.Teleport && (effect == (ulong)HitEffect.Damage ||
-                                (!targetBullet || effect == (ulong)HitEffect.Teleport) &&
+                            effect <= (ulong)HitEffect.Devour && (effect == (ulong)HitEffect.Damage ||
+                                (!targetBullet || effect == (ulong)HitEffect.Teleport || effect == (ulong)HitEffect.Devour) &&
                                 (effect == (ulong)HitEffect.DamageIgnoringShield ||
                                     (damageType == 0 || ramp) && impulse.X == 0f && impulse.Y == 0f)) &&
-                            (effect != (ulong)HitEffect.Roll && effect != (ulong)HitEffect.Teleport ||
+                            (effect != (ulong)HitEffect.Roll && effect != (ulong)HitEffect.Teleport &&
+                                effect != (ulong)HitEffect.Devour ||
                                 contact == (ulong)HitContactState.Start && impact <= (ulong)HitImpactKind.Energy) &&
                             (!ramp || impact == (ulong)HitImpactKind.DamageOverTime && shape == 0 && rampTime >= 0f &&
                                 !float.IsInfinity(rampTime)));

@@ -266,6 +266,16 @@ Step 6f-a (`TODO/black_hole.md` in the parent repository). `BulletDefinition.Pul
 5. **Network.** No records: each peer pulls every unit it simulates; copies follow corrections.
 6. **Checks.** `BlackHoleTests` covers mass, the radius, the step, friendly fire, asteroids, missiles and bolts, attached and homing bullets, two fields and a removed field.
 
+Step 6f-b. `ImpactEffects.Devour` gives a bullet the legacy `Devour` target rules, once per new contact. A beam cannot devour.
+
+1. **Ships.** A ship takes the damage and the teleport; through a shield contact too (legacy `TeleportAction` moves the shield's ship). A starbase or `Special` ship (`TeleportImmune`) takes the damage, and the bullet stops at it (collapses).
+2. **Kills.** A drone or decoy dies, without damage. A bullet takes at least its full hit points as damage, so it dies as by any other damage. The black hole flies on.
+3. **Parts of a ship.** Tail segments, repair bots and destructible satellites take the damage only (owner, 2026-11-28). The teleport destroys no segment either. A part can still die of the damage, by its own rules.
+4. **Asteroids.** An asteroid dies, and the bullet stops at it.
+5. **Collapse.** `BulletStore.CollectHits` makes the contact on a starbase, `Special` ship or asteroid not pass through. The resolver stops the bullet there, and stage 9 removes it with `Death`, so its `Destroyed` and `Detonated` triggers run. The built-in black hole has none.
+6. **Network.** A drone follows the ship rule: the black hole's owner kills a local drone, or sends a `HitEffect.Devour` ship record. A decoy follows the contact rule: its owner kills it at the first copy it sees, and a local black hole sends a `Devour` contact record to a remote owner. Bullets and the parts of a ship use the ordinary damage records. Asteroids are local only. Corrections never replay `Devour`.
+7. **Checks.** `BlackHoleTests` covers each target, the shield teleport, the collapse, segments, bots and satellites that only take damage, and the remote drone and decoy. `SessionCodecTests` covers the `Devour` record.
+
 ## Capture and crazy drones
 
 Phase 5, step 6d. The mapper supports `CaptureDrones` and `DriveDronesCrazy`, including capture-only ammunition.

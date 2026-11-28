@@ -223,6 +223,8 @@ namespace CombatSimulation.Core
                 attackerOwner = attacker.Owner;
                 deviceIndex = attacker.DeviceIndex;
                 teleport = attacker.IsBeam ? attacker.BeamDefinition.Effects.Teleport : attacker.Definition.Effects.Teleport;
+                // A black hole only damages the parts of a ship (owner, 2026-11-28): its teleport destroys no segment.
+                if (!attacker.IsBeam && attacker.Definition.Effects.Devour) teleport = 0f;
                 if (attacker.IsBeam && attacker.BeamDefinition.Impact != BulletImpact.OverTime)
                 {
                     kind = HitImpactKind.Energy;

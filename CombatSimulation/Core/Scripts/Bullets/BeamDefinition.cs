@@ -39,6 +39,7 @@ namespace CombatSimulation.Core
             DamageTypeTable.ValidateIndex(damageType, nameof(damageType));
             if (effects.Restore > 0f || effects.LifetimeLoss > 0f)
                 throw new ArgumentOutOfRangeException(nameof(effects), "A beam does not restore its lifetime.");
+            if (effects.Devour) throw new ArgumentOutOfRangeException(nameof(effects), "A beam does not devour.");
 
             if (impact != BulletImpact.OverTime && (impact != BulletImpact.AllTargets || lifetime <= 0f))
                 throw new ArgumentOutOfRangeException(nameof(impact));

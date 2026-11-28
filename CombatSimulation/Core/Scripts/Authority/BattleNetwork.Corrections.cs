@@ -356,7 +356,7 @@ namespace CombatSimulation.Core
                 var hit = records[i];
                 // Motion effects follow velocity corrections, never the resource prediction ledger.
                 if (hit.TargetIsBullet || hit.Effect == HitEffect.SlowDown || hit.Effect == HitEffect.Roll ||
-                    hit.Effect == HitEffect.Teleport) continue;
+                    hit.Effect == HitEffect.Teleport || hit.Effect == HitEffect.Devour) continue;
                 if (hit.ImpactKind != HitImpactKind.DamageOverTime)
                 {
                     if (hit.ContactState != HitContactState.End) _predictedHits.Add(new PredictedHit(hit));
@@ -450,6 +450,7 @@ namespace CombatSimulation.Core
                 case HitEffect.SlowDown:
                 case HitEffect.Roll:
                 case HitEffect.Teleport:
+                case HitEffect.Devour:
                     return false;
                 case HitEffect.EnergyDrain:
                     _replayEffects.EnergyDrain = (float)Math.Min(float.MaxValue, _replayEffects.EnergyDrain + amount);

@@ -182,6 +182,12 @@ namespace CombatSimulation.Core
         // A remote attacker's contact record on a local decoy, once per contact.
         public void ApplyHit(in ResolvedHit hit, ShipEntity decoy)
         {
+            // A black hole's contact (step 6f-b) kills the decoy.
+            if (hit.Effect == HitEffect.Devour && Setup.IsLocalOwner(decoy.Owner) && hit.TargetOwner == decoy.Owner)
+            {
+                if (_battle.RecordBulletContact(hit.AttackerId, decoy.Id, -1)) _battle.QueueDeath(decoy.Id);
+                return;
+            }
             if (!Setup.IsLocalOwner(decoy.Owner) || hit.TargetOwner != decoy.Owner || hit.Effect != HitEffect.Damage ||
                 hit.ImpactKind == HitImpactKind.Disarm || hit.ImpactKind == HitImpactKind.Stop) return;
             if (!_battle.RecordBulletContact(hit.AttackerId, decoy.Id,

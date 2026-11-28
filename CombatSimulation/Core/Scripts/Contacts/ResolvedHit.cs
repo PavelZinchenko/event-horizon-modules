@@ -9,7 +9,7 @@ namespace CombatSimulation.Core
     public enum HitEffect : byte
     {
         Damage, EnergyDrain, ShieldDrain, SlowDown, Roll, ProgressiveDamage, Repair, EnergyRecharge, ShieldRecharge,
-        DamageIgnoringShield, ProgressiveDamageIgnoringShield, Teleport
+        DamageIgnoringShield, ProgressiveDamageIgnoringShield, Teleport, Devour
     }
 
     // An owner-decided contact against a remote ship or drone. No live object is needed to apply it.
@@ -35,6 +35,8 @@ namespace CombatSimulation.Core
     // DamageIgnoringShield (step 6a, version 12) keeps the damage type and projectile push, but skips shield absorption.
     // ProgressiveDamageIgnoringShield does the same for a ramp. Bullet and segment targets still use Damage.
     // Teleport (step 6c, version 13): raw distance on contact entry, applied on arrival. A segment target dies instead.
+    // Devour (black hole, step 6f-b; version stays 13 before the first release): the target dies, once on contact entry,
+    // with amount 0. A drone as a ship target, a decoy as a contact target.
     public readonly struct ResolvedHit
     {
         public readonly BattleId BattleId;
