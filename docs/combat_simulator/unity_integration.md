@@ -97,18 +97,17 @@ Differences from legacy: the layout places everything again (positions, guardian
 
 ## Known limits
 
-1. Two built-in components are deferred and inert: they keep their stats and do nothing ([Deferred content](#deferred-content)). The adapter lists inert devices once per battle. Satellite bodies remain pending.
+1. One built-in component is deferred and inert: it keeps its stats and does nothing ([Deferred content](#deferred-content)). The adapter lists inert devices once per battle. Satellite bodies remain pending.
 2. The owner sets `UseNewCombatSimulator` by hand (migration H12). The controls scene still uses the old simulator until phase 6.
 3. A new player ship spawns at a random map point, so the camera whips toward it (legacy spawns the same way).
 4. The Editor pauses the game when it loses focus with an Android build target (`MobileApplication`). Play-mode checks from the CLI must force focus.
 
 ## Deferred content
 
-The release notes list this content (phase 7). *Tools/Combat/Check Ship Builds* reads the same list from `Assets/Editor/CoreCoverageDeferred.json`; its report (`Logs/CombatCoverage.md`) gives the build counts. Phase 5 completion check (2026-11-12): 464 rows, 462 supported, 0 inert, 2 deferred.
+The release notes list this content (phase 7). *Tools/Combat/Check Ship Builds* reads the same list from `Assets/Editor/CoreCoverageDeferred.json`; its report (`Logs/CombatCoverage.md`) gives the build counts. Phase 5 completion check (2026-11-12): 464 rows, 462 supported, 0 inert, 2 deferred. Black hole step 6f-c (2026-11-28): 463 supported, 0 inert, 1 deferred; 377 builds mapped, 0 failed.
 
 | Component | Reason | Built-in ship builds | Decision |
 | --- | --- | ---: | --- |
-| `BlackHole_M_1` | `GravityField` trigger; its child also needs `Devour` | 4 | Deferred (owner, 2026-11-05; phase 5 H4) |
 | `TractorBeam_M` | Beam with push; waits for the core tractor beam redesign (`TASKS.md`) | 5 | Deferred (owner, 2026-11-05; phase 5 step 6, question 1) |
 
 Also deferred, no built-in user: homing smart aim (phase 5, H4).

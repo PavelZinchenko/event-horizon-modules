@@ -23,6 +23,7 @@ namespace Combat.Integration.Core
     // charging cannon or a charged beam; the cooldown of the fire rate is the time of a full charge. Step 4g: the
     // AuraEmitter controller, and a Continuous weapon with it as a continuous cannon. Step 5a: DrainEnergy, DrainShield
     // and SiphonHitPoints effects (ImpactEffects); step 5b adds SlowDown and Roll; step 5c ProgressiveDamage on a beam.
+    // Black hole (TODO/black_hole.md, step 6f-c): the GravityField trigger and the Devour effect.
     public static class CoreWeaponMapper
     {
         // A child bullet the mapper made, with its modifiers (the trigger colour among them): the ship mapper records its
@@ -168,6 +169,8 @@ namespace Combat.Integration.Core
                 inertReason = "beam with push";
             else if (effects.Restore > 0f)
                 inertReason = "beam with restore lifetime";
+            else if (effects.Devour)
+                inertReason = "beam with devour";
             else if (effects.HasFalloff)
                 inertReason = "beam with falloff";
             else if (ammunition.ImpactType != BulletImpactType.DamageOverTime &&
@@ -186,8 +189,8 @@ namespace Combat.Integration.Core
         private static bool HasOnlyBeamHitSpawns(Ammunition ammunition)
         {
             foreach (var trigger in ammunition.Triggers)
-                if (trigger is BulletTrigger_Detonate || trigger is BulletTrigger_SpawnBullet &&
-                    trigger.Condition != BulletTriggerCondition.Hit) return false;
+                if (trigger is BulletTrigger_Detonate || trigger is BulletTrigger_GravityField ||
+                    trigger is BulletTrigger_SpawnBullet && trigger.Condition != BulletTriggerCondition.Hit) return false;
             return true;
         }
 
@@ -347,6 +350,7 @@ namespace Combat.Integration.Core
             var triggers = MapTriggers(ammunition, modifier, level, context, out inertReason);
             if (triggers == null)
                 return null;
+            GetPull(ammunition, modifier, out var pullRadius, out var pullAcceleration);
 
             var damageMultiplier = modifier.DamageMultiplier.Value;
             DamageAmount[] extraDamage = null;
@@ -395,10 +399,27 @@ namespace Combat.Integration.Core
                 aura: aura,
                 effects: effects.ToCore(modifier), friendlyFire: FriendlyFire(body, modifier),
                 circleCenter: shape == BulletShape.CircularSaw ? new Vec2(0.4f * scale, 0f) : Vec2.Zero, wave: wave, harpoon: harpoon,
-                addSizeToAimRange: body.AiBulletBehavior != AiBulletBehavior.Beam && body.AiBulletBehavior != AiBulletBehavior.AreaOfEffect);
+                addSizeToAimRange: body.AiBulletBehavior != AiBulletBehavior.Beam && body.AiBulletBehavior != AiBulletBehavior.AreaOfEffect,
+                pullRadius: pullRadius, pullAcceleration: pullAcceleration);
 
             inertReason = null;
             return bullet;
+        }
+
+        // Black hole rule 3: the radius is Size x AoeRadiusMultiplier, as legacy; the acceleration is PowerMultiplier
+        // without the multiplier (legacy quirk dropped). TryCheckTriggers allows one field, on Created.
+        private static void GetPull(Ammunition ammunition, WeaponStatModifier modifier, out float radius,
+            out float acceleration)
+        {
+            radius = 0f;
+            acceleration = 0f;
+            foreach (var trigger in ammunition.Triggers)
+            {
+                if (!(trigger is BulletTrigger_GravityField field) || field.Condition != BulletTriggerCondition.Created)
+                    continue;
+                radius = field.Size * modifier.AoeRadiusMultiplier.Value;
+                acceleration = field.PowerMultiplier;
+            }
         }
 
         // Legacy BulletFactory.BulletTriggerBuilder.Build: triggers in order, then the OutOfAmmo triggers with the
@@ -585,10 +606,12 @@ namespace Combat.Integration.Core
         }
 
         // Sound and static visual triggers are ignored (owner, 2026-10-29). SpawnBullet and Detonate run in the core,
-        // except on the Cooldown condition; GravityField does not run yet.
+        // except on the Cooldown condition. GravityField is the pull field (step 6f-c): one, on Created only, as the
+        // built-in black hole; legacy creates the field on other conditions too.
         private static bool TryCheckTriggers(Ammunition ammunition, out bool hasGameplayTriggers, out string inertReason)
         {
             hasGameplayTriggers = false;
+            var fields = 0;
             foreach (var trigger in ammunition.Triggers)
             {
                 switch (trigger.EffectType)
@@ -608,6 +631,16 @@ namespace Combat.Integration.Core
                     case BulletEffectType.Detonate:
                         hasGameplayTriggers = true;
                         continue;
+                    case BulletEffectType.GravityField:
+                        if (trigger.Condition == BulletTriggerCondition.Undefined)
+                            continue;
+                        if (trigger.Condition != BulletTriggerCondition.Created || ++fields > 1)
+                        {
+                            inertReason = fields > 1 ? "several gravity fields" : $"GravityField on {trigger.Condition}";
+                            return false;
+                        }
+                        hasGameplayTriggers = true;
+                        continue;
                     default:
                         inertReason = $"trigger {trigger.EffectType}";
                         return false;
@@ -621,7 +654,8 @@ namespace Combat.Integration.Core
         private static BulletEffectType FirstGameplayTrigger(Ammunition ammunition)
         {
             foreach (var trigger in ammunition.Triggers)
-                if (trigger.EffectType == BulletEffectType.SpawnBullet || trigger.EffectType == BulletEffectType.Detonate)
+                if (trigger.EffectType == BulletEffectType.SpawnBullet || trigger.EffectType == BulletEffectType.Detonate ||
+                    trigger.EffectType == BulletEffectType.GravityField && trigger.Condition != BulletTriggerCondition.Undefined)
                     return trigger.EffectType;
             return BulletEffectType.None;
         }
@@ -688,7 +722,9 @@ namespace Combat.Integration.Core
                 _support.ShieldRecharge * modifier.DamageMultiplier.Value,
                 _support.EnemyEnergyDrain * modifier.EffectPowerMultiplier.Value * modifier.EnergyCostMultiplier.Value,
                 _support.EnemyShieldDrain * modifier.DamageMultiplier.Value, _support.IgnoreShield, _support.Teleport,
-                _support.CaptureDrones, _support.DriveDronesCrazy);
+                _support.CaptureDrones, _support.DriveDronesCrazy, _support.Devour);
+
+            public bool Devour => _support.Devour;
 
             public bool HasFalloff
             {
@@ -706,7 +742,9 @@ namespace Combat.Integration.Core
         // (step 5a), slow-down and roll (5b), the progressive ramp (5c), the restore (5d). At least one damage, ship or
         // restore effect, unless there is a gameplay
         // trigger. The core heals from the first damage effect, so a siphon must be the only one. Legacy
-        // ProgressiveDamageAction acts over time only; any other impact ignores it.
+        // ProgressiveDamageAction acts over time only; any other impact ignores it. Devour (step 6f-c) is the bullet's
+        // damage, x DamageMultiplier (legacy BulletFactory); the core applies it once per new contact, so it needs
+        // HitAllTargets, and it must be the only damage effect: legacy deals no Devour damage to drones and bullets.
         private static bool TryGetEffects(Ammunition ammunition, bool hasGameplayTriggers, out Effects effects,
             out string inertReason)
         {
@@ -738,6 +776,7 @@ namespace Combat.Integration.Core
             var teleport = 0f;
             var captureDrones = false;
             var driveDronesCrazy = false;
+            var devour = false;
             foreach (var effect in ammunition.Effects)
             {
                 switch (effect.Type)
@@ -838,6 +877,15 @@ namespace Combat.Integration.Core
                         siphon = effect.Factor;
                         ++siphons;
                         break;
+                    case ImpactEffectType.Devour:
+                        if (ammunition.ImpactType != BulletImpactType.HitAllTargets)
+                        {
+                            inertReason = $"devour with impact {ammunition.ImpactType}";
+                            return false;
+                        }
+                        AddDamage(damage, (int)effect.DamageType, effect.Power, false);
+                        devour = true;
+                        break;
                     default:
                         inertReason = $"effect {effect.Type}";
                         return false;
@@ -849,9 +897,14 @@ namespace Combat.Integration.Core
                 inertReason = "siphon with another damage effect";
                 return false;
             }
+            if (devour && (damage.Count > 1 || siphons > 0 || repair > 0f || HasDamageEffect(ammunition)))
+            {
+                inertReason = "devour with another damage effect";
+                return false;
+            }
             if (damage.Count == 0 && energyDrain == 0f && shieldDrain == 0f && slowDown == 0f && roll == 0f && ramp == 0f &&
                 restore == 0f && repair == 0f && energyRecharge == 0f && shieldRecharge == 0f && teleport == 0f &&
-                !captureDrones && !driveDronesCrazy && !hasGameplayTriggers)
+                !captureDrones && !driveDronesCrazy && !devour && !hasGameplayTriggers)
             {
                 inertReason = "no damage effect";
                 return false;
@@ -862,7 +915,7 @@ namespace Combat.Integration.Core
                 new ImpactEffects(repair: repair, repairDamage: repairDamage, repairDamageType: repairType,
                     energyRecharge: energyRecharge, shieldRecharge: shieldRecharge,
                     enemyEnergyDrain: enemyEnergyDrain, enemyShieldDrain: enemyShieldDrain, ignoreShield: ignoreShield,
-                    teleport: teleport, captureDrones: captureDrones, driveDronesCrazy: driveDronesCrazy));
+                    teleport: teleport, captureDrones: captureDrones, driveDronesCrazy: driveDronesCrazy, devour: devour));
             inertReason = null;
             return true;
         }
@@ -922,6 +975,10 @@ namespace Combat.Integration.Core
                 case BulletShape.CircularSaw:
                 case BulletShape.Harpoon:
                     radius = 0.5f;
+                    return true;
+                // Legacy WormHole prefab (step 6f-c).
+                case BulletShape.BlackHole:
+                    radius = 0.2f;
                     return true;
                 default:
                     radius = 0f;

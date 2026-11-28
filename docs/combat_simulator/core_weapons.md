@@ -257,7 +257,7 @@ Phase 5, step 6c. `ImpactEffects.Teleport` carries the raw distance; weapon modi
 
 ## Black hole pull
 
-Step 6f-a (`TODO/black_hole.md` in the parent repository). `BulletDefinition.PullRadius` and `PullAcceleration` describe the field of legacy `GravityField`; `PullFields` (`Bullets/PullFields.cs`) runs it. The mapper does not set them yet (6f-c).
+Step 6f-a (`TODO/black_hole.md` in the parent repository). `BulletDefinition.PullRadius` and `PullAcceleration` describe the field of legacy `GravityField`; `PullFields` (`Bullets/PullFields.cs`) runs it.
 
 1. **Pull.** At the start of stage 4, each field adds `PullAcceleration × (1 − d / PullRadius) × dt` toward its centre to a unit's velocity. `d` is the distance between the centres. The change does not depend on mass, and it is 0 at the radius and beyond. Engines, steering and ramming then see the pulled velocity. A charge leaves both values.
 2. **Targets.** A circle query with the field's own bullet filter finds them, so friendly fire decides the allegiance. With friendly fire, the firing ship, its drones and its bullets are not pulled (`BulletStore.CollectHits` rules). Ships, drones, decoys, asteroids and free bullets are pulled; a shield or several hull parts count once. Beams, beam bolts, zones, attached bullets, tail segments, repair bots and satellites are not. An energy filter skips every energy bolt, so only missiles are pulled among bullets.
@@ -275,6 +275,13 @@ Step 6f-b. `ImpactEffects.Devour` gives a bullet the legacy `Devour` target rule
 5. **Collapse.** `BulletStore.CollectHits` makes the contact on a starbase, `Special` ship or asteroid not pass through. The resolver stops the bullet there, and stage 9 removes it with `Death`, so its `Destroyed` and `Detonated` triggers run. The built-in black hole has none.
 6. **Network.** A drone follows the ship rule: the black hole's owner kills a local drone, or sends a `HitEffect.Devour` ship record. A decoy follows the contact rule: its owner kills it at the first copy it sees, and a local black hole sends a `Devour` contact record to a remote owner. Bullets and the parts of a ship use the ordinary damage records. Asteroids are local only. Corrections never replay `Devour`.
 7. **Checks.** `BlackHoleTests` covers each target, the shield teleport, the collapse, segments, bots and satellites that only take damage, and the remote drone and decoy. `SessionCodecTests` covers the `Devour` record.
+
+Step 6f-c. `CoreWeaponMapper` maps both, so `BlackHole_M_1` runs on the core.
+
+1. **Pull.** A `GravityField` trigger on `Created` sets `PullRadius` = `Size` × `AoeRadiusMultiplier` and `PullAcceleration` = `PowerMultiplier`. The power takes no multiplier (legacy multiplies it by `AoeRadiusMultiplier`). The trigger counts as a gameplay trigger, so a bullet with only a field is valid.
+2. **Devour.** The effect power × `DamageMultiplier` is the bullet's damage, of the effect's damage type, and sets `ImpactEffects.Devour`.
+3. **Shape.** `BulletShape.BlackHole` has the legacy `WormHole` circle: radius 0.2 at body size 1.
+4. **Inert.** A field on another condition, two fields, a beam with a field or `Devour`, `Devour` without `HitAllTargets`, and `Devour` with another damage, siphon or repair effect. No built-in ammunition has any of them. Legacy deals no `Devour` damage to drones and bullets, and the core keeps one damage per bullet, so a second damage effect cannot be represented.
 
 ## Capture and crazy drones
 
