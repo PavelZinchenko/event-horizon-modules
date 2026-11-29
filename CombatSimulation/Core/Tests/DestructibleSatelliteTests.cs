@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Satellite plan, phase 6: Frontier DestructibleSatellite. The carrier (slot 1) has one satellite with a circle of
+    // Frontier DestructibleSatellite. The carrier (slot 1) has one satellite with a circle of
     // radius 0.5 at the left slot and a fixed cannon barrel on it; the enemy (slot 101) waits far away until a test
     // places it.
     public class DestructibleSatelliteTests

@@ -7,8 +7,8 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 11a: the death-spawn device of legacy ToxicWaste and RetributionDevice
-    // (docs/combat_simulator/core_devices.md, "Death spawns") and its owner records (H8).
+    // The death-spawn device of legacy ToxicWaste and RetributionDevice
+    // (docs/combat_simulator/core_devices.md, "Death spawns") and its owner records.
     public class DeathSpawnTests
     {
         private const float Tolerance = 1e-3f;
@@ -61,7 +61,7 @@ namespace CombatSimulation.Core.Tests
                 new BulletDefinition(0.2f, 10f, 20f, 1f, harpoon: true)));
         }
 
-        // ToxicWaste, row 1: at the death the cloud starts at the ship centre with 0.02 of the ship velocity. Its spawn event
+        // ToxicWaste: at the death the cloud starts at the ship centre with 0.02 of the ship velocity. Its spawn event
         // comes before the ship's removal, in the death tick, and it first moves in the next tick.
         [Test]
         public void TheShipsDeathLeavesTheCloudWhereItDied()
@@ -93,7 +93,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(50.204f, Bullets(driver).Single().Position.X, Tolerance);
         }
 
-        // Row 1: an enemy inside takes 5 per second for the cloud's life; it expires after 4 s.
+        // ToxicWaste: an enemy inside takes 5 per second for the cloud's life; it expires after 4 s.
         [Test]
         public void TheCloudHurtsAnEnemyInsideUntilItExpires()
         {
@@ -110,7 +110,7 @@ namespace CombatSimulation.Core.Tests
             Assert.IsEmpty(Bullets(driver));
         }
 
-        // Retribution, row 2: the pack starts at the ship centre and heading; at its expiry its missiles fly out. They
+        // Retribution: the pack starts at the ship centre and heading; at its expiry its missiles fly out. They
         // keep their search without a live ship.
         [Test]
         public void TheShipsDeathReleasesThePackAndItsMissiles()
@@ -141,7 +141,7 @@ namespace CombatSimulation.Core.Tests
             Assert.IsNull(driver.Battle.FindShip(ship));
         }
 
-        // Row 3: a retreat, a vanish and a saved ship spawn nothing.
+        // Item 1: a retreat, a vanish and a saved ship spawn nothing.
         [Test]
         public void ARetreatSpawnsNothing()
         {
@@ -175,7 +175,7 @@ namespace CombatSimulation.Core.Tests
             Assert.IsEmpty(CannonTests.BulletSpawns(events));
         }
 
-        // Finding 14: surrender destroys the ship through its death, so its devices spawn.
+        // Surrender destroys the ship through its death, so its devices spawn.
         [Test]
         public void SurrenderSpawnsTheCloud()
         {
@@ -187,7 +187,8 @@ namespace CombatSimulation.Core.Tests
             Assert.AreSame(Cloud, CannonTests.BulletSpawns(events).Single().BulletDefinition);
         }
 
-        // Finding 8: a drone's cloud belongs to the drone (legacy: its mothership; only kill credit changes).
+        // A drone's cloud belongs to the drone, not to its mothership as in legacy; only kill credit changes
+        // (docs/combat_simulator/behaviour_changes.md, "Drone toxic cloud owner").
         [Test]
         public void ADronesDeathSpawnsItsCloud()
         {
@@ -203,7 +204,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(0, cloud.Side);
         }
 
-        // H8: the copy adds the cloud from the owner's spawn record, which precedes the roster record that removes the
+        // The copy adds the cloud from the owner's spawn record, which precedes the roster record that removes the
         // ship; both cores hold the same cloud.
         [Test]
         public void TheCopyAddsTheOwnersCloudBeforeTheShipLeaves()

@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Runtime.Tests
 {
-    // Phase 7, step 4: the match handshake and the setup hash.
+    // The match handshake and the setup hash.
     [TestFixture]
     public class MatchHandshakeTests
     {
@@ -152,7 +152,7 @@ namespace CombatSimulation.Runtime.Tests
             Assert.AreEqual(1, Count(guest.Snapshot, MatchPlan.HostOwner));
         }
 
-        // Phase 7, step 8: a peer that never answers ends the handshake after LinkTimeoutSeconds.
+        // A peer that never answers ends the handshake after LinkTimeoutSeconds.
         [Test]
         public void SilentPeerTimesOutWithoutAReject()
         {

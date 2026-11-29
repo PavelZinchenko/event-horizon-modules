@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 2: SpawnBullet and Detonate triggers (legacy Bullet and SpawnBulletsAction), and the H8 owner rules.
+    // SpawnBullet and Detonate triggers (legacy Bullet and SpawnBulletsAction), and the owner rules of child bullets.
     public class BulletTriggerTests
     {
         private const float Tolerance = 1e-4f;
@@ -169,7 +169,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreSame(Other, ChildrenOf(events, parent.EntityId).Single().BulletDefinition);
         }
 
-        // Phase 5b, step 6: the removal names the conditions that fired for the view's sound and effect triggers, also
+        // The removal names the conditions that fired for the view's sound and effect triggers, also
         // for a bullet without gameplay triggers.
         [Test]
         public void TheRemovalNamesTheConditionsThatFired()
@@ -359,7 +359,7 @@ namespace CombatSimulation.Core.Tests
             Assert.IsFalse(Bolt(BulletTriggerDefinition.Detonate(BulletTriggerConditions.Hit)).HasSpawnTriggers);
         }
 
-        // H8 (4): the owner sends each child; the receiver adds it with the same identity and never derives one.
+        // The owner sends each child; the receiver adds it with the same identity and never derives one.
 
         private const int RemoteOwner = 20;
 
@@ -458,7 +458,7 @@ namespace CombatSimulation.Core.Tests
         [Test]
         public void AParentRemovedByPredictionGetsNoLocalChildren()
         {
-            // The receiver's copy of the owner's bolt stops at the receiver's ship (N2); only the owner's records add
+            // The receiver's copy of the owner's bolt stops at the receiver's ship; only the owner's records add
             // the children.
             var d = new Driver(new BattleSetup(new BattleId(1), 7, new[]
             {

@@ -7,9 +7,9 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, steps 7a to 7c: the gate examples of InfinityStone, WarpDrive, Detonator and the clonning center
+    // The gate examples of InfinityStone, WarpDrive, Detonator and the clonning center
     // (docs/combat_simulator/core_devices.md, "Device examples"), the stage 3 status and the owner records of device
-    // uses, explosions and clones (H8).
+    // uses, explosions and clones.
     public class GateDeviceTests
     {
         private const float Tolerance = 1e-3f;
@@ -106,7 +106,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(ShipStatusFlags.None, ship.Status);
         }
 
-        // Row 2 (H3): every hit of the tick counts before the restore.
+        // Row 2: every hit of the tick counts before the restore (docs/combat_simulator/behaviour_changes.md, "InfinityStone timing").
         [Test]
         public void SeveralHitsInOneTickCountBeforeTheRestore()
         {
@@ -361,7 +361,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(UnitStatus.Destroyed, driver.Status(1));
             Assert.IsTrue(events.Any(e => e.Kind == BattleEventKind.UnitTransition &&
                 e.TransitionReason == UnitTransitionReason.Killed));
-            // Step 6f-f (owner, 2026-11-29): the burst is the only visual.
+            // The burst is the only visual.
             var removal = events.Single(e => e.Kind == BattleEventKind.Removal && !e.IsBullet);
             Assert.AreEqual(RemovalReason.Death, removal.RemovalReason);
             Assert.AreEqual(DeathEffect.None, removal.DeathEffect);
@@ -391,7 +391,7 @@ namespace CombatSimulation.Core.Tests
             Assert.IsEmpty(CannonTests.BulletSpawns(events));
         }
 
-        // Row 5, owner rule (phase 5b, step 7c): nothing saves a detonating ship. Legacy let a ready InfinityStone or a
+        // Row 5: nothing saves a detonating ship (docs/combat_simulator/behaviour_changes.md, "Detonation always kills"). Legacy let a ready InfinityStone or a
         // repair in the explosion tick save it.
         [Test]
         public void AReadyInfinityStoneDoesNotSaveTheShip()
@@ -618,7 +618,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(1, Clones(driver).Length);
         }
 
-        // H8: the owner sends the start and the end; the copy follows them and never starts a warp itself.
+        // The owner sends the start and the end; the copy follows them and never starts a warp itself.
 
         internal const int RemoteOwner = 20;
 
@@ -707,7 +707,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(ShipStatusFlags.NoContacts, remote.Ship(101).Status);
         }
 
-        // Detonator (H8): the copy locks from the owner's start record and adds the explosion from its spawn record, with
+        // Detonator: the copy locks from the owner's start record and adds the explosion from its spawn record, with
         // the owner's identity; the owner's roster record removes the ship.
         [Test]
         public void TheCopyFollowsTheOwnersDetonation()
@@ -722,7 +722,7 @@ namespace CombatSimulation.Core.Tests
             while (owner.Tick < tick + 50) Tick(owner, remote, link);
             Assert.AreEqual(UnitStatus.Active, remote.Status(101));
             Tick(owner, remote, link);
-            // Step 6f-f: the owner's roster record carries the silent death.
+            // The owner's roster record carries the silent death.
             Assert.AreEqual(DeathEffect.None, remote.Battle.Snapshot.Events.ToArray()
                 .Single(e => e.Kind == BattleEventKind.Removal && !e.IsBullet).DeathEffect);
 
@@ -782,7 +782,7 @@ namespace CombatSimulation.Core.Tests
                 OwnerOperation.DeviceUsed(remote.BattleId, RemoteOwner, 2, remote.Tick, ship, 0, true)));
         }
 
-        // Clonning center (H8): the copy adds the clone from the owner's launch record, links it to its center, and
+        // Clonning center: the copy adds the clone from the owner's launch record, links it to its center, and
         // starts the cooldown at the owner's removal record.
         [Test]
         public void TheCopyLinksTheOwnersCloneAndHearsItsLoss()

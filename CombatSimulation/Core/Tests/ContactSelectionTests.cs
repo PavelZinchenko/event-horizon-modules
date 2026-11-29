@@ -123,7 +123,7 @@ namespace CombatSimulation.Core.Tests
         [Test]
         public void DamageOverTimeCountsOncePerAttackerAndTargetEntity()
         {
-            // D16: a pass-through beam reports the shield and the hull of one ship; another beam still counts.
+            // A pass-through beam reports the shield and the hull of one ship; another beam still counts.
             const ulong beam = 3, otherBeam = 4;
             var shield = BulletHit(0f, beam, Ship, passThrough: true, oncePerTarget: true, priority: ShapeHitPriority.Shield);
             var hull = BulletHit(0f, beam, Ship, passThrough: true, oncePerTarget: true);

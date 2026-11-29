@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Runtime.Tests
 {
-    // Phase 5, step 12c: the satellite gate. Two owners fly ships with an aiming satellite (left) and a turret satellite
+    // The satellite gate. Two owners fly ships with an aiming satellite (left) and a turret satellite
     // (right) and fire both. One receiving peer holds packets for 25 ticks while its owner renews an ally target; an
     // allegiance change then clears every target. Each owner record reaches the copy once, and the satellite bodies
     // follow the corrected ship pose, so resting copies converge to the owner's satellites.

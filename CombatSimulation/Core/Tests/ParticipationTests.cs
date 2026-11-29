@@ -3,11 +3,12 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // B2 acceptance examples on the core's participation facts. The core publishes DamageFraction per slot;
+    // Acceptance examples on the core's participation facts (docs/combat_simulator/core.md, "Snapshots and
+    // events"). The core publishes DamageFraction per slot;
     // the Recorder below plays the consumer: a Retreated or Killed transition of a side 0 slot and the result
     // are checkpoints, and each checkpoint credits the increase in the enemy damage sum.
     // Every enemy ship has the same experience weight here, so the sum of fractions stands for the experience sum.
-    public class B2Tests
+    public class ParticipationTests
     {
         private const float Tolerance = 1e-4f;
 

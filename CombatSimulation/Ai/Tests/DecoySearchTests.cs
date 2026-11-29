@@ -8,7 +8,7 @@ using static CombatSimulation.Ai.Tests.AiFixtures;
 
 namespace CombatSimulation.Ai.Tests
 {
-    // Phase 5, step 10c: legacy ShipListExtensions.GetEnemy decoy rules and TargetListBase.GetTargets.
+    // Legacy ShipListExtensions.GetEnemy decoy rules and TargetListBase.GetTargets.
     public class DecoySearchTests
     {
         private static readonly ShipDefinition Jammer = new ShipDefinition(1f, 1f, Engine, 1000f,

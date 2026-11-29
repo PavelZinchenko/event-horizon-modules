@@ -5,8 +5,8 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 5a: DrainEnergy, DrainShield and SiphonHitPoints (ImpactEffects), the examples of "Drains and
-    // siphon (5a)" in the phase 5 plan, and their hit records.
+    // DrainEnergy, DrainShield and SiphonHitPoints (ImpactEffects), the examples of docs/combat_simulator/core_weapons.md,
+    // "Drains and siphon", and their hit records.
     public class DrainTests
     {
         private const float Tolerance = 1e-3f;
@@ -160,7 +160,7 @@ namespace CombatSimulation.Core.Tests
             return -1f;
         }
 
-        // Finding 3: a drain on a remote target travels as its own record beside the damage record; the target owner
+        // A drain on a remote target travels as its own record beside the damage record; the target owner
         // applies it when the record arrives. The attacker's copy predicts it at once.
         [Test]
         public void ADrainOnARemoteTargetTravelsAsItsOwnRecord()

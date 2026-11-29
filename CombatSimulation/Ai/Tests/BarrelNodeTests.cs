@@ -69,7 +69,7 @@ namespace CombatSimulation.Ai.Tests
             Assert.AreEqual(0UL, context.Controls.Systems);
         }
 
-        // Phase 5, step 12c: legacy FixedPlatform.ActiveTarget of an aiming satellite. The node fires at it without a
+        // Legacy FixedPlatform.ActiveTarget of an aiming satellite. The node fires at it without a
         // search request.
         [Test]
         public void TurretNodeFiresAnAimingSatelliteAtItsTarget()
@@ -82,7 +82,8 @@ namespace CombatSimulation.Ai.Tests
             Assert.AreEqual(0UL, controls.SearchTurretSystems);
         }
 
-        // 12c finding 4 (redesign, owner, 2026-11-07): the fire check reads the satellite's muzzle, not the ship heading.
+        // The fire check reads the satellite's muzzle, not the ship heading (docs/combat_simulator/behaviour_changes.md,
+        // "AI fire check of an aiming satellite").
         // The enemy is 90 degrees off the heading, inside the satellite arc: the satellite fires once it has turned.
         [Test]
         public void AimingSatelliteFiresAtAnEnemyTheShipDoesNotFace()

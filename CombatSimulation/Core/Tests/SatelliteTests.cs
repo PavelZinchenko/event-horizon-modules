@@ -5,7 +5,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 12c: the examples of docs/combat_simulator/core_weapons.md, "Satellites". The carrier is a circle
+    // The examples of docs/combat_simulator/core_weapons.md, "Satellites". The carrier is a circle
     // of radius 1, so its scale is 2 and a left slot is (-0.5, 0.5) x 2 + (0, 1.5 x satellite scale).
     public class SatelliteTests
     {
@@ -147,8 +147,8 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(0f, Satellite(driver).Angle, 0.001f);
         }
 
-        // Owner decision 8 (2026-11-07): the search arc is centred on the limits, so an enemy in the arc beats a nearer
-        // one through the ship. Legacy D9 skips the arc test and takes the nearer enemy.
+        // The search arc is centred on the limits, so an enemy in the arc beats a nearer one through the ship. Legacy
+        // skips the arc test and takes the nearer enemy (docs/combat_simulator/behaviour_changes.md, "Aiming satellite search arc").
         [Test]
         public void AimingSatelliteSearchPrefersATargetInsideItsArc()
         {

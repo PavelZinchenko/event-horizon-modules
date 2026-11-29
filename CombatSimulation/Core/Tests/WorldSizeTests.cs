@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // D9 (battle modes, phase 2, step 6): a world of the maximum size keeps the physics precision. The scripted battle's
+    // World size (docs/combat_simulator/battle_modes.md, "World size"): a world of the maximum size keeps the physics precision. The scripted battle's
     // fleets, with its pilots but without its commander, fight in a 2048 world twice for 6000 ticks: near (300, 300) and
     // near (1900, 1900). Rounding differs with the position, so the logs differ; the hits, the deaths and the survivors
     // stay close.
@@ -25,7 +25,7 @@ namespace CombatSimulation.Core.Tests
 
             Assert.Greater(near.Hits, 1000, "The fleets fight.");
             Assert.Greater(near.Deaths, 3);
-            // The fight is chaotic: drones that launch inside the carrier's hull (owner, 2026-11-24) moved the hits 6 % apart.
+            // The fight is chaotic: drones that launch inside the carrier's hull moved the hits 6 % apart.
             Assert.AreEqual(near.Hits, far.Hits, 0.1 * near.Hits);
             Assert.AreEqual(near.Deaths, far.Deaths, 1);
             CollectionAssert.AreEqual(near.Survivors, far.Survivors);

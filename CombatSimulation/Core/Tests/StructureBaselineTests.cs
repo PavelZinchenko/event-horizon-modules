@@ -5,19 +5,19 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5 step 8b baseline (H13, decision 2): the split of Battle moves code only, so both hashes stay. They cover
-    // what the phase 2 hash (AuthorityChangePreservesSinglePlayerLog) does not: child bullets, areas, a cloud, the gate
+    // Structure baseline: a change that moves code only keeps both hashes. They cover what the first hash
+    // (AuthorityChangePreservesSinglePlayerLog) does not: child bullets, areas, a cloud, the gate
     // devices, a worm tail and a two-owner session. A new baseline needs the owner's approval.
     public class StructureBaselineTests
     {
         [Test]
         [SetCulture("en-US")]
         [DotNetOnly("The pinned digest differs by float rounding.")]
-        public void Phase5SinglePlayerLogIsUnchanged()
+        public void DeviceSinglePlayerLogIsUnchanged()
         {
-            var battle = ScriptedBattle.RunToResult(ScriptedBattle.Phase5Setup(), fullDigest: true);
+            var battle = ScriptedBattle.RunToResult(ScriptedBattle.DeviceSetup(), fullDigest: true);
             TestContext.WriteLine(battle.Report());
-            TestContext.WriteLine($"Phase 5: {battle.SpawnsOf(ScriptedBattle.FragBomb)} frag bombs, " +
+            TestContext.WriteLine($"Devices: {battle.SpawnsOf(ScriptedBattle.FragBomb)} frag bombs, " +
                 $"{battle.SpawnsOf(ScriptedBattle.Fragment)} fragments, {battle.SpawnsOf(ScriptedBattle.AreaMissile)} area missiles, " +
                 $"{battle.SpawnsOf(ScriptedBattle.Blast)} blasts, {battle.SpawnsOf(ScriptedBattle.Cloud)} clouds, " +
                 $"{battle.SpawnsOf(ScriptedBattle.Detonator.Explosion)} detonations, {battle.CloneSpawns} clones, " +
@@ -40,7 +40,7 @@ namespace CombatSimulation.Core.Tests
         [Test]
         [SetCulture("en-US")]
         [DotNetOnly("The pinned digest differs by float rounding.")]
-        public void Phase5TwoOwnerLogsAreUnchanged()
+        public void DeviceTwoOwnerLogsAreUnchanged()
         {
             var duel = ScriptedDuel.RunToResult();
             TestContext.WriteLine($"Core A: {duel.A.Log.Count} lines, {duel.A.Battle.Snapshot.Result}; " +
@@ -66,7 +66,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual("9E05F0DB0B5E1E49D7B18C79B7AFF4A3210C483149FD8639BA0AAC5B17DBA14D", Hash(duel.B.Log), "Core B.");
         }
 
-        // Step 12a baseline: auto-aiming mounts (a hidden barrel, an 80° turret, a full-circle beam turret), a
+        // Auto-aiming baseline: auto-aiming mounts (a hidden barrel, an 80° turret, a full-circle beam turret), a
         // low-priority target and a redeployment. The digest adds barrel angles and targets; the scenes above omit them.
         [Test]
         [SetCulture("en-US")]
@@ -104,10 +104,10 @@ namespace CombatSimulation.Core.Tests
 
         // The hashes are worth something only if a run repeats itself.
         [Test]
-        public void Phase5RunsRepeat()
+        public void DeviceRunsRepeat()
         {
-            var first = ScriptedBattle.RunToResult(ScriptedBattle.Phase5Setup(), fullDigest: true);
-            var second = ScriptedBattle.RunToResult(ScriptedBattle.Phase5Setup(), fullDigest: true);
+            var first = ScriptedBattle.RunToResult(ScriptedBattle.DeviceSetup(), fullDigest: true);
+            var second = ScriptedBattle.RunToResult(ScriptedBattle.DeviceSetup(), fullDigest: true);
             AssertSameLog(first.Log, second.Log, "single player");
 
             var duel1 = ScriptedDuel.RunToResult();

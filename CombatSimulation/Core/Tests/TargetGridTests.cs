@@ -3,7 +3,8 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // The per-tick target grid and the missile target rule (Q2b, owner fallback 2026-10-20).
+    // The per-tick target grid and the missile target rule with its fallback (docs/combat_simulator/behaviour_changes.md,
+    // "Homing target fallback").
     public class TargetGridTests
     {
         private const float MaxRange = 39f;
@@ -99,7 +100,7 @@ namespace CombatSimulation.Core.Tests
             Assert.IsTrue(Find(grid).IsNull);
         }
 
-        // Phase 5, step 9a: inside the cone a higher priority wins before distance (legacy GetEnemyForMissile).
+        // Inside the cone a higher priority wins before distance (legacy GetEnemyForMissile).
         [Test]
         public void InTheConeAHigherPriorityWinsOverANearerEnemy()
         {

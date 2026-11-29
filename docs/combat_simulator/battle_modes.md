@@ -43,7 +43,7 @@ The actions run at once, in call order, before the queued commands. They have no
 | `Retreat`, `Vanish`, `ChangeAllegiance` | As the unit and ship commands. |
 | `DestroyUnit(UnitId)` | Destroys the unit at stage 12, after surrender and kill-all, with reason `ForcedDestruction`. A `Ready` unit gets no entity. |
 | `RemoveUnit(UnitId)` | Removes the unit from the table at stage 12, after the mode's destructions. Its ship vanishes (`Removal`, `Vanish`), then the drone pass removes its drones and clones, and then the unit leaves with a `Removed` transition (status `Destroyed`). A ship that dies in the same tick dies first. A bullet in flight keeps the removed unit's credit, which no snapshot shows. A later tick may add the ID again. |
-| `SpawnAsteroid(AsteroidSetup)` | Adds an asteroid at once and returns its entity ID (decision 2). The ID is new in the battle: the setup's asteroids take the numbers 0 to n − 1, and each spawn takes the next. A free storage entry is reused with a new generation. |
+| `SpawnAsteroid(AsteroidSetup)` | Adds an asteroid at once and returns its entity ID. The ID is new in the battle: the setup's asteroids take the numbers 0 to n − 1, and each spawn takes the next. A free storage entry is reused with a new generation. |
 | `VanishAsteroid(EntityId)` | The asteroid leaves at stage 12 with an `AsteroidRemoval` event whose `RemovalReason` is `Vanish`: the view plays no explosion, and a mode gives no loot. |
 | `VanishBullet(EntityId)` | The bullet or beam leaves at stage 12 with a `Removal` event whose `RemovalReason` is `Disposal`, and runs no triggers: no detonation and no children. Frontier's preparation clears the enemy's bullets with it, as legacy does. |
 | `SpawnPickup(PickupSetup)` | Adds a pickup at once and returns its entity ID. See "Pickups". |
@@ -62,7 +62,7 @@ The actions run at once, in call order, before the queued commands. They have no
 Rules:
 
 1. An action outside `BeginTick` throws. `Publish` is also allowed in `EndTick`.
-2. With remote owners every action except `Drain`, `Publish` and `Random` throws (D10). The online duel runs only `RosterMode`, which uses only `Drain`. A networked mode can come later: a mode changes the battle only through actions, so authority can be added to them.
+2. With remote owners every action except `Drain`, `Publish` and `Random` throws. The online duel runs only `RosterMode`, which uses only `Drain`. A networked mode can come later: a mode changes the battle only through actions, so authority can be added to them.
 3. A mode reads no Unity state, no wall time and no `Dictionary` enumeration order.
 
 ## Pickups
@@ -70,7 +70,7 @@ Rules:
 Frontier's loot. A pickup is a small object that moves, lives for a time, follows a collecting ship and is collected once. The core knows only an opaque `long` reward ID. The mode decides what drops and where; the application turns the reward ID into its item and grants it on the `Collected` removal.
 
 1. **Setup.** `PickupSetup` gives the position, velocity, angle, spin (radians per second), scale, reward ID and lifetime (`DefaultLifetimeTicks` 9000, legacy 180 s). The collection circle has radius scale / 2. The ID takes the next pickup number (`SpawnIdentity.CreatePickup`), so it never repeats in the battle.
-2. **Kinematic.** A pickup has no physics body and no contacts. Nothing pushes it, and it pushes nothing (legacy loot is a body of weight 0.1; owner, 2026-11-23).
+2. **Kinematic.** A pickup has no physics body and no contacts. Nothing pushes it, and it pushes nothing (legacy loot is a body of weight 0.1).
 3. **Motion (stage 4).** Constant velocity with the torus wrap. The legacy magnet pulls it toward the nearest `Attract` ship within 4 + ship scale / 2 + pickup scale / 2: acceleration `(direction × 10 + ship velocity − pickup velocity) × 10` per second. The lower entity ID wins a tie.
 4. **Collection (after stage 9).** A `Collect` ship takes the pickup when the torus distance is below the pickup radius plus the ship's hull radius. It is an overlap test, not a contact, so `NoContacts` does not stop it. When two ships reach it in one tick, the lower entity ID wins. A long hull collects a little early at its sides; legacy uses the exact collider. The ceasefire does not stop it, as legacy.
 5. **Collectors.** A roster ship collects by its unit's `SetCollector` flags. A drone collects (never attracts) when its definition has `ShipDefinition.CollectsPickups`. Only local ships collect.
@@ -78,7 +78,7 @@ Frontier's loot. A pickup is a small object that moves, lives for a time, follow
 7. **Snapshot.** `BattleSnapshot.Pickups` lists the live pickups: entity, reward ID, scale, position, angle, velocity, expiry tick and `Life` (the remaining share of the lifetime). Views read the snapshot, so a pickup has no spawn event.
 8. **Drops.** The ship `Removal` event carries the ship's last position (`Point`) and velocity (`Velocity`), so a mode can place a drop at the next `BeginTick`.
 
-Local battles only: the four actions throw with remote owners (D10). Main uses none of them, so its scripted digest did not change. `PickupTests` covers the motion and wrap, the magnet, the collection by the lower ID, a `NoContacts` collecting drone, the expiry, `RestoreDrone` and the remote-owner rejection.
+Local battles only: the four actions throw with remote owners. Main uses none of them, so its scripted digest did not change. `PickupTests` covers the motion and wrap, the magnet, the collection by the lower ID, a `NoContacts` collecting drone, the expiry, `RestoreDrone` and the remote-owner rejection.
 
 ## Obstacles
 
@@ -91,7 +91,7 @@ Frontier's island (legacy `AsteroidPlatform` and `StaticPlatform`). An obstacle 
 5. **Spawn placement.** `TryFindFreePosition` tests every body, so `Auto` and `Near` placements move a ship off an obstacle. A ship that stands on a friendly island needs `At`.
 6. **Snapshot.** `BattleSnapshot.Obstacles` lists the live obstacles: entity, tag, allegiance, outline, position and angle. The view adds and removes its copies by the snapshot.
 
-Local battles only: the actions throw with remote owners (D10). Main uses none of them, so its scripted digest did not change. `ObstacleTests` covers the validation, the snapshot and removal, a blocked and rammed hostile ship, a friendly ship and a bolt that pass, an asteroid that bounces and takes the ram, and the queries.
+Local battles only: the actions throw with remote owners. Main uses none of them, so its scripted digest did not change. `ObstacleTests` covers the validation, the snapshot and removal, a blocked and rammed hostile ship, a friendly ship and a bolt that pass, an asteroid that bounces and takes the ram, and the queries.
 
 ## Mode commands
 
@@ -99,7 +99,7 @@ Local battles only: the actions throw with remote owners (D10). Main uses none o
 
 ## Units added during the battle
 
-The unit table and `BattleSnapshot.Units` grow when a mode adds a unit, and shrink when it removes one (`RemoveUnit`). A long level adds one unit per enemy; a mode that runs many levels in one battle removes the old units at each switch (Frontier's common level, decision 1). The later units move up one place in table order. The snapshot array grows as the other arrays do; the growth allocates. `UnitSetup.Allegiance` (default `Allegiances.OfSide(side)`) is the allegiance of the unit's ships and drones at deployment.
+The unit table and `BattleSnapshot.Units` grow when a mode adds a unit, and shrink when it removes one (`RemoveUnit`). A long level adds one unit per enemy; a mode that runs many levels in one battle removes the old units at each switch (Frontier's common level). The later units move up one place in table order. The snapshot array grows as the other arrays do; the growth allocates. `UnitSetup.Allegiance` (default `Allegiances.OfSide(side)`) is the allegiance of the unit's ships and drones at deployment.
 
 ## Respawn
 
@@ -117,7 +117,7 @@ The unit table and `BattleSnapshot.Units` grow when a mode adds a unit, and shri
 
 ## Battle continuity
 
-D12: one local `Battle` lives for a whole level visit (preparation, combat, result, preparation again), as legacy Frontier keeps its `Game` scene. A new battle would rebuild every view and lose the world state.
+One local `Battle` lives for a whole level visit (preparation, combat, result, preparation again), as legacy Frontier keeps its `Game` scene. A new battle would rebuild every view and lose the world state.
 
 1. **After the result.** `BattleSetup.ContinueAfterResult` (default false) lets the battle step and take commands after its result. The first completed result latches: later results of the mode are ignored, and the `Result` event comes once. The mode's `BeginTick` and `EndTick` keep running. `IsCompleted` means "has a result"; `IsStopped` means "has a result and steps no more". `BattleRunner` keeps the pilots thinking. A setup with remote owners rejects the flag: Main's online duel stops at its result.
 2. **Battle commands.** `BattleCommand` carries battle ID, command ID, target tick and a kind: `Ceasefire(enabled)` or `ChangeRules(rules)`. It shares the command ID namespace and the "past tick" check. Stage 1 applies the commands of its tick first, in command ID order, before the mode's `BeginTick`, so a replay gives them again. A battle with remote owners throws at `Submit`. `BattleRunner.Ceasefire` and `BattleRunner.ChangeRules` assign the command ID.
@@ -135,7 +135,7 @@ Each unit counts what its ships, drones and clones did, as legacy Frontier's `Sh
 | Armor and shield damage dealt | Loss of hostile ships and drones after resistances. An energy shield device's absorption is shield damage. The armor loss is at most the armor the target had (legacy `Armor.Get`). |
 | Damage to allies | Armor and shield loss of friendly targets. |
 | Damage repaired | The repair amount of friendly hits. |
-| Armor and shield damage received | All loss of the unit's ship, from any source. Legacy adds the armor damage to the received shield damage; the core counts the shield damage (owner, 2026-11-17). |
+| Armor and shield damage received | All loss of the unit's ship, from any source. Legacy adds the armor damage to the received shield damage; the core counts the shield damage. |
 | Kills | A hostile unit ship that dies in a tick where this unit dealt armor damage to it last, in contact order. Drones do not count. |
 | Deaths | `Killed` transitions of the unit. |
 
@@ -158,11 +158,11 @@ Known limits: a captured missile keeps its firing unit's credit. The split uses 
 3. `BeginTick`: in `DrainPlayerHp` overtime, a `Drain` for each unit with the player rules, from the timer of the previous tick. Stage 10 applies it where the core drained before, in unit order, so the ships that deploy in the tick are drained too.
 4. `EndTick`: `CommittedBattleFlow.Evaluate` with the result frontier.
 
-The change kept the scripted battle log and its SHA-256, and every engine-free test (2026-11-17).
+The scripted battle log and its SHA-256 are the same as with the core's built-in rules.
 
 ## Docking
 
-`Docking` (`CombatSimulation.Modes`) is a mode helper for F10. It reads only the snapshot, so it needs no core change.
+`Docking` (`CombatSimulation.Modes`) is a mode helper for docking areas. It reads only the snapshot, so it needs no core change.
 
 1. The mode adds circle areas, each with a `long` tag, a center and a radius. `Move` follows a moving object; `Remove` undocks a docked ship at once.
 2. The mode calls `Update(context, ship)` once a tick, in `BeginTick` or `EndTick`. It checks the ship of the last completed tick.

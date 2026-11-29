@@ -8,7 +8,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Battle continuity (D12, phase 2b): the battle after its result, the ceasefire and ChangeRules.
+    // Battle continuity: the battle after its result, the ceasefire and ChangeRules.
     public class BattleContinuityTests
     {
         private static BattleSetup Setup(IBattleRules rules, ShipDefinition side0 = null, bool continueAfterResult = true) =>

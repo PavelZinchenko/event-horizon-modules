@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 9a: the passive facts in a battle. The mapper turns a jammer into High priority and missile
+    // The passive facts in a battle. The mapper turns a jammer into High priority and missile
     // camouflage into ShipDefinition.ChanceToAvoidMissile; the homing search of stage 4 reads both.
     public class PassiveFactsTests
     {

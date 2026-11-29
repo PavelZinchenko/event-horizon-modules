@@ -7,8 +7,8 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Black hole (docs/combat_simulator/core_weapons.md, "Black hole pull"): the pull field (step 6f-a) and the Devour
-    // contact rules (step 6f-b).
+    // Black hole (docs/combat_simulator/core_weapons.md, "Black hole pull"): the pull field and the Devour
+    // contact rules.
     public class BlackHoleTests
     {
         private const float Tolerance = 1e-4f;
@@ -231,7 +231,7 @@ namespace CombatSimulation.Core.Tests
             Assert.IsTrue(IsAlive(driver, hole));
         }
 
-        // Step 6f-f: a ship that the hole's damage kills dies without death effects, here and in its roster record.
+        // A ship that the hole's damage kills dies without death effects, here and in its roster record.
         [Test]
         public void AShipThatTheHoleKillsDiesSilently()
         {
@@ -329,7 +329,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(DeathEffect.None, ShipRemoval(events, id).DeathEffect);
         }
 
-        // A part of a ship takes the damage only (owner, 2026-11-28).
+        // A part of a ship takes the damage only.
         [Test]
         public void ARepairBotTakesTheDamageOnly()
         {

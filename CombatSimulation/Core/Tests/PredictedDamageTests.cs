@@ -5,7 +5,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Network plan, step 5, N3: damage this device sends to a remote ship is shown on the copy at once.
+    // Damage this device sends to a remote ship is shown on the copy at once.
     // Corrections replace it with the owner's value plus the damage the owner has not applied yet.
     public class PredictedDamageTests
     {

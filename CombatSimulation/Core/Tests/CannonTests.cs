@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Q1: the cannon (legacy CommonCannon on a FixedPlatform), its bullet and its recoil.
+    // The cannon (legacy CommonCannon on a FixedPlatform), its bullet and its recoil.
     public class CannonTests
     {
         private const float Tolerance = 1e-4f;
@@ -140,7 +140,7 @@ namespace CombatSimulation.Core.Tests
         [Test]
         public void RecoilPushesTheShipBackAlongTheShot()
         {
-            // Recoil × relative bullet speed = 0.5 × 20 = 10 (phase 4 E1); the ship mass is 10.
+            // Recoil × relative bullet speed = 0.5 × 20 = 10; the ship mass is 10.
             var bullet = new BulletDefinition(0.25f, 20f, 10f, 5f, recoil: 0.5f);
             var driver = Duel(Fixtures.CannonShip(bullet, mass: 10f));
             driver.Place(1, Shooter, Vec2.Zero);
@@ -170,7 +170,7 @@ namespace CombatSimulation.Core.Tests
         [Test]
         public void AnInertDeviceIgnoresItsBitAndKeepsTheNextIndex()
         {
-            // D1: device 0 is inert, the cannon is device 1. 5 energy and no recharge.
+            // Device 0 is inert, the cannon is device 1. 5 energy and no recharge.
             var ship = Fixtures.ShipWith(energy: new ResourceDefinition(5f),
                 barrels: new[] { new BarrelDefinition(new Vec2(1f, 0f)) },
                 devices: new DeviceDefinition[] { new InertDeviceDefinition(), new CannonDefinition(0, 0.1f, 2f, 0f, Fixtures.Bolt) });

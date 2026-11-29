@@ -8,7 +8,7 @@ using static CombatSimulation.Ai.Tests.AiFixtures;
 
 namespace CombatSimulation.Ai.Tests
 {
-    // Structural nodes against the legacy results (phase 4, step 6, check 1).
+    // Structural nodes against the legacy results.
     public class NodeTests
     {
         private const NodeState S = NodeState.Success;
@@ -189,7 +189,7 @@ namespace CombatSimulation.Ai.Tests
             Assert.AreEqual(F, new LoadTargetNode(0).Evaluate(context));
         }
 
-        // Legacy Percentage: out-of-range values decide without a draw, so they leave the stream unchanged (step 7b).
+        // Legacy Percentage: out-of-range values decide without a draw, so they leave the stream unchanged.
         [Test]
         public void PercentageDrawsOnlyInsideTheLegacyRange()
         {
@@ -308,7 +308,7 @@ namespace CombatSimulation.Ai.Tests
             Assert.AreEqual((true, 1f, 0.5f, 1UL << 5), (result.HasCourse, result.Course, result.Throttle, result.Systems));
         }
 
-        // Not Failure: the nodes' controls. Failure after a success: zero controls once, then nothing (T7).
+        // Not Failure: the nodes' controls. Failure after a success: zero controls once, then nothing.
         [Test]
         public void PilotSubmitsZeroControlsOnceAfterFailure()
         {
@@ -340,7 +340,7 @@ namespace CombatSimulation.Ai.Tests
         }
     }
 
-    // Build-time folding, requirements and stubs (phase 4, step 6, check 1).
+    // Build-time folding, requirements and stubs.
     public class NodeBuilderTests
     {
         private static BehaviorTreeNodeSerializable Success => Leaf(BehaviorNodeType.Success);
@@ -384,7 +384,7 @@ namespace CombatSimulation.Ai.Tests
             Assert.IsInstanceOf<WaitNode>(Builder(Context(out _, profile: Drone)).Build(Node(node)));
         }
 
-        // Every node type has a port since the M3 stub ports. A type that needs content to build (children, a subtree)
+        // Every node type has a port. A type that needs content to build (children, a subtree)
         // throws before the builder could count it, so it is skipped.
         [Test]
         public void EveryNodeTypeHasAPort()

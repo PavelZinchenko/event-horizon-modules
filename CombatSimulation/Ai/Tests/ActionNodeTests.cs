@@ -12,7 +12,7 @@ using static CombatSimulation.Ai.Tests.AiFixtures;
 
 namespace CombatSimulation.Ai.Tests
 {
-    // Movement, aiming and attack nodes against the legacy rules (phase 4, step 7d). Fixture ships spawn far apart
+    // Movement, aiming and attack nodes against the legacy rules. Fixture ships spawn far apart
     // (SpawnSystem.MinEnemyDistance), at random headings.
     public class ActionNodeTests
     {
@@ -301,7 +301,7 @@ namespace CombatSimulation.Ai.Tests
                 "a node without bays, as in legacy");
         }
 
-        // Phase 5, step 7b: legacy DetonateShipNode holds the first detonator; with InRange only when the ship and its
+        // Legacy DetonateShipNode holds the first detonator; with InRange only when the ship and its
         // target, moved on for the lock time, touch.
         [Test]
         public void DetonateShipHoldsTheDetonator()
@@ -328,7 +328,7 @@ namespace CombatSimulation.Ai.Tests
             Assert.AreEqual(F, Builder(context).Build(Node(inRange)).Evaluate(context), "no target");
         }
 
-        // Phase 5, step 4b: legacy TrackControllableAmmo holds the key of an active manageable weapon while its bullet
+        // Legacy TrackControllableAmmo holds the key of an active manageable weapon while its bullet
         // closes on the target at a closing speed of at least -0.1 u/s.
         [Test]
         public void TrackControllableAmmoHoldsTheKeyWhileTheBulletCloses()
@@ -372,7 +372,7 @@ namespace CombatSimulation.Ai.Tests
             Assert.AreEqual(closes, context.Controls.IsSystemActivated(0));
         }
 
-        // Phase 5, step 4f: legacy ChargeWeaponsNode holds the key of a charging weapon and reserves the energy its charge
+        // Legacy ChargeWeaponsNode holds the key of a charging weapon and reserves the energy its charge
         // still needs; Running while it charges, Success once charged. IsReadyToFire waits for the full charge, and
         // SustainAim tracks the weapon's bullet while it lives.
         [Test]
@@ -458,7 +458,7 @@ namespace CombatSimulation.Ai.Tests
         }
 #endif
 
-        // Phase 5, step 7c: legacy KeepDistance succeeds between the distances plus a third of both model scales; it
+        // Legacy KeepDistance succeeds between the distances plus a third of both model scales; it
         // flies toward a target that is too far and away from one that is too near. It swaps reversed bounds.
         [Test]
         public void KeepDistanceHoldsTheTargetBetweenItsBounds()
@@ -549,7 +549,7 @@ namespace CombatSimulation.Ai.Tests
             return context;
         }
 
-        // Phase 5, step 10d: legacy FrontalShieldNode turns to the sum of the threat directions and holds the shield
+        // Legacy FrontalShieldNode turns to the sum of the threat directions and holds the shield
         // while the heading is within 90 degrees of it; without threats it fails.
         [Test]
         public void DefendWithFrontalShieldTurnsToTheThreatsAndHoldsTheShieldWithinNinetyDegrees()
@@ -602,7 +602,7 @@ namespace CombatSimulation.Ai.Tests
             }
         }
 
-        // Phase 5, step 7a: at full throttle Chase holds the first warp drive while the target is within its range.
+        // At full throttle Chase holds the first warp drive while the target is within its range.
         [Test]
         public void ChaseUsesTheWarpDriveTowardATargetInRange()
         {
@@ -622,7 +622,7 @@ namespace CombatSimulation.Ai.Tests
             return false;
         }
 
-        // Phase 5, step 9d: legacy RamNode with UseSystems holds the first accelerator at full throttle beyond 10 u, then
+        // Legacy RamNode with UseSystems holds the first accelerator at full throttle beyond 10 u, then
         // the first fortification from a second before the hit. The bits of devices 1 and 2 stand in for them.
         [Test]
         public void RamUsesTheAcceleratorThenTheFortification()

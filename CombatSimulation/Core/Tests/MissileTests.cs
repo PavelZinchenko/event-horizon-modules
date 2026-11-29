@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Q2a and Q2b: the homing missile (legacy HomingController on new ammunition), its target search, its hit points
+    // The homing missile (legacy HomingController on new ammunition), its target search, its hit points
     // and its contacts with ships, bolts and missiles.
     public class MissileTests
     {
@@ -33,7 +33,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(18.75f, missile.Acceleration, 1e-5f);
             Assert.AreEqual(101, missile.LifetimeTicks);
             Assert.AreEqual(101, HomingSteering.SearchTicks);
-            Assert.AreEqual(0.1f, missile.Recoil, "Phase 4 E1: recoil comes from the recoil field, not the weight.");
+            Assert.AreEqual(0.1f, missile.Recoil, "Recoil comes from the recoil field, not the weight.");
             Assert.IsTrue(missile.IsMissile);
         }
 
@@ -157,7 +157,7 @@ namespace CombatSimulation.Core.Tests
         [Test]
         public void ARemovedTargetStartsASearchAtOnce()
         {
-            // Q2b redesign (owner, 2026-10-20). Both enemies are outside the cone; the nearer deviation is 101.
+            // Homing retarget (docs/combat_simulator/behaviour_changes.md). Both enemies are outside the cone; the nearer deviation is 101.
             var roster = new List<UnitSetup>
             {
                 new UnitSetup(new UnitId(1), 0, MissileShip()),

@@ -4,8 +4,8 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 9c: legacy AcceleratorDevice and BrakeDevice, the brake rule of owner question 6 and the
-    // accelerator's owner records (H8). Rows: docs/combat_simulator/core_devices.md, "Device examples".
+    // Legacy AcceleratorDevice and BrakeDevice, the brake rule and the accelerator's owner records. Rows:
+    // docs/combat_simulator/core_devices.md, "Device examples".
     public class EngineDeviceTests
     {
         private const float Tolerance = 1e-3f;
@@ -117,7 +117,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(80f * Battle.TickDuration, Velocity(driver, 1).X, Tolerance);
         }
 
-        // Step 9b, finding 3: the accelerator is no longer inert, so it ends stealth.
+        // An active accelerator ends stealth.
         [Test]
         public void AnActiveAcceleratorEndsStealth()
         {
@@ -161,7 +161,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(2f, Velocity(driver, 1).Y, Tolerance);
         }
 
-        // Owner question 6 (b): the brake stops at zero speed and never reverses the velocity.
+        // The brake stops at zero speed and never reverses the velocity (docs/combat_simulator/behaviour_changes.md, "Brake near rest").
         [Test]
         public void TheBrakeStopsTheShipWithoutJitter()
         {
@@ -215,7 +215,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(100f, Velocity(driver, 1).Length, Tolerance);
         }
 
-        // H8: the owner records the start and the end; the copy has the same status and velocity in the same ticks.
+        // The owner records the start and the end; the copy has the same status and velocity in the same ticks.
         [Test]
         public void TheCopyFollowsTheOwnersAcceleratorRecords()
         {

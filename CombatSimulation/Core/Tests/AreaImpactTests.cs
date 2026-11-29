@@ -6,8 +6,8 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 3: HitAllTargets and DamageOverTime bullets, falloff and radial push (E6), and bullets attached to
-    // their ship. The shooter stands at (50, 50); its muzzle and every bullet here start at (51, 50) without velocity.
+    // HitAllTargets and DamageOverTime bullets, falloff and radial push, and bullets attached to their ship.
+    // The shooter stands at (50, 50); its muzzle and every bullet here start at (51, 50) without velocity.
     public class AreaImpactTests
     {
         private const float Tolerance = 1e-3f;
@@ -107,7 +107,7 @@ namespace CombatSimulation.Core.Tests
         [Test]
         public void DamageOverTimeDealsOneTickPerEntityAndStep()
         {
-            // Two hull circles inside the cloud: one contact per step (D16).
+            // Two hull circles inside the cloud: one contact per step.
             var hull = new[] { new Circle(new Vec2(0f, 0.5f), 0.5f) };
             var driver = Fire(Cloud(), new Vec2(53f, 50f), Target(hull));
             var events = driver.StepCollecting(30);
@@ -158,7 +158,7 @@ namespace CombatSimulation.Core.Tests
             }
             Assert.AreEqual(Cloud().LifetimeTicks, records[1].Tick - records[0].Tick);
 
-            // The owner catches up the whole interval (N7).
+            // The owner catches up the whole interval.
             p.ReleaseHits();
             p.HoldHitsFromB = false;
             p.Step();

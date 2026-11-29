@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 4g: legacy ContinuousCannon with an AuraEmitter bullet (phase 5 plan, "AuraEmitter (4g)").
+    // Legacy ContinuousCannon with an AuraEmitter bullet (docs/combat_simulator/core_weapons.md, "Weapon class examples").
     // Pulsar_M_2: radius 7 at full size (legacy 2 x BodySize 7 on the area prefab), lifetime 2 s (100 ticks of growth,
     // 101 ticks of flight), 25 damage per second over time, attached to the ship. The barrel of a ship deployed at tick 0
     // is first ready at tick 2, so the aura spawns at tick 2 with one tick of growth.
@@ -175,7 +175,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(200f - 0.5f * 133, driver.Ship(101).Armor.Value, Tolerance);
         }
 
-        // Network (owner check): the copy takes the aura from the owner's record, renews it only by the controls it has
+        // Network: the copy takes the aura from the owner's record, renews it only by the controls it has
         // (none here), and never expires it by itself: it leaves with the owner's removal record.
         [Test]
         public void ACopyOfTheAuraLeavesWithTheOwnersRemovalRecord()

@@ -8,7 +8,7 @@ using Unity.Networking.Transport;
 
 namespace CombatSimulation.Relay.Tests
 {
-    // Phase 7, step 5: can a worker thread run a driver of the main thread? BeginSend on a managed thread fails
+    // Can a worker thread run a driver of the main thread? BeginSend on a managed thread fails
     // (it allocates with Allocator.Temp), so this sends from a job, which may allocate Temp memory.
     public class TransportThreadTests
     {

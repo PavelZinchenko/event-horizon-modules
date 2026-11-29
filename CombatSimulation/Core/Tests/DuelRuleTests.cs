@@ -3,7 +3,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 7, Q1: with remote owners the legacy player rules apply to both sides. B owns side 0, A owns side 1.
+    // With remote owners the legacy player rules apply to both sides. B owns side 0, A owns side 1.
     public class DuelRuleTests
     {
         [Test]

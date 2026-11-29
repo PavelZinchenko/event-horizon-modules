@@ -6,8 +6,8 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 11c: legacy GravityGenerator as a device effect (docs/combat_simulator/core_devices.md, "Gravity
-    // generator"; owner decisions 4 and 5, question 6).
+    // Legacy GravityGenerator as a device effect (docs/combat_simulator/core_devices.md, "Gravity
+    // generator").
     public class GravityGeneratorTests
     {
         private const float Tolerance = 1e-3f;
@@ -120,7 +120,8 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(hits, WaveHits(driver.StepCollecting(1), driver.Entity(1), 0).Count());
         }
 
-        // Owner decision 4: own and enemy free bullets die with reason Death; a bullet attached to the own ship stays.
+        // Own and enemy free bullets die with reason Death; a bullet attached to the own ship stays (docs/combat_simulator/behaviour_changes.md,
+        // "Gravity bomb targets").
         [Test]
         public void TheWaveDestroysFreeBulletsAndKeepsTheOwnAttachedOnes()
         {
@@ -139,7 +140,8 @@ namespace CombatSimulation.Core.Tests
             AreNear(Vec2.Zero, driver.Battle.World.GetLinearVelocity(driver.Ship(1).Body));
         }
 
-        // Question 6 (3): a destroyed bullet runs Destroyed, then Detonated, but no Hit trigger.
+        // A destroyed bullet runs Destroyed, then Detonated, but no Hit trigger (docs/combat_simulator/behaviour_changes.md,
+        // "Gravity bomb bullet removal").
         [Test]
         public void ADestroyedBulletRunsNoHitTrigger()
         {
@@ -169,7 +171,7 @@ namespace CombatSimulation.Core.Tests
             CollectionAssert.AreEqual(new[] { other, third }, children.Select(e => e.BulletDefinition).ToArray());
         }
 
-        // Owner decision 4: the own repair bot is skipped; an enemy's bot is pushed.
+        // The own repair bot is skipped; an enemy's bot is pushed (docs/combat_simulator/behaviour_changes.md, "Gravity bomb targets").
         [Test]
         public void TheWaveSkipsTheOwnRepairBot()
         {
@@ -190,7 +192,7 @@ namespace CombatSimulation.Core.Tests
             Assert.Greater((driver.Battle.World.GetLinearVelocity(enemyBot.Body) - before).Length, 1f);
         }
 
-        // Legacy shield units drop the push (10d finding 3): an energy shield takes the hull's contacts, so its ship is not
+        // Legacy shield units drop the push: an energy shield takes the hull's contacts, so its ship is not
         // pushed; a frontal shield leaves the hull its contacts, so its ship is.
         [TestCase(true, 0)]
         [TestCase(false, 1)]
@@ -209,7 +211,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(hits > 0, driver.Battle.World.GetLinearVelocity(driver.Ship(101).Body).Length > 1f);
         }
 
-        // H8: a hit on a remote ship carries the push without damage; the target's owner applies it when the record
+        // A hit on a remote ship carries the push without damage; the target's owner applies it when the record
         // arrives. The copy shows the wave from the owner's use record.
         [Test]
         public void ARemoteShipTakesThePushFromTheRecord()
@@ -237,7 +239,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(100f, pair.B.Ship(101).Energy.Value, Tolerance, "The copy spends nothing.");
         }
 
-        // H8: a remote bullet dies on its owner by the stop record, with no Hit trigger.
+        // A remote bullet dies on its owner by the stop record, with no Hit trigger.
         [Test]
         public void ARemoteBulletDiesOnItsOwner()
         {

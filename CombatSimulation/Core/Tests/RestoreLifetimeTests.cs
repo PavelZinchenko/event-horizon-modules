@@ -6,8 +6,8 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 5d: RestoreLifetime on a bullet (ImpactEffects.Restore and LifetimeLoss), the examples of "Restore
-    // lifetime (5d)" in the phase 5 plan. The parasites are magnetic missiles; an area that does not move keeps the
+    // RestoreLifetime on a bullet (ImpactEffects.Restore and LifetimeLoss), the examples of
+    // docs/combat_simulator/core_weapons.md, "Restore lifetime". The parasites are magnetic missiles; an area that does not move keeps the
     // contact steady.
     public class RestoreLifetimeTests
     {
@@ -130,7 +130,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(spawn.Tick + 150, Expiry(driver, area));
         }
 
-        // Network (owner question 6): the copy never expires a restoring bullet by itself. Held records keep the copy
+        // Network: the copy never expires a restoring bullet by itself. Held records keep the copy
         // alive past the owner's expiry; it leaves when the owner's removal record arrives.
         [Test]
         public void ACopyLeavesWithTheOwnersRemovalRecord()

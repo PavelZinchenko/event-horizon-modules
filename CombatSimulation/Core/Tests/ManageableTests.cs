@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 4b: legacy ManageableCannon and StickyController (phase 5 plan, "Manageable and StickyMine (4b)").
+    // Legacy ManageableCannon and StickyController (docs/combat_simulator/core_weapons.md, "Weapon class examples").
     // The barrel of a ship deployed at tick 0 is first ready at tick 2.
     public class ManageableTests
     {
@@ -205,7 +205,8 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(166f / 167f, state.Cooldown, Tolerance);
         }
 
-        // Legacy defect, fixed (owner, 2026-11-03): a shot of another weapon on the bomb's barrel at tick 20 made the
+        // Differs from legacy on purpose (docs/combat_simulator/behaviour_changes.md, "Manageable bomb and its barrel"):
+        // a shot of another weapon on the bomb's barrel at tick 20 made the
         // held bomb inactive at tick 21, so it detonated. The bomb now flies on, and the weapon stays ready and active.
         [Test]
         public void AnotherShotOnTheBarrelLeavesTheBombAlone()
@@ -303,7 +304,7 @@ namespace CombatSimulation.Core.Tests
             Assert.IsEmpty(ChildrenOf(events, bomb));
         }
 
-        // H8: the copy never sticks by itself. It sticks to the owner's target when the owner's record arrives, and
+        // The copy never sticks by itself. It sticks to the owner's target when the owner's record arrives, and
         // takes the detonation and the explosion from the owner's records.
         [Test]
         public void TheCopyOfAStickyBombFollowsTheOwnersRecords()
@@ -356,7 +357,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(ChildrenOf(ownerEvents, bomb).Single().EntityId, ChildrenOf(copyEvents, bomb).Single().EntityId);
         }
 
-        // Phase 5, step 5a (4b finding 2): a stick to a tail segment travels with the record's segment flag
+        // A stick to a tail segment travels with the record's segment flag
         // (SessionCodec version 11); the copy sticks to the same segment.
         [Test]
         public void TheCopyOfAStickyBombSticksToTheOwnersTailSegment()
@@ -386,7 +387,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(target, Entry(link.Copy, bomb).TargetId);
         }
 
-        // H8: the copy never detonates; the owner's removal record names the tick, and the copy starts the cooldown at
+        // The copy never detonates; the owner's removal record names the tick, and the copy starts the cooldown at
         // the next tick, as the owner does, though the record arrives late.
         [Test]
         public void TheCopyTakesTheCooldownFromTheOwnersRemovalRecord()

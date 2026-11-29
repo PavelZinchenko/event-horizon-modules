@@ -7,7 +7,7 @@ using CombatSimulation.Runtime;
 
 namespace CombatSimulation.Core.Tests
 {
-    // The phase 2 scripted battle: two fleets with reserves, all six minimal devices, BattleRunner pilots and a
+    // The scripted battle: two fleets with reserves, all six minimal devices, BattleRunner pilots and a
     // commander that deploys reserves and orders one retreat. Side 0 slots are 1-3, side 1 slots are 101-103, in the
     // order gunship, striker, carrier.
     internal sealed class ScriptedBattle
@@ -18,7 +18,7 @@ namespace CombatSimulation.Core.Tests
         // A gunship retreats once, early enough to survive the 7 s charge.
         public const float RetreatArmorFraction = 0.6f;
 
-        // A hard stop for a battle that never ends; the B5 timer resets on every deployment and removal.
+        // A hard stop for a battle that never ends; the timer resets on every deployment and removal.
         public const long MaxTicks = 30000;
 
         // Gunship: cannon (device 0) and point defense (device 1).
@@ -74,7 +74,7 @@ namespace CombatSimulation.Core.Tests
                 rules: new RosterRules(timeLimitTicks: TimeLimitTicks, maxActiveShipsPerSide: maxActiveShipsPerSide));
         }
 
-        // Phase 5 content (step 8b baseline): child bullets with nesting, areas with falloff and push, a cloud, point
+        // Device content (DeviceSetup, the structure baseline): child bullets with nesting, areas with falloff and push, a cloud, point
         // defense against fragments, the four gate devices and a worm tail. Slots x01-x05: bomber, worm, mothership,
         // skirmisher, sapper.
         public static readonly BulletDefinition Fragment = new BulletDefinition(0.1f, 12f, 4f, 2f);
@@ -168,7 +168,7 @@ namespace CombatSimulation.Core.Tests
 
         // Every slot deploys at once. Owners only matter for a two-owner run: side 0 slots belong to owner0, side 1
         // slots to owner1.
-        public static BattleSetup Phase5Setup(int owner0 = 0, int owner1 = 0, IReadOnlyCollection<int> localOwners = null)
+        public static BattleSetup DeviceSetup(int owner0 = 0, int owner1 = 0, IReadOnlyCollection<int> localOwners = null)
         {
             var ships = new[] { Bomber(), Worm(), Mothership(), Skirmisher(), Sapper() };
             var roster = new List<UnitSetup>();
@@ -182,7 +182,7 @@ namespace CombatSimulation.Core.Tests
                 localOwners: localOwners);
         }
 
-        // Step 12a baseline: auto-aiming mounts. Battery: a hidden 20° barrel (device 0), an 80° turret on the left
+        // Auto-aiming baseline: auto-aiming mounts. Battery: a hidden 20° barrel (device 0), an 80° turret on the left
         // (device 1) and a full-circle turret with a beam at the stern (device 2). Picket: a low-priority gunship.
         // Slots x01-x03: battery, picket, striker; the battery retreats once, so its mounts also reset on redeployment.
         public static ShipDefinition Battery() =>
@@ -239,8 +239,8 @@ namespace CombatSimulation.Core.Tests
         }
 
         // Record: keep the event log, counts and snapshot sizes. It allocates, so allocation tests turn it off.
-        // Full digest: also status, device states and tail segments (phase 5); the phase 2 baseline hash omits them.
-        // Barrel digest: also barrel angles and targets (step 12a); the older baselines omit them.
+        // Full digest: also status, device states and tail segments; the first baseline hash omits them.
+        // Barrel digest: also barrel angles and targets; the older baselines omit them.
         public ScriptedBattle(BattleSetup setup, bool record, bool retreat, bool fullDigest = false, bool barrelDigest = false)
         {
             Runner = new BattleRunner(setup, new PilotProvider());
@@ -264,11 +264,11 @@ namespace CombatSimulation.Core.Tests
         public int MaxShips, MaxBullets;
         public long SnapshotBytesTotal, SnapshotBytesMax, Ticks;
 
-        // Phase 5 coverage: spawns per bullet definition, clone spawns, peak tail segments, ship-ticks per status flag.
+        // Device coverage: spawns per bullet definition, clone spawns, peak tail segments, ship-ticks per status flag.
         public readonly Dictionary<BulletDefinition, int> BulletSpawns = new Dictionary<BulletDefinition, int>();
         public int CloneSpawns, MaxSegments, NoContactsTicks, FadedTicks, DriftTicks;
 
-        // Step 12a coverage: barrel-ticks with a target, and the largest barrel turn from its mount, in radians.
+        // Auto-aiming coverage: barrel-ticks with a target, and the largest barrel turn from its mount, in radians.
         public int BarrelTargetTicks;
         public float MaxBarrelTurn;
 
@@ -330,7 +330,7 @@ namespace CombatSimulation.Core.Tests
             for (var i = 0; i < events.Length; ++i)
             {
                 var item = events[i];
-                // The damage text events (phase 5b, step 4) and the auxiliary removals (step 7b) are presentation only;
+                // The damage text events and the auxiliary removals are presentation only;
                 // the baselines predate them.
                 if (!ScriptedBattle.IsViewOnly(item.Kind)) Log.Add(item.ToString());
                 switch (item.Kind)
@@ -491,8 +491,8 @@ namespace CombatSimulation.Core.Tests
 
         // Flies at the nearest enemy by the shortest torus vector. Holds a weapon bit when the enemy is in range and
         // inside the weapon's aim cone; holds point defense and drone bays always. A drone whose bay slot is destroyed
-        // self-destructs (Q6); a drone of a retreated slot waits for the redeployment.
-        // Phase 5 devices: the detonator is held with an enemy inside half its explosion radius, the warp drive with an
+        // self-destructs; a drone of a retreated slot waits for the redeployment.
+        // Devices: the detonator is held with an enemy inside half its explosion radius, the warp drive with an
         // enemy farther than WarpDistance inside the aim cone; the InfinityStone is never held (lethal damage starts it).
         private sealed class ChasePilot : IPilot
         {
@@ -529,7 +529,7 @@ namespace CombatSimulation.Core.Tests
                             break;
                     }
 
-                    // An auto-aiming mount widens the cone by its arc (step 12a). Fixed mounts keep the old rule.
+                    // An auto-aiming mount widens the cone by its arc. Fixed mounts keep the old rule.
                     if (_barrel[i] >= 0 && definition.Barrels[_barrel[i]].AutoAimingAngle > 0f)
                     {
                         _autoAiming |= 1UL << i;

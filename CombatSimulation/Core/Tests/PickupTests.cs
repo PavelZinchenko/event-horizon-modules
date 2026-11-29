@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Loot plan, step 1: the pickup, the collectors, the permanent status, RestoreDrone and the ship removal pose.
+    // The pickup, the collectors, the permanent status, RestoreDrone and the ship removal pose.
     public class PickupTests
     {
         private static readonly UnitId Player = new UnitId(1);

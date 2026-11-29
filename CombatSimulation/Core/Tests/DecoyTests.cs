@@ -5,7 +5,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 10c: legacy DecoyDevice and the Decoy unit.
+    // Legacy DecoyDevice and the Decoy unit.
     public class DecoyTests
     {
         private const float Degrees = (float)(Math.PI / 180.0);

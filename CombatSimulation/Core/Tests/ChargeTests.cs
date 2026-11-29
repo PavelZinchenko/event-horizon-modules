@@ -7,8 +7,8 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 4f (H7): legacy ChargeableCannon (phase 5 plan, "Charging weapons (4f, H7)"). The barrel of a ship
-    // deployed at tick 0 is first ready at tick 2, so a key held from tick 1 starts the charge at tick 2 (T).
+    // Legacy ChargeableCannon (docs/combat_simulator/core_weapons.md, "Weapon class examples"). The barrel of a
+    // ship deployed at tick 0 is first ready at tick 2, so a key held from tick 1 starts the charge at tick 2 (T).
     public class ChargeTests
     {
         private const float Tolerance = 1e-3f;
@@ -70,7 +70,8 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(1, bolt.WithCharge(0.1f).LifetimeTicks - bolt.WithCharge(0.1f).GrowthTicks(1f));
         }
 
-        // Row 3 and G9: a charged beam scales its damage and range by c, its lifetime by 0.5 + 0.5c.
+        // Row 3: a charged beam scales its damage and range by c, its lifetime by 0.5 + 0.5c
+        // (docs/combat_simulator/behaviour_changes.md, "Charged beam lifetime").
         [Test]
         public void AChargedBeamScalesItsDamageRangeAndLifetime()
         {

@@ -13,7 +13,7 @@ namespace CombatSimulation.Core.Tests
         // 20 u/s² propulsion, 10 u/s, 300°/s² turn rate, 120°/s.
         public static readonly EngineDefinition Engine = new EngineDefinition(20f, 10f, 300f * Degrees, 120f * Degrees);
 
-        // The B4 acceptance ship: 1000 armor, 500 shield, 300 energy.
+        // The retreat acceptance ship: 1000 armor, 500 shield, 300 energy.
         public static readonly ResourceDefinition Shield = new ResourceDefinition(500f, 10f, 1f);
         public static readonly ResourceDefinition Energy = new ResourceDefinition(300f, 20f, 0.5f);
 
@@ -36,13 +36,13 @@ namespace CombatSimulation.Core.Tests
 
         // Legacy MissileLauncher_L_1 (ammunition 37): size 0.4, velocity 15, range 30, damage 8, 2 hit points, impulse
         // 0.1 as the weight. Homing conversion: starting velocity 0.1. Turn 300°/s, thrust 18.75 u/s², 101 ticks.
-        // Recoil 0.1 is not legacy (record 37 has none): it keeps the pre-E1 impulse 0.1 x 1.5 per launch, so the
+        // Recoil 0.1 is not legacy (record 37 has none): it keeps the older impulse 0.1 x 1.5 per launch, so the
         // scripted battle keeps its retreats and still covers recoil.
         public static readonly BulletDefinition Missile = new BulletDefinition(0.2f, 15f, 30f, 8f, weight: 0.1f,
             hitPoints: 2f, homing: true, startingVelocityMultiplier: 0.1f, recoil: 0.1f);
 
-        // Legacy PixieTorpedo (ammunition 120): velocity 30, range 80, weight 0.5, homing with IgnoreRotation (phase 5,
-        // step 4c). Magnetic thrust 30 / (0.2 + 2 x 0.5) = 25 u/s², 0.5 u/s per tick; search within 104 u.
+        // Legacy PixieTorpedo (ammunition 120): velocity 30, range 80, weight 0.5, homing with IgnoreRotation.
+        // Magnetic thrust 30 / (0.2 + 2 x 0.5) = 25 u/s², 0.5 u/s per tick; search within 104 u.
         public static readonly BulletDefinition Pixie = new BulletDefinition(0.4f, 30f, 80f, 10f, weight: 0.5f,
             homing: true, magnetic: true);
 

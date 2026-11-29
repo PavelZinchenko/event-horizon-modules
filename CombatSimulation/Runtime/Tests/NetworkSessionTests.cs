@@ -369,7 +369,7 @@ namespace CombatSimulation.Runtime.Tests
             }
             Assert.AreEqual(0, pair.A.InvalidMessages); Assert.AreEqual(0, pair.B.InvalidMessages);
 
-            // A launch pose (P1) travels on the correction grid.
+            // A launch pose travels on the correction grid.
             OwnerOperation OnGrid(in OwnerOperation o)
             {
                 if (!o.HasLaunchPose) return o;

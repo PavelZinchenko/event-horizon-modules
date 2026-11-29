@@ -9,7 +9,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Runtime.Tests
 {
-    // Phase 7, step 5: two sessions, each on its own thread, in real time over an in-memory link.
+    // Two sessions, each on its own thread, in real time over an in-memory link.
     public class SessionThreadTests
     {
         private const double TimeoutSeconds = 10;
@@ -94,7 +94,7 @@ namespace CombatSimulation.Runtime.Tests
             Assert.IsNull(a.Error);
         }
 
-        // Phase 7, step 6: beforeStep sees each tick before it runs, and each copy carries the time it was queued.
+        // The beforeStep callback sees each tick before it runs, and each copy carries the time it was queued.
         [Test]
         public void BeforeStepRunsBeforeEachTickAndCopiesCarryTheirPublishTime()
         {
@@ -119,7 +119,7 @@ namespace CombatSimulation.Runtime.Tests
             Assert.LessOrEqual(taken[taken.Count - 1].Time, Now());
         }
 
-        // Phase 7, step 8: a cut link ends both threads after the silence limit, without an error.
+        // A cut link ends both threads after the silence limit, without an error.
         [Test]
         public void CutLinkEndsBothThreadsWithSilence()
         {

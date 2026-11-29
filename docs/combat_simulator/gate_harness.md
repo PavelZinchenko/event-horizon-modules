@@ -12,7 +12,7 @@ It prints a table of measured values against the limits, and it writes the same 
 
 ## Network relay and virtual clock
 
-Migration phase 3b, step 7 is implemented (2026-10-23). Run the infrastructure checks with:
+Run the infrastructure checks with:
 
 ```powershell
 dotnet run -c Release --project Experimental/CombatSimulationHarness -- --network-smoke
@@ -25,18 +25,14 @@ dotnet run -c Release --project Experimental/CombatSimulationHarness -- --networ
 5. Clock probes warm up for four seconds. Both clocks start against a reference epoch at five seconds. Missing synchronization fails explicitly.
 6. Samples retain actual peer ticks and pacing rates. The no-jitter asymmetric check exposes the existing two-tick bias.
 7. Completed sessions pump until reliable packets are acknowledged. The relay then stops new sends and drains queued traffic, with bounded deadlines.
-8. Validation: 22 harness self-checks pass. They cover relay semantics, deterministic replay, reliable fragmentation and recovery, clock drift, and result agreement.
+8. 22 harness self-checks cover relay semantics, deterministic replay, reliable fragmentation and recovery, clock drift, and result agreement.
 9. Each of the six profiles runs twice for three virtual minutes with a small moving two-ship fixture. Per-peer snapshot and packet hashes repeat.
-10. All 752 engine-free tests pass, including the unchanged single-player log. The harness retains five existing build warnings.
 
-Production APIs and sources are unchanged. The harness README specifies scheduling, counters, and timeout diagnostics.
-The step 7 fixture has no weapons. Step 8 adds combat scenes and measurements below; the 168-run matrix remains step 9.
-Android integration remains step 10. Phase 3b stays in progress. Step 7 adds no submodule change or commit.
+The relay uses only production APIs. The harness README specifies scheduling, counters, and timeout diagnostics.
 
 ## Network combat scenes and diagnostics
 
-Migration phase 3b, step 8 is implemented (2026-10-23). It supplies seven scenes and individual gate measurements.
-This does not complete the gate matrix, select a correction interval, or establish Android parity.
+The harness supplies seven scenes and individual gate measurements.
 
 ```powershell
 dotnet run -c Release --project Experimental/CombatSimulationHarness -- --network-scenes
@@ -71,27 +67,11 @@ The same script applies to every profile; actual committed ticks still determine
 6. Point-defense strength uses the same numbered salvos over a perfect link with D=0.
    Bandwidth uses decimal KB and non-overlapping one-second datagram windows, including retries, framing, acknowledgements, and clock probes.
 7. `Results/N-<date>.md` records source hashes, repository versions and dirty state, per-peer state and packet hashes, samples, limits, and verdicts.
-   The README defines commands and metric applicability. Harness sources and results remain outside Git.
-
-Validation: 760 engine-free tests, 22 infrastructure checks, and eight metric checks pass.
-The single-player digest remains `518251C30445EA37B539A066AE26D06AB4EBCAC868D8A5AF6B2B09E685231DC9`.
-Physics, Network, Core, Runtime, Core.Tests, and Runtime.Tests compile independently with Unity 6000.0.75f1's compiler and .NET Standard 2.1 references.
-Production warnings are errors. Live Editor import verified (owner, 2026-10-27).
-
-Focused validation comprises 20 scene runs and two additional point-defense baselines, at 150 ms and seed 1.
-All seven scenes run on Perfect and At cap. Extra runs cover blackout beam boundaries, above-cap drift, asymmetric clocks, and Good point defense.
-Blackout and asymmetric repeats retain identical state and packet hashes.
-
-The gate does **not** pass. Workload traffic reaches about 151–153 KB/s per direction against the 16 KB/s median limit.
-At-cap dogfight and churn exceed the completion deadline with reliable records still queued; above-cap dogfight also times out.
-At-cap churn misses one peer's final drone-count requirement. Shooter-advantage and homing comparisons fail or lack required copies.
-At-cap mutual kill leaves different final bullet sets. The asymmetric run reports a three-tick p99 offset against the one-tick limit.
-These findings remain visible for the gate review. Step 8 changes diagnostics only; it does not redesign the protocol.
+   The README defines commands and metric applicability. Harness sources and results stay outside the game repository.
 
 ## Network gate matrix and roster extension
 
-Migration phase 3b, step 9 adds a desktop batch runner in the local harness.
-Production APIs, gameplay rules, and the wire format are unchanged.
+A desktop batch runner in the harness runs the gate matrix and the roster checks.
 
 ```powershell
 dotnet run -c Release --project Experimental/CombatSimulationHarness -- --network-gate
@@ -107,7 +87,7 @@ dotnet run -c Release --project Experimental/CombatSimulationHarness -- --networ
 4. Interval eligibility requires every applicable At-cap row to pass for all seven scenes and three seeds.
    Selection also requires passing 150 ms cross-profile coverage and roster checks. Otherwise, the result is no passing correction interval.
    Cross-profile behavior at 100 and 200 ms is not established by this matrix.
-5. The owner selected At cap, seeds 1–3, and 150 ms for the six roster case groups.
+5. The six roster case groups run At cap, seeds 1–3, and 150 ms.
    Eight session subcases cover deploy/retreat/redeploy, two surrender variants, duplicates, two delayed-deploy variants, a ready reserve, and a missing record.
 6. Intermediate assertions run before terminal cleanup. They compare committed revisions, deployment order, retained resources, active IDs, and result events.
    Combat destroys ships through the production beam device. Reserve surrender must not create synthetic entity events.
@@ -118,34 +98,33 @@ dotnet run -c Release --project Experimental/CombatSimulationHarness -- --networ
 9. One missing-record session repeats to verify both state hashes, relay hashes, and injected-delivery hashes.
    Roster reporting therefore contains 34 verdicts: 24 sessions, nine Core probes, and one repeat check.
 
-The harness is its own private Git repository (`PavelZinchenko/event-horizon-combat-simulation`, since 2026-10-27), with
+The harness is its own private Git repository (`PavelZinchenko/event-horizon-combat-simulation`), with
 `Results/` tracked. The game repository does not include it.
 
-Since 9d P3 the matrix also runs the HomingDrones scene on the same 24 profile, seed and interval cells: 192 runs, reported apart
+The matrix also runs the HomingDrones scene on the same 24 profile, seed and interval cells: 192 runs, reported apart
 from the original 168. `--network-gate --tag T` writes `Results/N-<date>-T.md`.
 
 ## Network gate result
 
-Migration phase 3b is done (2026-10-28). Every limit has a verdict; the items below give the result, the
-accepted defects and the limit rules.
+Every limit has a verdict; the items below give the result, the accepted defects and the limit rules.
 
 1. Desktop (`Results/N-2026-10-27-9e.md`): 187 of 201 runs pass (192 matrix runs and 9 D=0 baselines). Roster 34/34.
    Outcome agreement, exactly once, bullet sets, drift, ramming, homing, recovery, point defense, beams and bandwidth pass in
    every run. Bandwidth median at most 9.6 KB/s, payload plus Relay header (limit 16).
-2. Failing rows: shooter advantage at cap in 3, 5 and 7 of 42 rows at 100, 150 and 200 ms (accepted, owner); one Above-cap
+2. Failing rows: shooter advantage at cap in 3, 5 and 7 of 42 rows at 100, 150 and 200 ms (accepted); one Above-cap
    position row; one Above-cap tick offset row. The asymmetric tick offset is an expected failure.
-3. Correction interval: none passes every row. The owner chose 150 ms (2026-10-27); it is the session default.
+3. Correction interval: none passes every row. The session default is 150 ms.
 4. R1 (`Results/R1-2026-10-27-spin.md`): `--r1-host` on the desktop, `--r1-peer` on the phone over TCP and `adb reverse`, At cap,
    150 ms, Dogfight and Churn. 4 of 8 runs pass; only shooter advantage differs from the desktop verdict. The phone's session
    is replayed on the desktop: 0 differing tick hashes in 19 phone runs, so the full core is bit-identical on IL2CPP ARM64.
-5. A coarse session loop raises shooter advantage and tick offset (R1 D1). A session driven by Unity frames needs its own thread
-   with short loop gaps: [Session thread](runtime_session.md#session-thread) (phase 7, step 5).
-6. Accepted visible defects (owner):
+5. A coarse session loop raises shooter advantage and tick offset (R1). A session driven by Unity frames needs its own thread
+   with short loop gaps: [Session thread](runtime_session.md#session-thread).
+6. Accepted visible defects:
    - A homing copy that orbits a drone can explode about 1 s before the real hit.
    - A device can take a hit from a bullet that it removed at a bullet contact.
    - A zap made only by a copy costs the real ship nothing until the next correction.
    - A press and a release that are both overdue are lost on the copy.
-   - The player's own ship reacts D ticks late (N1).
+   - The player's own ship reacts D ticks late.
 7. Protocol changes with a visible effect: network sessions send change-only input, with the course on a 1° grid and the
    throttle in 7 bits, so remote controls are coarser. Remote armor, shield and energy are 8-bit, and remote energy gates
    predicted fire. A bullet-bullet or point-defense contact counts if either device sees it.

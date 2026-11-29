@@ -120,7 +120,8 @@ namespace CombatSimulation.Core.Tests
         }
 
         [Test]
-        // Owner, 2026-11-06: a free cost always passes; legacy Energy.TryGet(0) failing at zero capacity is a bug.
+        // A free cost always passes; legacy Energy.TryGet(0) fails at zero capacity (docs/combat_simulator/behaviour_changes.md,
+        // "Zero-cost device on an empty pool").
         public void ZeroEnergyActivatesAZeroCostDevice()
         {
             var driver = Duel(BeamShip(new BeamDefinition(0, 0f, 0f, 0f, 30f, 0f), new ResourceDefinition(0f)));

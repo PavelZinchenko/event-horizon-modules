@@ -4,7 +4,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 2 acceptance: a scripted battle on the production core rules, without Unity.
+    // Acceptance: a scripted battle on the production core rules, without Unity.
     public class ScriptedBattleTests
     {
         [Test]

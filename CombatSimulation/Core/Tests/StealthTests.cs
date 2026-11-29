@@ -6,8 +6,8 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 9b: legacy StealthDevice (Stealth and SuperStealth), the end rules, the cooldown rule (owner
-    // question 5) and the owner records (H8). Rows: docs/combat_simulator/core_devices.md, "Device examples".
+    // Legacy StealthDevice (Stealth and SuperStealth), the end rules, the cooldown rule and the owner records.
+    // Rows: docs/combat_simulator/core_devices.md, "Device examples".
     public class StealthTests
     {
         private const float Tolerance = 1e-3f;
@@ -73,7 +73,8 @@ namespace CombatSimulation.Core.Tests
             Assert.IsFalse(Device(driver, 1, 0).Ready);
         }
 
-        // Owner question 4: None wins over a jammer's High; the end gives High back.
+        // None wins over a jammer's High (docs/combat_simulator/behaviour_changes.md, "Jammer with stealth"); the end gives High
+        // back.
         [Test]
         public void StealthHidesAJammerShipUntilItEnds()
         {
@@ -146,7 +147,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(ShipStatusFlags.Stealth, State(driver, 1).Status);
         }
 
-        // Owner question 5 (a): device activity restarts the cooldown also while stealth is off, so stealth needs 5 s
+        // Device activity restarts the cooldown also while stealth is off, so stealth needs 5 s
         // without it.
         [Test]
         public void ActivityRestartsTheCooldownWhileStealthIsOff()
@@ -274,7 +275,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(driver.Entity(102), bullets[missile].TargetId);
         }
 
-        // H8: the owner records the start and the end; the copy has the same status in the same ticks.
+        // The owner records the start and the end; the copy has the same status in the same ticks.
         [Test]
         public void TheCopyFollowsTheOwnersStealthRecords()
         {

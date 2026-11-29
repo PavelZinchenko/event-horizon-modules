@@ -7,8 +7,9 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 4d: shot beams (legacy CommonCannon with a beam controller), the per-tick beam spread (legacy
-    // BeamController) and beam tracking (legacy LookAtTargetController).
+    // Shot beams (legacy CommonCannon with a beam controller), the per-tick beam spread (legacy
+    // BeamController) and beam tracking (legacy LookAtTargetController). Rows:
+    // docs/combat_simulator/core_weapons.md, "Beam examples".
     public class ShotBeamTests
     {
         private const float Tolerance = 1e-4f;

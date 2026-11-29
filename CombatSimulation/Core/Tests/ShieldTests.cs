@@ -6,7 +6,8 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 10d: energy and frontal shields (legacy table rows EnergyShield and PartialShield).
+    // Energy and frontal shields (legacy EnergyShieldDevice and FrontalShieldDevice; docs/combat_simulator/core_devices.md,
+    // "Shields").
     public class ShieldTests
     {
         private const float Tolerance = 1e-4f;
@@ -212,7 +213,7 @@ namespace CombatSimulation.Core.Tests
             Assert.IsFalse(new ShieldDevice(FrontalShield(), 0).KeepsStealth);
         }
 
-        // H8: the owner sends start and end; a remote attacker's records on the shield shape pay the owner's energy.
+        // The owner sends start and end; a remote attacker's records on the shield shape pay the owner's energy.
         [Test]
         public void TheCopyFollowsTheOwnerAndRemoteShieldHitsPayEnergy()
         {

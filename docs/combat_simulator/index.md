@@ -4,8 +4,6 @@
 
 ## Status
 
-Status on 2026-11-29:
-
 | Game | Status |
 | --- | --- |
 | Event Horizon | Quick combat, campaign battles and planet exploration run on the core when `CombatSettings.UseNewCombatSimulator` is true. The flag also shows the online duel, which runs only on the core. The legacy `BattleSimulator` stays the default. |
@@ -13,7 +11,7 @@ Status on 2026-11-29:
 
 [Unity integration](unity_integration.md) describes Event Horizon's code. Frontier has its own adapters, modes and ship mapper; the views and the game-neutral integration code are shared.
 
-History in Event Horizon: physics and the phase 2 core (steps 1–11) exist; phase 2 is complete: a scripted battle runs on the core rules without Unity. Migration phase 3c is complete: quick combat runs on the core in a debug scene ([Unity integration](unity_integration.md)). Migration phase 4 is complete (2026-11-01): original ships, ammunition, hulls and behaviour trees run on the core, and campaign battles reach the new scene when `CombatSettings.UseNewCombatSimulator` is true. Core provides the fixed tick loop, spawn identity, the core-owned roster, roster commands, the battle result, the timer, ships with an engine, resources and control frames, the published snapshot and event batch, the contact pipeline with damage and ramming, the bullet store with the cannon, homing missile and beam, point defense, drone bays with persistent inventory, and the per-tick target grid; Runtime runs pilots in locked mode, including drone self-destruct requests. Stage P1 is closed (2026-10-17, with the known limits in [Physics library](physics.md)). It has the stage P1 features: torus broad phase, circles, convex polygons, a soft-step contact solver with speculative contacts, and a free-position query. Stage P2 is closed (2026-10-18, with its known limits): capsules, convex decomposition, compound bodies, whole-body depenetration, inner-edge contacts and the time-of-impact check of speculative contacts. Stage P3 is closed (2026-10-19, with its known limits): collision filters, bullets with swept hits and pass-through, ray casts and circle overlaps. Stage P4 is closed (2026-10-19, with its known limits): hinges, ropes, bullets attached to bodies, group teleport, and contact and joint impulses.
+The physics library and the core have known limits: [Physics library](physics.md), [Unity integration](unity_integration.md#known-limits).
 
 ## Parts
 
@@ -52,7 +50,7 @@ Rules:
 
 1. Physics, Core, Modes, Runtime and Network are engine-free (`noEngineReferences: true`). Follow the [engine-free module rules](../../../../docs/architecture.md#engine-free-modules).
 2. The new core and the old `BattleSimulator` do not reference each other, in either direction.
-3. Phase 2 does not reference `Database` or `ShipConstructor`. Phase 4 adds the database path using contracts shared with Frontier.
+3. The engine-free assemblies do not reference `Database` or `ShipConstructor`. Each game's ship mapper builds the core definitions from its database, with contracts shared with Frontier.
 4. Unit tests go into `Physics/Tests/`, `Core/Tests/`, `Network/Tests/` or `Runtime/Tests/` with an Editor-only asmdef. `Tests~/EngineFree.Tests.csproj` compiles all four. `Relay` is not engine-free: its tests run only in the Unity Test Runner. Existing pilot tests remain in `Core/Tests/`.
 5. Core grants internal access to Runtime and the Core, Runtime and AI test assemblies. Core does not reference Network or the application.
 6. Physics, Core, Modes and Runtime are `autoReferenced`, so the application adapter in Assembly-CSharp can use them. An asmdef cannot reference Assembly-CSharp, where the application contracts live.

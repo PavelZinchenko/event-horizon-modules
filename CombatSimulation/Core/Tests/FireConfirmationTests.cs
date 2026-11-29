@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Network plan, step 4: the receiver's bullet set converges on the owner's set.
+    // The receiver's bullet set converges on the owner's set.
     public class FireConfirmationTests
     {
         private const int Owner = 20;
@@ -17,7 +17,7 @@ namespace CombatSimulation.Core.Tests
             barrels: new[] { new BarrelDefinition(new Vec2(1f, 0f)) },
             devices: new[] { new BeamDefinition(0, 0f, 1f, 1f, 4f, 8f) });
 
-        // Phase 5, step 4d: a shot beam with spread (7-tick cooldown, 6-tick lifetime).
+        // A shot beam with spread (7-tick cooldown, 6-tick lifetime).
         private static readonly ShipDefinition ShotBeam = Fixtures.ShipWith(energy: new ResourceDefinition(100000f),
             barrels: new[] { new BarrelDefinition(new Vec2(1f, 0f)) },
             devices: new[] { BeamDefinition.Shot(0, 0.125f, 1f, 4f, 8f, 0.1f, spread: 30f * Fixtures.Degrees) });
@@ -189,7 +189,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(9, spawn.Tick);
         }
 
-        // P1: the receiver's copy of the shooter aims 0.05 rad off; the owner's launch moves the copy onto the owner's line.
+        // The receiver's copy of the shooter aims 0.05 rad off; the owner's launch moves the copy onto the owner's line.
         [Test]
         public void PredictedShotIsReaimedOnTheOwnersLaunch()
         {
@@ -355,7 +355,7 @@ namespace CombatSimulation.Core.Tests
             Assert.IsEmpty(remote.Battle.Snapshot.AppliedOperations.ToArray());
         }
 
-        // P2: an overdue fire input fires the copy 1 tick late with another ID. The confirmation renames the copy and
+        // An overdue fire input fires the copy 1 tick late with another ID. The confirmation renames the copy and
         // moves it onto the owner's launch; no bullet is removed or added.
         [Test]
         public void PredictedShotFiredLateIsAdopted()
@@ -420,7 +420,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(RemovalReason.Unconfirmed, Events(remote, copy).Single().RemovalReason);
         }
 
-        // P2 for a beam: the device keeps its attached beam, now under the owner's ID, and the owner's removal stops it.
+        // For a beam: the device keeps its attached beam, now under the owner's ID, and the owner's removal stops it.
         // The beam's start tick may be any distance from the owner's: the device holds one beam.
         [TestCase(1)]
         [TestCase(4)]
@@ -457,7 +457,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(BattleEventAuthority.Committed, Events(remote, fired).Single().Authority);
         }
 
-        // Phase 5, step 4d: the copy of a shot beam has the owner's ID, so it draws the owner's spread angle each tick, and
+        // The copy of a shot beam has the owner's ID, so it draws the owner's spread angle each tick, and
         // it expires at the owner's tick.
         [Test]
         public void ShotBeamCopiesMatchTheirOwner()
@@ -486,7 +486,7 @@ namespace CombatSimulation.Core.Tests
             Assert.IsFalse(Has(remote, fired));
         }
 
-        // P2 for a shot beam: an overdue fire input fires the copy at another tick; the record renames it and gives it the
+        // For a shot beam: an overdue fire input fires the copy at another tick; the record renames it and gives it the
         // owner's expiry.
         [TestCase(1)]
         [TestCase(-1)]

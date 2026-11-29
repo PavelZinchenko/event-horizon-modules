@@ -31,15 +31,15 @@ namespace CombatSimulation.Runtime.Tests
                 OwnerOperation.RetreatStarted(batch, 20, 5, 125, ship),
                 OwnerOperation.Remove(batch, 20, 6, 125, drone, RemovalReason.Vanish, bay),
                 OwnerOperation.Remove(batch, 20, 7, 126, shot, RemovalReason.Expiry),
-                // P3: the child missile's target, then no target.
+                // Homing missile sync: the child missile's target, then no target.
                 OwnerOperation.MissileTargetChanged(batch, 20, 8, 126, child, link.Target),
                 OwnerOperation.MissileTargetChanged(batch, 20, 9, 127, child, default),
-                // D13: the ship takes another allegiance.
+                // The ship takes another allegiance.
                 OwnerOperation.AllegianceChanged(batch, 20, 10, 125, ship, Allegiance.Undefined),
-                // Phase 5, step 7: a device use starts, another ends.
+                // A device use starts, another ends.
                 OwnerOperation.DeviceUsed(batch, 20, 11, 126, ship, 3, true),
                 OwnerOperation.DeviceUsed(batch, 20, 12, 125, ship, 0, false),
-                // Phase 5, step 5a: a sticky bullet's tail segment target travels as its entity ID.
+                // A sticky bullet's tail segment target travels as its entity ID.
                 OwnerOperation.MissileTargetChanged(batch, 20, 13, 126, child, new EntityId(0x1234_5678_9ABC_DEF0), true),
             };
             // A removed bullet can still attack in its own batch. An end record is one tick ahead.
@@ -50,7 +50,7 @@ namespace CombatSimulation.Runtime.Tests
                 new ResolvedHit(batch, 126, ship, 20, -1, link.Target, 10, 0, HitContactState.End, HitImpactKind.DamageOverTime, 40, 2,
                     damageType: 127),
                 new ResolvedHit(batch, 125, child, 20, 2, link.Target, 10, 1, HitContactState.Start, HitImpactKind.Impact, 0, 3),
-                // Phase 5, step 5a: a drain beside the damage of the same contact.
+                // A drain beside the damage of the same contact.
                 new ResolvedHit(batch, 125, child, 20, 2, link.Target, 10, 1, HitContactState.Start, HitImpactKind.Impact, 250, 4,
                     effect: HitEffect.ShieldDrain),
                 new ResolvedHit(batch, 125, child, 20, 2, link.Target, 10, 1, HitContactState.Start, HitImpactKind.DamageOverTime, 4, 5,
@@ -59,7 +59,7 @@ namespace CombatSimulation.Runtime.Tests
                     effect: HitEffect.SlowDown),
                 new ResolvedHit(batch, 125, child, 20, 2, link.Target, 10, 1, HitContactState.Start, HitImpactKind.Energy, 56.25f, 7,
                     effect: HitEffect.Roll),
-                // Step 5c: a beam's ramp carries its damage type and ramp time, on shape 0.
+                // A beam's ramp carries its damage type and ramp time, on shape 0.
                 new ResolvedHit(batch, 125, child, 20, 2, link.Target, 10, 0, HitContactState.Start, HitImpactKind.DamageOverTime, 50, 8,
                     damageType: LegacyDamageModel.Heat, effect: HitEffect.ProgressiveDamage, rampTime: 3f),
                 new ResolvedHit(batch, 125, child, 20, 2, link.Target, 10, 1, HitContactState.Start, HitImpactKind.Impact, 10, 9,
@@ -78,7 +78,7 @@ namespace CombatSimulation.Runtime.Tests
             Assert.IsFalse(link.ReceiverPeer.TryGetBullet(1, out _)); Assert.IsFalse(link.SenderOwn.TryGetBullet(shot, out _));
             Assert.IsTrue(link.ReceiverPeer.TryGetBullet(0, out var named)); Assert.AreEqual(child, named);
 
-            // Sizes the plan expected: bullet spawn about 5 bytes, removal about 4, hit about 11; a launch pose (P1) adds
+            // Estimated sizes: bullet spawn about 5 bytes, removal about 4, hit about 11; a launch pose adds
             // 1 + 18 + 18 + 14 bits in a 200-unit arena.
             CollectionAssert.AreEqual(new[] { SessionCodec.RecordKind.Unit, SessionCodec.RecordKind.DroneLaunch,
                 SessionCodec.RecordKind.BulletSpawn, SessionCodec.RecordKind.BulletSpawn, SessionCodec.RecordKind.Retreat,
@@ -88,11 +88,11 @@ namespace CombatSimulation.Runtime.Tests
                 SessionCodec.RecordKind.Hit, SessionCodec.RecordKind.Hit, SessionCodec.RecordKind.Hit,
                 SessionCodec.RecordKind.Hit, SessionCodec.RecordKind.Hit, SessionCodec.RecordKind.Hit,
                 SessionCodec.RecordKind.Hit, SessionCodec.RecordKind.Hit }, scan.ConvertAll(r => r.Kind));
-            // A push (phase 4 E4) adds 64 bits to its hit; every hit has the 1-bit flag.
-            // Version 8 widens every record kind to 4 bits (D13). Version 11 adds the 4-bit effect to every hit.
+            // A push adds 64 bits to its hit; every hit has the 1-bit flag.
+            // Version 8 widens every record kind to 4 bits. Version 11 adds the 4-bit effect to every hit.
             Assert.LessOrEqual(scan[3].Bits, 42); Assert.LessOrEqual(scan[2].Bits - scan[3].Bits, 51 + 8); Assert.LessOrEqual(scan[6].Bits, 33); Assert.LessOrEqual(scan[13].Bits, 94 + 64);
             Assert.LessOrEqual(scan[15].Bits, 94); Assert.AreEqual(scan[15].Bits, scan[16].Bits);
-            // A missile target is about 3 bytes in the plan: here 2 bytes, with tick offsets +1 and +2 (0 in a real batch).
+            // A missile target was estimated at about 3 bytes: here 2 bytes, with tick offsets +1 and +2 (0 in a real batch).
             // Version 11 adds the segment flag; a segment's 64-bit entity ID replaces the 6-bit control index.
             Assert.AreEqual(18, scan[7].Bits); Assert.AreEqual(13, scan[8].Bits); Assert.AreEqual(18 - 6 + 64, scan[12].Bits);
             // An allegiance change: kind, tick offset 0, control index 0 and allegiance in about 1 byte.
@@ -128,14 +128,14 @@ namespace CombatSimulation.Runtime.Tests
             Assert.Throws<FormatException>(() => new Link().Read(Raw(2, 4, Zigzag(-3)), out _, out _));
             Assert.Throws<FormatException>(() => new Link().Read(Raw(2, 0, 0), out _, out _));
             Assert.Throws<FormatException>(() => new Link().Read(Raw(2, 7, 0), out _, out _));
-            // D13: an allegiance change (kind 8) that names no known ship, one with an unknown allegiance, kind 9.
+            // An allegiance change (kind 8) that names no known ship, one with an unknown allegiance, kind 9.
             Assert.Throws<FormatException>(() => new Link().Read(Raw(2, 8, 0, (ref BitWriter w) =>
             { w.WriteVarUInt(0); w.WriteBits((ulong)Allegiance.Undefined, 3); }), out _, out _));
             Assert.Throws<FormatException>(() => Deployed().Read(Raw(10, 8, 0, (ref BitWriter w) =>
             { w.WriteVarUInt(0); w.WriteBits(5, 3); }, 2), out _, out _));
             Assert.DoesNotThrow(() => Deployed().Read(Raw(10, 8, 0, (ref BitWriter w) =>
             { w.WriteVarUInt(0); w.WriteBits((ulong)Allegiance.Undefined, 3); }, 2), out _, out _));
-            // Phase 5, step 7: a device use (kind 9) that names no known ship, a device index of 64, kind 10.
+            // A device use (kind 9) that names no known ship, a device index of 64, kind 10.
             Assert.Throws<FormatException>(() => new Link().Read(Raw(2, 9, 0, (ref BitWriter w) =>
             { w.WriteVarUInt(0); w.WriteVarUInt(0); w.WriteBool(true); }), out _, out _));
             Assert.Throws<FormatException>(() => Deployed().Read(Raw(10, 9, 0, (ref BitWriter w) =>
@@ -149,12 +149,12 @@ namespace CombatSimulation.Runtime.Tests
             Assert.Throws<FormatException>(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) => Hit(ref w, 5, 1)), out _, out _));
             Assert.Throws<FormatException>(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) => Hit(ref w, 0, float.NaN)), out _, out _));
             Assert.DoesNotThrow(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) => Hit(ref w, 0, 1), 1), out _, out _));
-            // 9d: a bullet target travels as its entity ID; Disarm and Stop name bullets only, and ID 0 is no bullet.
+            // A bullet target travels as its entity ID; Disarm and Stop name bullets only, and ID 0 is no bullet.
             Assert.DoesNotThrow(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) => Hit(ref w, 77, 0, true, HitImpactKind.Stop), 1), out _, out _));
             Assert.Throws<FormatException>(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) => Hit(ref w, 0, 0, false, HitImpactKind.Disarm)), out _, out _));
             Assert.Throws<FormatException>(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) => Hit(ref w, 0, 0, true, HitImpactKind.Stop)), out _, out _));
             Assert.Throws<FormatException>(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) => Hit(ref w, 77, 0, true, (HitImpactKind)5)), out _, out _));
-            // Phase 5: a ship effect has no damage type or push; effect 9 is unknown.
+            // A ship effect has no damage type or push; effect 9 is unknown.
             Assert.DoesNotThrow(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) =>
                 Hit(ref w, 0, 1, effect: HitEffect.EnergyDrain), 1), out _, out _));
             Assert.Throws<FormatException>(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) =>
@@ -165,7 +165,7 @@ namespace CombatSimulation.Runtime.Tests
                 Hit(ref w, 0, 1, impulseX: 2f, effect: HitEffect.ShieldDrain)), out _, out _));
             Assert.Throws<FormatException>(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) =>
                 Hit(ref w, 0, 1, effect: (HitEffect)15)), out _, out _));
-            // Step 5c: a ramp is damage of a type over time on shape 0, with a finite ramp time that is not negative.
+            // A ramp is damage of a type over time on shape 0, with a finite ramp time that is not negative.
             Assert.DoesNotThrow(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) =>
                 Hit(ref w, 0, 50, impact: HitImpactKind.DamageOverTime, damageType: 2, effect: HitEffect.ProgressiveDamage,
                     rampTime: 3f), 1), out _, out _));
@@ -185,7 +185,7 @@ namespace CombatSimulation.Runtime.Tests
                 Hit(ref w, 0, 100, impact: HitImpactKind.DamageOverTime, effect: HitEffect.Teleport)), out _, out _));
             Assert.Throws<FormatException>(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) =>
                 Hit(ref w, 0, 100, damageType: 1, effect: HitEffect.Teleport)), out _, out _));
-            // Black hole (step 6f-b): Devour once on entry, without damage type or push; the next value is unknown.
+            // Black hole: Devour once on entry, without damage type or push; the next value is unknown.
             Assert.DoesNotThrow(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) =>
                 Hit(ref w, 0, 0, effect: HitEffect.Devour), 1), out _, out _));
             Assert.Throws<FormatException>(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) =>
@@ -194,11 +194,11 @@ namespace CombatSimulation.Runtime.Tests
                 Hit(ref w, 0, 0, damageType: 1, effect: HitEffect.Devour)), out _, out _));
             Assert.Throws<FormatException>(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) =>
                 Hit(ref w, 0, 0, effect: HitEffect.Devour + 1)), out _, out _));
-            // Phase 4 E4: a push must be finite.
+            // A push must be finite.
             Assert.DoesNotThrow(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) => Hit(ref w, 0, 1, impulseX: 2f), 1), out _, out _));
             Assert.Throws<FormatException>(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) =>
                 Hit(ref w, 0, 1, impulseX: float.NaN)), out _, out _));
-            // D4: a damage type outside every possible table.
+            // A damage type outside every possible table.
             Assert.DoesNotThrow(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) =>
                 Hit(ref w, 0, 1, damageType: DamageTypeTable.MaxTypes - 1), 1), out _, out _));
             Assert.Throws<FormatException>(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) =>
@@ -308,7 +308,7 @@ namespace CombatSimulation.Runtime.Tests
             CollectionAssert.AreEqual(new[] { hit }, actual);
         }
 
-        // Step 6f-f: a killed unit and a removal with reason Death carry the silent flag; the version stays 13.
+        // A killed unit and a removal with reason Death carry the silent flag; the version stays 13.
         [TestCase(DeathEffect.Normal)]
         [TestCase(DeathEffect.None)]
         public void DeathEffectsRoundTripForAKilledUnitAndADeathRemoval(DeathEffect effect)
@@ -351,7 +351,7 @@ namespace CombatSimulation.Runtime.Tests
             Assert.LessOrEqual(Math.Abs(error), Math.PI / (1 << CorrectionCodec.AngleBits) + 1e-6);
         }
 
-        // Phase 5, step 4f (version 10): a charging weapon's spawn carries its charge ticks behind a flag; other spawns
+        // Version 10: a charging weapon's spawn carries its charge ticks behind a flag; other spawns
         // add the flag only.
         [Test]
         public void ChargeTicksTravelWithABulletSpawn()
@@ -529,7 +529,7 @@ namespace CombatSimulation.Runtime.Tests
             Assert.AreEqual(-127.99f, second.LinearVelocity.Y, 0.5f / 128);
             Assert.AreEqual(7 - 2 * Math.PI, second.Angle, Math.PI / 16384);
 
-            // A drone without shield, with energy in use, costs 106 bits (about 13 bytes); the plan expected about 15.
+            // A drone without shield, with energy in use, costs 106 bits (about 13 bytes); the estimate was about 15.
             var drone = new SpawnPose(new Vec2(100, 100), 1, new Vec2(3, 4), 0.5f);
             batch.Begin(batch.BattleId, 20, 50, 0);
             batch.Add(bodies[0].Entity, drone, ResourceLevel.Full, ResourceLevel.Full, ResourceLevel.Partial(200, true),
@@ -537,7 +537,7 @@ namespace CombatSimulation.Runtime.Tests
             Assert.AreEqual(106, CorrectionCodec.BodyBits(arena, 0, batch.Bodies[0], bodies[0].Definition, ReadOnlySpan<PointDefenseTimers>.Empty));
         }
 
-        // P3: missiles by absolute bullet index, before the bodies. An unknown index is skipped, later ones still read.
+        // Homing missile sync: missiles by absolute bullet index, before the bodies. An unknown index is skipped, later ones still read.
         [Test]
         public void MissileCorrectionsUseAbsoluteIndicesAndSkipUnknownBullets()
         {
@@ -556,7 +556,7 @@ namespace CombatSimulation.Runtime.Tests
             Assert.IsTrue(CorrectionCodec.WriteMissile(ref w, arena, 0, gone));
             start = w.BitPosition;
             Assert.IsTrue(CorrectionCodec.WriteMissile(ref w, arena, 0, cruising));
-            // About 7 bytes at full speed in the plan: index gap 1, position 36, angle 14, flag 1.
+            // Estimated at about 7 bytes at full speed: index gap 1, position 36, angle 14, flag 1.
             Assert.AreEqual(52, w.BitPosition - start);
             Assert.IsTrue(CorrectionCodec.Write(ref w, arena, 0, Body(names.Bodies[0].Entity), names.Bodies[0].Definition,
                 ReadOnlySpan<PointDefenseTimers>.Empty));

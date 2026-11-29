@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 4c: homing with IgnoreRotation (legacy MagneticController). The bullet thrusts toward the velocity
+    // Homing with IgnoreRotation (legacy MagneticController). The bullet thrusts toward the velocity
     // that leads to its target; with a direction it turns toward its velocity, without one it never turns.
     public class MagneticTests
     {

@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Battle modes (phase 2): the mode hooks, the mode actions, ModeCommand, mode events, respawn and the unit performance.
+    // Battle modes: the mode hooks, the mode actions, ModeCommand, mode events, respawn and the unit performance.
     public class BattleModeTests
     {
         private static BattleSetup WaveSetup(int lives = 2, ulong matchSeed = 7) =>
@@ -224,7 +224,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(30f, item.Destination.X, 0.1f);
         }
 
-        // Exploration objects, step 3: an objective's death needs no new event. At stage 13 the mode reads a tagged
+        // Exploration objects: an objective's death needs no new event. At stage 13 the mode reads a tagged
         // asteroid's removal and a unit's Killed transition in the tick's events.
         [Test]
         public void TheModeSeesTheDeathOfATaggedAsteroidAndAUnitInTheSameTick()

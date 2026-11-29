@@ -7,8 +7,8 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Lives with respawn (new combat simulator, phase 3, step 4; docs/combat_simulator/battle_modes.md, "Lives"): a
-    // mode helper on the mode API, with no core change.
+    // Lives with respawn (docs/combat_simulator/battle_modes.md, "Lives"): a mode helper
+    // on the mode API, with no core change.
     public class LivesTests
     {
         private const int Changed = 1;

@@ -100,7 +100,7 @@ namespace CombatSimulation.Core.Tests
         [Test]
         public void TimerPausesWhileASideHasNoActiveShip()
         {
-            // B5 with symmetric resets: the removal resets the timer, and it stays at zero until the redeployment.
+            // The timer with symmetric resets: the removal resets the timer, and it stays at zero until the redeployment.
             var driver = new Driver(Fixtures.Setup(2, 1, timeLimitTicks: 1000));
             driver.Deploy(1);
             driver.Deploy(101);

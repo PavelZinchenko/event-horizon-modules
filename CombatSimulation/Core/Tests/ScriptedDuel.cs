@@ -5,7 +5,7 @@ using CombatSimulation.Runtime;
 
 namespace CombatSimulation.Core.Tests
 {
-    // The phase 5 scripted battle on two cores in one process. Core A is owner 20 (side 1), core B is owner 10
+    // The device scripted battle (DeviceSetup) on two cores in one process. Core A is owner 20 (side 1), core B is owner 10
     // (side 0). After both cores step, each sends its operations, hits and a watermark to the other, as NetPair does;
     // every CorrectionPeriod ticks each also sends corrections. Pilots run on their owner's core and send each frame
     // to both cores, as the network session sends remote inputs to the copy.
@@ -15,10 +15,10 @@ namespace CombatSimulation.Core.Tests
         public const int OwnerB = 10;
         public const int CorrectionPeriod = 10;
 
-        // Setup: owner of side 0, owner of side 1, local owners. Barrel digest: the step 12a log adds barrel states.
+        // Setup: owner of side 0, owner of side 1, local owners. Barrel digest: the auto-aiming log adds barrel states.
         public ScriptedDuel(Func<int, int, IReadOnlyCollection<int>, BattleSetup> setup = null, bool barrelDigest = false)
         {
-            setup = setup ?? ((owner0, owner1, local) => ScriptedBattle.Phase5Setup(owner0, owner1, local));
+            setup = setup ?? ((owner0, owner1, local) => ScriptedBattle.DeviceSetup(owner0, owner1, local));
             A = new Core(OwnerA, 1UL << 40, setup, barrelDigest);
             B = new Core(OwnerB, 2UL << 40, setup, barrelDigest);
             A.Command();

@@ -4,7 +4,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 6a: the saw's circle and shield bypass, including remote ownership.
+    // The saw's circle and shield bypass, including remote ownership.
     public class ShieldBypassTests
     {
         private static readonly BulletDefinition Saw = new BulletDefinition(2f, 0f, 0f, 500f,

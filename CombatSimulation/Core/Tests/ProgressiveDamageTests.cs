@@ -5,8 +5,8 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 5c: ProgressiveDamage on a beam (ImpactEffects.Ramp), the examples of "Progressive damage (5c)" in
-    // the phase 5 plan, and its interval record.
+    // ProgressiveDamage on a beam (ImpactEffects.Ramp), the examples of docs/combat_simulator/core_weapons.md,
+    // "Progressive damage", and its interval record.
     public class ProgressiveDamageTests
     {
         private const float Tolerance = 1e-3f;

@@ -3,7 +3,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 4 step 9: legacy PlayerShipSelectionMode.OnlyOneShip (SS2, SS3). Side 0 is the player.
+    // Legacy PlayerShipSelectionMode.OnlyOneShip (docs/combat_simulator/core.md, "Result and timer"). Side 0 is the player.
     public class OnlyOneShipTests
     {
         private static Driver Started(int playerSlots, int enemySlots, bool onlyOneShip = true,

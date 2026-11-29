@@ -379,7 +379,7 @@ namespace CombatSimulation.Network.Tests
             Assert.Greater(ra.UnreliableCount, 0);
         }
 
-        // Phase 7, step 8: the disconnect timeout measures silence from LastReceiveTime.
+        // The disconnect timeout measures silence from LastReceiveTime.
         [Test]
         public void LastReceiveTimeFollowsWellFormedDatagramsOnly()
         {

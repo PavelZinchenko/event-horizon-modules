@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 14 (H10): legacy asteroids as core bodies (docs/combat_simulator/core_devices.md, "Asteroids",
+    // Legacy asteroids as core bodies (docs/combat_simulator/core_devices.md, "Asteroids",
     // examples). Slot 1 waits at (50, 50) facing +x, slot 101 far away at (150, 150), unless a test moves them.
     public class AsteroidTests
     {
@@ -80,7 +80,7 @@ namespace CombatSimulation.Core.Tests
             Assert.Throws<ArgumentException>(() => Setup(null, new AsteroidSetup[] { null }));
         }
 
-        // Owner question 2 (a): nobody owns an asteroid, so a battle with a remote owner has none.
+        // Nobody owns an asteroid, so a battle with a remote owner has none.
         [Test]
         public void ABattleWithARemoteOwnerTakesNoAsteroids()
         {

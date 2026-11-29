@@ -5,7 +5,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 11b: the obsolete legacy TeleporterDevice (docs/combat_simulator/core_devices.md, "Teleporter").
+    // The obsolete legacy TeleporterDevice (docs/combat_simulator/core_devices.md, "Teleporter").
     public class TeleporterTests
     {
         private const float Tolerance = 1e-3f;
@@ -36,7 +36,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(expected.Y, actual.Y, Tolerance);
         }
 
-        // Rows 1 and 2: the cost, the jump along the heading, velocity and spin to 0, and one event with both points.
+        // Items 1 and 2: the cost, the jump along the heading, velocity and spin to 0, and one event with both points.
         [Test]
         public void AUseJumpsAlongTheHeadingAndStopsTheShip()
         {
@@ -106,7 +106,7 @@ namespace CombatSimulation.Core.Tests
             Near(expected, Teleports(driver).Single().Destination);
         }
 
-        // Finding 10: TeleportImmune is for impacts only.
+        // TeleportImmune is for impacts only.
         [Test]
         public void ATeleportImmuneShipStillJumps()
         {
@@ -117,7 +117,7 @@ namespace CombatSimulation.Core.Tests
             Near(new Vec2(70f, 50f), driver.Battle.World.GetPosition(driver.Ship(1).Body));
         }
 
-        // H8, question 2 (a): the copy takes the cooldown and the event from the owner's record but does not move; the
+        // The copy takes the cooldown and the event from the owner's record but does not move; the
         // owner's position correction moves it.
         [Test]
         public void TheCopyFollowsTheJumpByCorrection()

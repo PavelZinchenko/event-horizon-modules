@@ -2,8 +2,8 @@
 
 Part of [Combat simulator](index.md).
 
-Migration phase 3b, step 1 is implemented. Network has no reference to Core, Physics, Runtime or Unity.
-Runtime uses it through `NetworkSession` (step 6). Core remains independent of Network.
+Network has no reference to Core, Physics, Runtime or Unity.
+Runtime uses it through `NetworkSession`. Core remains independent of Network.
 
 ## Peer and transport contracts
 
@@ -15,7 +15,7 @@ Runtime uses it through `NetworkSession` (step 6). Core remains independent of N
    input and unreliable sections, acknowledgements, clock probes, reliable retries and new reliable data.
 6. All state belongs to the instance. Use one thread at a time; receiver callbacks must not reenter the peer or throw.
 7. Queue methods copy their payloads. `IPeerReceiver` callbacks expose borrowed spans that expire when the callback returns.
-8. Use a fresh transport and peer for each match. Session negotiation, authentication, reconnects and disconnect policy remain phase 7 work.
+8. Use a fresh transport and peer for each match. Network does no session negotiation, authentication, reconnects or disconnect policy ([Runtime network session](runtime_session.md)).
 
 ## Channels and encoding
 
@@ -26,7 +26,7 @@ Failed reads and writes leave their position unchanged. The codec uses no stream
 The reader rejects non-minimal codes. `Finish` zeroes the padding of the last byte.
 The byte codec also has a byte-aligned `VarUInt`: unsigned LEB128, 7 bits per byte. 0–127 take 1 byte; non-minimal codes are rejected.
 
-**One datagram per update (G3, packet format version 3).** A datagram is the version byte, then one or more sections to its end.
+**One datagram per update (packet format version 3).** A datagram is the version byte, then one or more sections to its end.
 A section is a LEB128 header (payload length × 8 + kind), then its payload: 1 byte for payloads under 16 bytes, 2 bytes under 2,048.
 Kinds are input (1), reliable data (2), acknowledgement (3), clock probe (4), clock reply (5), and plain unreliable data (6).
 The receiver checks the framing of the whole datagram first, so a malformed datagram delivers none of its sections.
@@ -55,7 +55,7 @@ Channels:
    while the window is full. So the window (64 packets) limits packets in flight, not messages.
    The receiver holds gaps, appends data in sequence order and delivers each complete message once, in submission order.
    Empty messages are valid. Sequence arithmetic wraps at 32 bits; fewer than half the sequence space may remain outstanding.
-   Measured reason (step 9a): one datagram per message filled the window at At cap; each loss at the window base stopped sending.
+   Measured reason: one datagram per message filled the window at At cap; each loss at the window base stopped sending.
 3. **Acknowledgements:** the next contiguous receive sequence acknowledges all earlier packets; a mask acknowledges buffered packets after it.
    The mask travels as a `VarUInt` without its always-clear first bit: usually 1 byte, so an acknowledgement section is 6 bytes.
    The sender retries only missing packets. Duplicate packets trigger another acknowledgement, including during receive-only traffic.
@@ -68,7 +68,7 @@ Channels:
 Packet buffers and reliable reassembly storage retain their capacities for reuse.
 Capacity growth may allocate; warmed steady traffic, including retries and reassembly, allocates zero bytes in the tests.
 Reliable queues survive blackouts without dropping messages. `PendingReliableBytes` gives the queued and unacknowledged
-stream; the session thread sets its limit (phase 7, step 8). `LastReceiveTime` is the update time of the last well-formed
+stream; the session thread sets its limit. `LastReceiveTime` is the update time of the last well-formed
 datagram (before the first, of the first update); disconnect timeouts measure the silence from it.
 An acknowledged stream with a malformed length prefix faults the connection (`IsFaulted`); it never silently discards an application message.
 A reliable section without data, or with more data than a datagram can carry, is invalid and consumes no sequence.
@@ -89,10 +89,8 @@ Duplicate or expired probe replies cannot refresh the estimate.
 
 **Asymmetric delay:** round-trip synchronization cannot distinguish clock offset from directional latency imbalance.
 The 40/120 ms test exposes a 40 ms bias, or two actual ticks, despite a stable estimate.
-The owner kept the one-tick gate limit unchanged (2026-10-22). The gate must measure actual peer tick differences and report failures.
+The one-tick gate limit stays. The gate must measure actual peer tick differences and report failures.
 
-Validation (2026-10-22): 45 Network tests and all 617 engine-free tests pass.
 Tests cover loopback, seeded loss, duplication, reordering, delay, a 500 ms blackout, sequence wraparound, fragmentation and zero warmed allocations.
 Clock tests cover distinct clock origins, jitter, oscillator drift, pacing limits and asymmetric bias.
 Network and Network.Tests compile separately with Unity 6000.0.75f1's compiler, .NET Standard 2.1 references and warnings treated as errors.
-The scripted battle still ends at tick 3506; its four existing acceptance tests pass. Unity metadata is supplied; Editor import remains a separate check.

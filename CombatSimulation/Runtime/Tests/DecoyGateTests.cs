@@ -5,7 +5,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Runtime.Tests
 {
-    // Phase 5, step 10c: decoy launch and removal records and their pose corrections through the session codec.
+    // Decoy launch and removal records and their pose corrections through the session codec.
     public class DecoyGateTests
     {
         [TestCase(0)]

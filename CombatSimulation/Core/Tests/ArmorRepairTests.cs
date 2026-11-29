@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 13: legacy armor repair (ArmorRepairRate, ArmorRepairCooldown), the examples of
+    // Legacy armor repair (ArmorRepairRate, ArmorRepairCooldown), the examples of
     // docs/combat_simulator/core.md, "Ship resources". A bionic ship with armor 1,000: 10 per second (0.2 per tick)
     // after 1 s.
     public class ArmorRepairTests
@@ -90,7 +90,7 @@ namespace CombatSimulation.Core.Tests
         }
 
         // Examples 3 and 4 on the damage path: a repair alone starts no delay; armor damage restarts it even when a
-        // larger repair in the same tick nets it out (question 2 (b)).
+        // larger repair in the same tick nets it out.
         [TestCase(0f, 508f, 0f)]
         [TestCase(5f, 503f, 1f)]
         public void ArmorDamageRestartsTheDelayEvenWhenTheRepairIsLarger(float damage, float armorAfter, float delayAfter)

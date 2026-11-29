@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Runtime.Tests
 {
-    // Phase 5, 12b: a repeatable two-owner scene. A visible turret and an invisible aiming barrel share
+    // A repeatable two-owner scene. A visible turret and an invisible aiming barrel share
     // enemy, ally and clear transitions. One receiving peer holds packets while its owner keeps selecting targets.
     public class TurretTargetGateTests
     {

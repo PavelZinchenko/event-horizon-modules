@@ -81,7 +81,7 @@ namespace CombatSimulation.Core.Tests
         [Test]
         public void RetreatKeepsArmorAndShieldDeficitsButNotEnergy()
         {
-            // B4: 1000/1000 armor, 500/500 shield and 300/300 energy; retreats at 600, 0 and 50.
+            // 1000/1000 armor, 500/500 shield and 300/300 energy; retreats at 600, 0 and 50.
             var driver = new Driver(Fixtures.Setup(1, 1));
             driver.Deploy(1);
             driver.Deploy(101);
@@ -232,7 +232,7 @@ namespace CombatSimulation.Core.Tests
         [Test]
         public void KillAllDestroysEveryEnemySlotIncludingReserves()
         {
-            // B1: one deployed enemy and two ready reserves.
+            // One deployed enemy and two ready reserves.
             var driver = new Driver(Fixtures.Setup(1, 3));
             driver.Deploy(1);
             driver.Deploy(101);

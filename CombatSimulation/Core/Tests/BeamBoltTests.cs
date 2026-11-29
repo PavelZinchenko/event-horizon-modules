@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 4e: beam bolts (legacy MovingBeamController and RayCastCollider), rows of "Moving beam bolts (4e)".
+    // Beam bolts (legacy MovingBeamController and RayCastCollider; docs/combat_simulator/core_weapons.md, "Beam examples").
     // The duel's shooter sits at (50, 50) facing +x; its muzzle is at (51, 50) and its first shot is at tick 2.
     public class BeamBoltTests
     {

@@ -4,7 +4,8 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 4 step 8: the legacy TimeOutMode rules (TM1-TM3) and the B5 examples. Side 0 is the player.
+    // The legacy TimeOutMode rules and the timer (docs/combat_simulator/core.md, "Result and timer"). Side 0 is the
+    // player.
     public class TimerModeTests
     {
         private const long Limit = 50;
@@ -40,7 +41,7 @@ namespace CombatSimulation.Core.Tests
         [Test]
         public void PlayerRemovalKeepsTheTimeLeftInCallNextEnemy()
         {
-            // B5 example 1: the time at the removal stays through the selection pause; the redeployment does not reset.
+            // The time at the removal stays through the selection pause; the redeployment does not reset.
             var driver = Started(TimerMode.CallNextEnemy, 2, 1);
             driver.Step(40);
 
@@ -80,7 +81,7 @@ namespace CombatSimulation.Core.Tests
         [Test]
         public void PlayerRemovalResetsInDrainPlayerHp()
         {
-            // B5 example 3.
+            // A player removal resets the timer.
             var driver = Started(TimerMode.DrainPlayerHp, 2, 1);
             driver.Step(40);
 
@@ -131,7 +132,7 @@ namespace CombatSimulation.Core.Tests
         [Test]
         public void DrawCountdownResumesAfterAPlayerDeath()
         {
-            // B5 example 2: no enemy reserve; the player ship dies, the next deploys, the countdown goes on.
+            // No enemy reserve; the player ship dies, the next deploys, the countdown goes on.
             var driver = Started(TimerMode.CallNextEnemyOrDraw, 2, 1);
             driver.Step(100);
 

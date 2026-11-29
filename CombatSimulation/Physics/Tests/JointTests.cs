@@ -363,7 +363,7 @@ namespace CombatSimulation.Physics.Tests
             AssertVec(new Vec2(128f, 40f), world.GetPosition(chain[2]), 1e-4f);
         }
 
-        // ω from the rope impulse through an off-centre anchor: r × J / I (the P2 spin limit, 1%). The step spreads the
+        // ω from the rope impulse through an off-centre anchor: r × J / I (the spin limit, 1%). The step spreads the
         // impulse over its substeps while the body turns, so r turns too; a lever arm across the pull and a slow jerk
         // keep that effect small.
         [Test]

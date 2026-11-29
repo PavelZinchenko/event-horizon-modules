@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Docking (F10; new combat simulator, phase 3, step 1): a mode helper on the snapshot, with no core change.
+    // Docking (docs/combat_simulator/battle_modes.md, "Docking"): a mode helper on the snapshot, with no core change.
     public class DockingTests
     {
         private const int Docked = 1;

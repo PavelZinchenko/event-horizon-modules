@@ -38,7 +38,7 @@ namespace CombatSimulation.Core.Tests
             var armor = d.Ship(101).Armor.Value;
             d.Step();
 
-            // A local attacker damages a remote target's copy as a prediction (N3).
+            // A local attacker damages a remote target's copy as a prediction.
             Assert.AreEqual(localAttacker ? 0f : 2f, d.Ship(101).Shield.Value);
             Assert.AreEqual(localAttacker ? armor - 6f : armor, d.Ship(101).Armor.Value);
             var hit = d.Battle.Snapshot.Events.ToArray().Single(e => e.Kind == BattleEventKind.Hit);
@@ -78,7 +78,7 @@ namespace CombatSimulation.Core.Tests
             var missile = AddBullet(d, 1, new Vec2(54f, 50f), Vec2.Zero, hitPoints: 2f);
             var bolt = AddBullet(d, 0, new Vec2(52f, 50f), new Vec2(100f, 0f), damage: damage);
             d.Step();
-            // 9d: the contact counts if either owner's device sees it. A local bolt sends its damage on a remote missile;
+            // The contact counts if either owner's device sees it. A local bolt sends its damage on a remote missile;
             // a remote bolt that stops at a local missile is told to stop.
             var claims = d.Battle.Snapshot.OutgoingHits.ToArray();
             if (localAttacker == localTarget) Assert.IsEmpty(claims);
@@ -108,7 +108,7 @@ namespace CombatSimulation.Core.Tests
             }
         }
 
-        // 9d (owner, 2026-10-26): two missiles meet on B only. B commits its own missile's death and tells A, so A's
+        // Bullet kill authority (docs/combat_simulator/behaviour_changes.md): two missiles meet on B only. B commits its own missile's death and tells A, so A's
         // missile dies too, although A never saw the contact.
         [Test]
         public void AMissileContactSeenOnOneDeviceDestroysBothMissiles()
@@ -194,7 +194,7 @@ namespace CombatSimulation.Core.Tests
             }
             Assert.AreEqual(Flag(localMissile), events.Single(e => e.Kind == BattleEventKind.Disarm).Authority);
             Assert.AreEqual(Flag(localMissile), events.Single(e => e.EntityId == id && e.Kind == BattleEventKind.Removal).Authority);
-            // 9d: a local point defense that disarms a remote missile tells the missile's owner.
+            // A local point defense that disarms a remote missile tells the missile's owner.
             if (localMissile) Assert.IsEmpty(claims);
             else
             {
@@ -339,7 +339,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(2, d.Battle.Snapshot.Events.ToArray().Count(e => e.Kind == BattleEventKind.Hit));
             var removal = d.Battle.Snapshot.Events.ToArray().Single(e => e.EntityId == id && e.Kind == BattleEventKind.Removal);
             Assert.AreEqual(Flag(localMissile), removal.Authority);
-            // 9d: each bolt's contact goes to the other owner: two stops for remote bolts, or two hits on a remote missile.
+            // Each bolt's contact goes to the other owner: two stops for remote bolts, or two hits on a remote missile.
             var claims = d.Battle.Snapshot.OutgoingHits.ToArray();
             Assert.AreEqual(2, claims.Length);
             Assert.IsTrue(claims.All(c => c.TargetIsBullet && c.ImpactKind == (localMissile ? HitImpactKind.Stop : HitImpactKind.Impact)));
@@ -522,7 +522,7 @@ namespace CombatSimulation.Core.Tests
                 new UnitSetup(new UnitId(102), 1, Fixtures.Ship, 20),
             }, rules: RosterRules.Default, localOwners: owners);
 
-        // Seed remote entities through trusted internals until the inbound deployment interface arrives in step 3.
+        // Seeds the remote entities through trusted internals (Battle.DeploySlot), not through unit commands.
         private static Driver Start(IReadOnlyCollection<int> owners, ShipDefinition side0 = null, ShipDefinition side1 = null)
         {
             var d = new Driver(Setup(owners, side0, side1));

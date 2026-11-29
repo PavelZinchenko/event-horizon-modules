@@ -12,8 +12,8 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Ai.Tests
 {
-    // Every built-in tree builds and runs on a fixture battle without exceptions (phase 4, step 6, check 2) and reports
-    // the stubs it reaches (check 3).
+    // Every built-in tree builds and runs on a fixture battle without exceptions and reports the stubs
+    // it reaches.
     public class BuiltInTreeTests
     {
         private const int BuiltInTreeCount = 74;
@@ -60,7 +60,7 @@ namespace CombatSimulation.Ai.Tests
             TestContext.WriteLine(report.ToString());
         }
 
-        // Step 7a: the stubs each tree holds when stubs do not fold, over the fixture profiles, and the stub types ranked
+        // The stubs each tree holds when stubs do not fold, over the fixture profiles, and the stub types ranked
         // by tree count. The folded run reaches a subset.
         [Test]
         public void StubCountWithoutFolding()
@@ -111,7 +111,7 @@ namespace CombatSimulation.Ai.Tests
             TestContext.WriteLine(report.ToString());
         }
 
-        // Selection follows legacy ControllerFactory (T6).
+        // Selection follows legacy ControllerFactory.
         [Test]
         public void TreeSelectionFollowsControllerFactory()
         {

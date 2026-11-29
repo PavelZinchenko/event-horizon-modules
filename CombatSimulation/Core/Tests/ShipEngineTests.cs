@@ -176,7 +176,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(1f, world.GetAngularVelocity(ship.Body), Tolerance);
         }
 
-        // Legacy StarbaseEngine and the starbase prefab (exploration plan, E15): the position stays exact, and the spin
+        // Legacy StarbaseEngine and the starbase prefab: the position stays exact, and the spin
         // moves toward 10 deg/s by (rate - spin) x dt whatever the pilot does.
         [Test]
         public void AStarbaseKeepsItsPositionAndSpinsWhateverItsPilotDoes()
@@ -209,7 +209,7 @@ namespace CombatSimulation.Core.Tests
             Assert.IsTrue(engine.IsNull);
         }
 
-        // Legacy turret prefab (E15): neither the engine nor an impulse moves or turns the ship.
+        // Legacy turret prefab: neither the engine nor an impulse moves or turns the ship.
         [Test]
         public void AFixedTurretNeitherMovesNorTurns()
         {

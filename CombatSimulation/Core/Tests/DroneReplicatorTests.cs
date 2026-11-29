@@ -4,7 +4,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 10a: legacy DroneReplicator (docs/combat_simulator/core_devices.md, "Drone bays and
+    // Legacy DroneReplicator (docs/combat_simulator/core_devices.md, "Drone bays and
     // self-destruction"). The carrier deploys at tick 0; a build time of 1 s is 50 ticks; the bays refresh at ticks 0,
     // 26, 52, 78, 104, ...
     public class DroneReplicatorTests
@@ -50,7 +50,7 @@ namespace CombatSimulation.Core.Tests
                 DroneBayTests.Drone(devices: new DeviceDefinition[] { new DroneReplicatorDefinition(1f) })));
         }
 
-        // Legacy table row 5 and finding 6: the first count runs from deployment, though the hangar was full. A drone
+        // As in legacy, the first count runs from deployment, though the hangar was full. A drone
         // restored in the tick launches in the same tick, because the replicator comes first.
         [Test]
         public void TheFirstCountRunsFromDeploymentAndTheRestoredDroneLaunchesAtOnce()
@@ -69,7 +69,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(2, Inventory(driver).Launched);
         }
 
-        // Question 5a: after a restore the timer stops; the next bay refresh with room restarts it.
+        // After a restore the timer stops; the next bay refresh with room restarts it.
         [Test]
         public void TheRestartWaitsForTheNextRefresh()
         {
@@ -92,7 +92,8 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(1, Inventory(driver).InHangar);
         }
 
-        // Question 10b: a loss after the last refresh does not block the restore (legacy counts that drone as live).
+        // A loss after the last refresh does not block the restore; legacy counts that drone as live
+        // (docs/combat_simulator/behaviour_changes.md, "Drone replicator room check").
         [Test]
         public void ALossSinceTheLastRefreshDoesNotBlockTheRestore()
         {
@@ -165,7 +166,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(1f, GateDeviceTests.Device(driver, 1, Bay).Cooldown);
         }
 
-        // H8: only the owner restores. The copy takes the owner's launch beyond its hangar as a restore.
+        // Only the owner restores. The copy takes the owner's launch beyond its hangar as a restore.
         [Test]
         public void TheCopyFollowsTheOwnersRestoredLaunch()
         {

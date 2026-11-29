@@ -8,7 +8,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 7, step 5: the session thread hands a copy of each snapshot to the main thread.
+    // The session thread hands a copy of each snapshot to the main thread.
     public class SnapshotCopyTests
     {
         [Test]

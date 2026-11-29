@@ -5,7 +5,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 6c: the rift's six target cases, contact entry, and target-owner delivery.
+    // The rift's six target cases, contact entry, and target-owner delivery.
     public class TeleportTests
     {
         private const float Tolerance = 0.001f;

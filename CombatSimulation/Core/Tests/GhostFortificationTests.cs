@@ -4,7 +4,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 9d: legacy GhostDevice and FortificationDevice, their tint and their owner records (H8). Rows:
+    // Legacy GhostDevice and FortificationDevice, their tint and their owner records. Rows:
     // docs/combat_simulator/core_devices.md, "Device examples".
     public class GhostFortificationTests
     {
@@ -151,7 +151,7 @@ namespace CombatSimulation.Core.Tests
             Assert.IsNotEmpty(events.Where(e => e.Kind == BattleEventKind.Hit));
         }
 
-        // Row Ghost, effect: every other device is blocked from the next tick (the step 7 rule); the cannon after the
+        // Row Ghost, effect: every other device is blocked from the next tick (the device status rule); the cannon after the
         // ghost fires in the start tick, then one tick after the end.
         [Test]
         public void AGhostBlocksTheOtherDevices()
@@ -310,7 +310,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(0.6f, driver.Ship(1).ResistanceShare, Tolerance);
         }
 
-        // H8: the owner records the start and the end; the copy has the same status and energy in the same ticks.
+        // The owner records the start and the end; the copy has the same status and energy in the same ticks.
         [Test]
         public void TheCopyFollowsTheOwnersGhostRecords()
         {

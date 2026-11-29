@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // D4: damage types and resistances with the legacy formula. The examples are the agreed table in
+    // Damage types and resistances with the legacy formula. The examples are the table in
     // docs/combat_simulator/core.md, "Damage types".
     public class DamageTypeTests
     {
@@ -79,7 +79,7 @@ namespace CombatSimulation.Core.Tests
         public void Example3ArmorTakesWhatPassesTheShield() =>
             AssertState(Apply(Target(), (LegacyDamageModel.Impact, 30f)), 0f, 195f);
 
-        // Phase 5b, step 4: the damage text events of example 3, the shield loss first.
+        // The damage text events of example 3, the shield loss first.
         [Test]
         public void DamageEventsGiveTheShieldLossAndTheArmorDamageByType()
         {

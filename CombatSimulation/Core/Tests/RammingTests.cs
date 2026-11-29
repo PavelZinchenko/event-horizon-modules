@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Ramming (Q8): 0.1 × relative speed × the smaller mass × the attacker's multiplier, above 1,
+    // Ramming: 0.1 × relative speed × the smaller mass × the attacker's multiplier, above 1,
     // once per ship pair per touch. Ships are placed by hand: slot 1 at rest, slot 101 at rest 0.2 units away,
     // then slot 1 moves toward it.
     public class RammingTests

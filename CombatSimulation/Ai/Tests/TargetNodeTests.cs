@@ -11,7 +11,8 @@ using static CombatSimulation.Ai.Tests.AiFixtures;
 
 namespace CombatSimulation.Ai.Tests
 {
-    // Enemy search, target list, threat and target nodes against the legacy rules (phase 4, step 7c).
+    // Enemy search, target list, threat and target nodes against the legacy rules. Examples: docs/combat_simulator/core.md,
+    // "Mod-only AI nodes", and docs/combat_simulator/core_devices.md, "Asteroids".
     public class TargetNodeTests
     {
         private const NodeState S = NodeState.Success;
@@ -235,7 +236,7 @@ namespace CombatSimulation.Ai.Tests
             Assert.AreEqual(S, new HasIncomingThreatNode(1000f).Evaluate(context));
         }
 
-        // Phase 5, step 14b, example 13: legacy ThreatList reads an asteroid as a bullet of its size. The ship (model
+        // Asteroid example 13: legacy ThreatList reads an asteroid as a bullet of its size. The ship (model
         // scale 2) waits at (50, 50) facing +x; asteroids of size 4 approach at 5 units per second.
         [Test]
         public void AsteroidsOnACollisionCourseAreThreats()
@@ -263,7 +264,7 @@ namespace CombatSimulation.Ai.Tests
             Assert.IsTrue(context.Controls.IsSystemActivated(1), "the shield faces the asteroid");
         }
 
-        // Phase 5, step 14c, example 14: a ship of mass 50 touches an asteroid of mass 80 to its left. The node steers
+        // Asteroid example 14: a ship of mass 50 touches an asteroid of mass 80 to its left. The node steers
         // 60 degrees off the asteroid, widens the turn while it touches, and fails 0.5 s after the last obstacle contact.
         [Test]
         public void BypassObstaclesSteersOffAHeavierAsteroid()
@@ -324,7 +325,7 @@ namespace CombatSimulation.Ai.Tests
             Assert.AreEqual(NodeState.Running, new BypassObstaclesNode().Evaluate(context));
         }
 
-        // Example 17 and question 4 (a): an allied ship at least as heavy is an obstacle; an enemy or a lighter ally is not.
+        // Asteroid example 17: an allied ship at least as heavy is an obstacle; an enemy or a lighter ally is not.
         [TestCase(0, 200f, true)]
         [TestCase(0, 50f, true)]
         [TestCase(0, 10f, false)]
@@ -619,7 +620,7 @@ namespace CombatSimulation.Ai.Tests
             Assert.AreEqual(F, new TargetMothershipNode().Evaluate(context));
         }
 
-        // Phase 5, step 7c: legacy MothershipLowHp compares the armor fraction of the mothership; without one it fails.
+        // Legacy MothershipLowHp compares the armor fraction of the mothership; without one it fails.
         [Test]
         public void MothershipLowHpReadsTheMothershipArmor()
         {
@@ -648,7 +649,7 @@ namespace CombatSimulation.Ai.Tests
             Assert.AreEqual(F, new MothershipDestroyedNode().Evaluate(context));
         }
 
-        // Phase 5, step 10d: legacy MothershipLowEnergy reads the mothership's energy share; MothershipLowShield reads it
+        // Legacy MothershipLowEnergy reads the mothership's energy share; MothershipLowShield reads it
         // too when the mothership has an energy shield, else its shield share. A missing resource gives 0.
         [Test]
         public void MothershipLowEnergyAndLowShieldReadTheMothershipsShares()
@@ -671,7 +672,7 @@ namespace CombatSimulation.Ai.Tests
             Assert.AreEqual(F, new MothershipLowShieldNode(2f).Evaluate(Context(out _)), "not a drone");
         }
 
-        // M3 stub ports, examples 1-3: the lerped range of the selected weapons and the distance condition.
+        // Mod-only AI node examples 1-3: the lerped range of the selected weapons and the distance condition.
         [Test]
         public void AttackRangeAndDistanceConditions()
         {
@@ -707,7 +708,7 @@ namespace CombatSimulation.Ai.Tests
             }
         }
 
-        // M3 stub ports, examples 6 and 7: the first starbase of the asked allegiance; a matching target is kept.
+        // Mod-only AI node examples 6 and 7: the first starbase of the asked allegiance; a matching target is kept.
         [Test]
         public void TargetStarbaseFindsTheStarbaseOfTheAskedSide()
         {
@@ -728,7 +729,7 @@ namespace CombatSimulation.Ai.Tests
             Assert.AreEqual(starbase, enemy.TargetShip);
         }
 
-        // M3 stub ports, examples 7-9: a ship takes the allied starbase as its mothership; its death reads as destroyed.
+        // Mod-only AI node examples 7-9: a ship takes the allied starbase as its mothership; its death reads as destroyed.
         [Test]
         public void ShipTakesTheTargetAsMothership()
         {
@@ -787,7 +788,7 @@ namespace CombatSimulation.Ai.Tests
             Assert.AreEqual(F, new MothershipDestroyedNode().Evaluate(context));
         }
 
-        // M3 stub ports, question 1 (a): a drone keeps the new mothership in its AI; its allegiance stays. A later world
+        // Mod-only AI nodes: a drone keeps the new mothership in its AI; its allegiance stays. A later world
         // change (berserk here) replaces it.
         [Test]
         public void DroneTakesTheTargetAsMothershipInItsAiOnly()
@@ -828,7 +829,7 @@ namespace CombatSimulation.Ai.Tests
             Assert.IsTrue(context.Mothership.IsNull);
         }
 
-        // M3 stub ports, examples 10 and 11: the thrust share of the last tick.
+        // Mod-only AI node examples 10 and 11: the thrust share of the last tick.
         [Test]
         public void EnginePropulsionForceReadsTheLastThrust()
         {
@@ -847,7 +848,7 @@ namespace CombatSimulation.Ai.Tests
             Assert.AreEqual(F, new EnginePropulsionForceNode(0.5f).Evaluate(coasting));
         }
 
-        // M3 stub ports, examples 4 and 5.
+        // Mod-only AI node examples 4 and 5.
         [Test]
         public void SlowDownAndMaintainAttackRange()
         {

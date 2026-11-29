@@ -3,7 +3,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 4, step 3b: the device state in the snapshot (legacy CanBeActivated, Active, Cooldown, ActiveBullet and
+    // The device state in the snapshot (legacy CanBeActivated, Active, Cooldown, ActiveBullet and
     // the drone bay counts).
     public class DeviceStateTests
     {
@@ -154,7 +154,7 @@ namespace CombatSimulation.Core.Tests
             DroneBayTests.Launch(driver);
             driver.Step(DroneBayDevice.LaunchCooldownTicks);
 
-            // Legacy DroneBay.Cooldown: a bay full of drones shows the full cooldown (phase 5, step 10a).
+            // Legacy DroneBay.Cooldown: a bay full of drones shows the full cooldown.
             var state = State(driver);
             Assert.AreEqual(0, state.InHangar);
             Assert.AreEqual(1f, state.Cooldown);

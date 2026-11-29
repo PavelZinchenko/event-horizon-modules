@@ -5,7 +5,7 @@ using Utilites;
 
 namespace CombatSimulation.Core.Tests
 {
-    // The phase 2 test mode (battle modes, step 5): a player unit with lives, enemy waves, a respawn after a delay, and a
+    // The test mode: a player unit with lives, enemy waves, a respawn after a delay, and a
     // result. It uses only the mode API, so it proves that a mode needs no core change.
     internal sealed class WaveRules : IBattleRules
     {

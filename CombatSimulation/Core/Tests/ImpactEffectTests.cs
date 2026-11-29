@@ -4,7 +4,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 4, step 4b (E1, E4): recoil from the recoil field, push, and several damage effects per bullet.
+    // Recoil from the recoil field, push, and several damage effects per bullet.
     public class ImpactEffectTests
     {
         private const float Tolerance = 1e-3f;

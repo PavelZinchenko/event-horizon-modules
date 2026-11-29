@@ -4,7 +4,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Contact ordering: the sort key, on synthetic candidates. Sources arrive in steps 6-9.
+    // Contact ordering: the sort key, on synthetic candidates.
     public class ContactOrderTests
     {
         [Test]

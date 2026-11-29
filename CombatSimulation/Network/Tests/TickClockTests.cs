@@ -65,7 +65,7 @@ namespace CombatSimulation.Network.Tests
             Assert.Throws<InvalidOperationException>(() => follower.Start(102, 2));
         }
 
-        // Phase 7, step 5: the session thread sleeps by it.
+        // The session thread sleeps by it.
         [Test]
         public void SecondsUntilIsTheTimeToTheTickAtTheCurrentRate()
         {

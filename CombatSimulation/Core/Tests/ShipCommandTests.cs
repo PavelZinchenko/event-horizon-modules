@@ -4,7 +4,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 4, step 7e: the vanish command (D12) and allegiance (D13).
+    // The vanish command and allegiance.
     public class ShipCommandTests
     {
         private static readonly Allegiance[] All =
@@ -67,7 +67,7 @@ namespace CombatSimulation.Core.Tests
             }
         }
 
-        // D12: no death; the slot gets the retreat transition at once and keeps its damage for a redeployment.
+        // No death; the slot gets the retreat transition at once and keeps its damage for a redeployment.
         [Test]
         public void AVanishedRosterShipRetreatsAtOnceAndKeepsItsDamage()
         {
@@ -131,7 +131,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(rejected + 1, battle.RejectedCommandCount);
         }
 
-        // D13: a berserk drone is Undefined, so its bolts hit its own mothership; its bolts in flight change with it.
+        // A berserk drone is Undefined, so its bolts hit its own mothership; its bolts in flight change with it.
         [TestCase(false)]
         [TestCase(true)]
         public void ABerserkDroneHitsItsOwnSide(bool berserk)

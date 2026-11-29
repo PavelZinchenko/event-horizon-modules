@@ -7,8 +7,8 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 7d: the WormTailV2 examples (docs/combat_simulator/core_devices.md, "Device examples"), the tail's
-    // contacts and the owner records of its segments (H8).
+    // The WormTailV2 examples (docs/combat_simulator/core_devices.md, "Device examples"), the tail's
+    // contacts and the owner records of its segments.
     public class WormTailTests
     {
         private const float Tolerance = 1e-3f;
@@ -161,7 +161,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(0, Count(driver, detached: true));
         }
 
-        // Phase 5b, step 7b: a segment that leaves gives the view an AuxiliaryRemoval with its reason, last in the batch
+        // A segment that leaves gives the view an AuxiliaryRemoval with its reason, last in the batch
         // with the other view-only events.
         [Test]
         public void ADeadSegmentGivesItsRemovalEventLast()
@@ -253,7 +253,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(1000f - 100f * (1f - resistance), driver.Ship(1).Armor.Value, Tolerance);
         }
 
-        // Row 7 (owner, 2026-11-02): a ship that dies takes the head of its tail; the rest detach and destroy themselves
+        // Row 7: a ship that dies takes the head of its tail; the rest detach and destroy themselves
         // after 5 s. Detached segments keep their own timers.
         [Test]
         public void TheTailDetachesWhenItsShipDies()
@@ -319,7 +319,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(0f, world.GetAngularVelocity(segment.Body), 0.5f);
         }
 
-        // Row 9 (P4): a regrowth waits while its place overlaps a body the segment would touch.
+        // Row 9: a regrowth waits while its place overlaps a body the segment would touch.
         [Test]
         public void ARegrowthWaitsForFreeSpace()
         {
@@ -379,7 +379,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(1000f, driver.Ship(101).Armor.Value, Tolerance);
         }
 
-        // P4 closure: a ship with a tail turns no faster than the fastest database worm; other ships keep their engine.
+        // Turn cap: a ship with a tail turns no faster than the fastest database worm; other ships keep their engine.
         [Test]
         public void ATailCapsTheTurn()
         {
@@ -414,7 +414,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(2f * (float)Math.Pow(0.95, 10), tip.Scale, Tolerance);
         }
 
-        // H8: the owner grows and removes segments and sends one record for each; the copy follows the records.
+        // The owner grows and removes segments and sends one record for each; the copy follows the records.
 
         private const int RemoteOwner = 20;
 
@@ -520,7 +520,7 @@ namespace CombatSimulation.Core.Tests
             Assert.IsEmpty(Ids(remote, detached: true));
         }
 
-        // 9d: a contact on a segment counts once, whether the attacker's or the owner's device saw it. A ram (device -1)
+        // A contact on a segment counts once, whether the attacker's or the owner's device saw it. A ram (device -1)
         // counts once per tick.
         [Test]
         public void TheOwnerAppliesARemoteContactOnItsSegmentOnce()

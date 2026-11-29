@@ -7,14 +7,14 @@ using static CombatSimulation.Ai.Tests.AiFixtures;
 
 namespace CombatSimulation.Ai.Tests
 {
-    // Vanish, GoBerserk, ShowMessage, IsNotControledByPlayer, the IsEnemy helper and the autopilot pilot (phase 4, step 7e).
+    // Vanish, GoBerserk, ShowMessage, IsNotControledByPlayer, the IsEnemy helper and the autopilot pilot.
     public class CommandNodeTests
     {
         private const NodeState S = NodeState.Success;
         private const NodeState F = NodeState.Failure;
         private const NodeState R = NodeState.Running;
 
-        // Legacy GoBerserkNode: a drone with a mothership drops it once and asks for the Undefined allegiance (D13).
+        // Legacy GoBerserkNode: a drone with a mothership drops it once and asks for the Undefined allegiance.
         [Test]
         public void GoBerserkDropsTheMothershipOnce()
         {

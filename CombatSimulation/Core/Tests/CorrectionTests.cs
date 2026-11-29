@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Network plan, step 5: owner corrections move a remote copy toward the owner's state.
+    // Owner corrections move a remote copy toward the owner's state.
     public class CorrectionTests
     {
         [Test]
@@ -43,7 +43,7 @@ namespace CombatSimulation.Core.Tests
             AssertSameMotion(p, 101);
         }
 
-        // C1: the course lies near the opposite heading, so the owner and the copy turn in opposite directions. The
+        // The course lies near the opposite heading, so the owner and the copy turn in opposite directions. The
         // error grows while the correction waits; an additive correction would leave that growth.
         [Test]
         public void ADelayedCorrectionCarriesTheErrorThroughOppositeTurns()
@@ -66,7 +66,7 @@ namespace CombatSimulation.Core.Tests
             AssertSameMotion(p, 101);
         }
 
-        // C1: a push both devices saw after the owner's tick stays; only the error at that tick is removed. The re-run
+        // A push both devices saw after the owner's tick stays; only the error at that tick is removed. The re-run
         // has no contacts, so replacing the copy's motion would drop the push.
         [Test]
         public void ACorrectionKeepsMotionChangesTheReRunLeavesOut()
@@ -424,7 +424,7 @@ namespace CombatSimulation.Core.Tests
             if (p.Correct(p.A, p.B) != 1 || p.Correct(p.B, p.A) != 1) throw new InvalidOperationException("Rejected correction.");
         }
 
-        // P3: the owner sends each target change; the copy takes it and the owner's search schedule.
+        // Homing missile sync: the owner sends each target change; the copy takes it and the owner's search schedule.
         [Test]
         public void TheOwnersTargetRecordOverridesTheCopyAndItsSearchSchedule()
         {
@@ -469,7 +469,7 @@ namespace CombatSimulation.Core.Tests
             }
         }
 
-        // P3, by replacement: the owner's state at its tick, then the steering re-run to the present. With a still
+        // Homing missile sync by replacement: the owner's state at its tick, then the steering re-run to the present. With a still
         // target the copy then flies as the owner's missile does.
         [Test]
         public void AMissileCorrectionReplacesTheCopyAndReplaysItsSteering()
@@ -498,7 +498,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(0, p.B.Battle.Submit(NetPair.OwnerA, batch));
         }
 
-        // Phase 5, step 4c: a magnetic copy takes the owner's state and re-runs the magnetic steering to the present.
+        // A magnetic copy takes the owner's state and re-runs the magnetic steering to the present.
         [Test]
         public void AMagneticCorrectionReplaysTheMagneticSteering()
         {
@@ -569,8 +569,8 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(1, p.B.Battle.Submit(NetPair.OwnerA, batch));
         }
 
-        // The target is out of search range: homing missiles that hit a target allocate in a network pair without P3
-        // too (about 110 bytes per tick and core at 3e0759d), so they would hide what this measures.
+        // The target is out of search range: homing missiles that hit a target allocate in a network pair without
+        // homing missile sync too (about 110 bytes per tick and core at 3e0759d), so they would hide what this measures.
         [Test]
         public void MissileCorrectionChurnAllocatesNothingAfterWarmup()
         {

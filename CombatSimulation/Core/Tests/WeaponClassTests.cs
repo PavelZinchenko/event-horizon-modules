@@ -6,8 +6,8 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 4a: legacy MultishotCannon, MachineGun and RocketController (phase 5 plan, "Weapon classes and
-    // controllers (4)"). The barrel of a ship deployed at tick 0 is first ready at tick 2.
+    // Legacy MultishotCannon, MachineGun and RocketController (docs/combat_simulator/core_weapons.md, "Weapon class
+    // examples"). The barrel of a ship deployed at tick 0 is first ready at tick 2.
     public class WeaponClassTests
     {
         private const float Tolerance = 1e-3f;
@@ -143,7 +143,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(0f, bullet.Angle, 1e-6f);
         }
 
-        // A remote copy matches its owner's rocket, also when the owner's record arrives late (P1 launch and the late
+        // A remote copy matches its owner's rocket, also when the owner's record arrives late (the launch pose and the late
         // spawn both take the thrust of the ticks they skip).
         [TestCase(0)]
         [TestCase(3)]

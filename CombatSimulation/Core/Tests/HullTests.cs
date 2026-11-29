@@ -4,7 +4,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Hulls from collider shapes (phase 4, D5): circles, capsules and concave outlines in body units.
+    // Hulls from collider shapes: circles, capsules and concave outlines in body units.
     public class HullTests
     {
         // Three unit squares around the body origin: centroid (-1/6, -1/6), area 3.
