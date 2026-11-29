@@ -112,16 +112,26 @@ namespace CombatSimulation.Core
         // is on (phase 5, step 10d), damage and shield drains and recharges pay its energy; the attacker sent the other
         // effects already as a shield takes them. A shield that is off by now lets the hit reach the hull (hits in flight
         // count, as in step 7a, finding 3).
+        // Step 6f-f: the remote attacker is this device's copy of a black hole. Without a copy the death keeps its effects.
+        private bool IsDevourCopy(EntityId attacker) =>
+            _world.Entities.TryGet(attacker, out var handle) && _world.Bullets.TryGet(handle, out var index) &&
+            !_world.Bullets[index].IsBeam && _world.Bullets[index].Definition.Effects.Devour;
+
+        private static bool IsDamage(HitEffect effect) => effect == HitEffect.Damage ||
+            effect == HitEffect.DamageIgnoringShield || effect == HitEffect.ProgressiveDamage ||
+            effect == HitEffect.ProgressiveDamageIgnoringShield;
+
         private void AddRemoteDamage(in ResolvedHit hit, float amount)
         {
             var ship = LocalHitTarget(hit);
             // A black hole kills a drone (step 6f-b); Submit accepts the record on drones only.
             if (ship != null && hit.Effect == HitEffect.Devour)
             {
-                if (ship.IsDrone && !ship.IsDecoy) _battle.QueueDeath(ship.Id);
+                if (ship.IsDrone && !ship.IsDecoy) _battle.QueueDeath(ship.Id, DeathEffect.None);
                 return;
             }
             if (ship == null || !(amount > 0f)) return;
+            if (IsDamage(hit.Effect) && IsDevourCopy(hit.AttackerId)) ship.DevourDamageTick = Tick;
             var shield = hit.TargetShape >= ship.ShapeCount ? ShieldRules.Find(ship, hit.TargetShape) : null;
             if (shield != null)
             {

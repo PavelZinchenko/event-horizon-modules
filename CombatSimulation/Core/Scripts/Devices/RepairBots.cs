@@ -251,7 +251,7 @@ namespace CombatSimulation.Core
                     Remove(_items[i], _items[i].Removal, _world.Tick);
         }
 
-        public void Remove(RepairBot bot, RemovalReason reason, long tick)
+        public void Remove(RepairBot bot, RemovalReason reason, long tick, DeathEffect effect = DeathEffect.Normal)
         {
             var ship = _world.FindShip(bot.ShipId);
             if (ship?.GetDevice(bot.DeviceIndex) is RepairBotDevice device && device.Bot == bot.Id)
@@ -259,9 +259,9 @@ namespace CombatSimulation.Core
                 device.Bot = default;
                 if (reason == RemovalReason.Death) device.RespawnTick = tick + 1 + device.Definition.RespawnTicks;
             }
-            _battle.CaptureRemoval(bot.Id, bot.Owner, reason);
+            _battle.CaptureRemoval(bot.Id, bot.Owner, reason, effect: effect);
             // Phase 5b, step 7b: the view's removal event, before the body goes.
-            _world.AddAuxiliaryRemoval(bot.Id, bot.Owner, bot.ShipId, _world.Physics.GetPosition(bot.Body), reason);
+            _world.AddAuxiliaryRemoval(bot.Id, bot.Owner, bot.ShipId, _world.Physics.GetPosition(bot.Body), reason, effect);
             _world.Shapes.Release(bot.Shape);
             _battle.ForgetContacts(bot.Id);
             _world.Physics.DestroyBody(bot.Body);
@@ -270,10 +270,11 @@ namespace CombatSimulation.Core
             _free.Push(bot.Handle.Index);
         }
 
-        public void RemoveShip(ShipEntity ship, RemovalReason reason)
+        // Step 6f-f: the bots that leave with the ship take its death effect.
+        public void RemoveShip(ShipEntity ship, RemovalReason reason, DeathEffect effect = DeathEffect.Normal)
         {
             for (var i = 0; i < _items.Count; ++i)
-                if (_items[i]?.ShipId == ship.Id) Remove(_items[i], reason, _world.Tick);
+                if (_items[i]?.ShipId == ship.Id) Remove(_items[i], reason, _world.Tick, effect);
         }
 
         private readonly BattleWorld _world;

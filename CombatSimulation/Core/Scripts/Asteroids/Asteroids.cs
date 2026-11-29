@@ -67,6 +67,9 @@ namespace CombatSimulation.Core
         public float Damage;
         public bool PendingDeath;
 
+        // Step 6f-f: None when a black hole devoured it; the view plays no explosion.
+        public DeathEffect DeathEffect;
+
         // ModeContext.VanishAsteroid: it leaves at stage 12 without dying.
         public bool PendingVanish;
 
@@ -231,7 +234,8 @@ namespace CombatSimulation.Core
 
                 var physics = _world.Physics;
                 _world.Events.Add(BattleEvent.AsteroidRemoval(_world.BattleId, _world.Tick, _world.Events.Count, asteroid,
-                    physics.GetPosition(asteroid.Body), asteroid.PendingDeath ? RemovalReason.Death : RemovalReason.Vanish));
+                    physics.GetPosition(asteroid.Body), asteroid.PendingDeath ? RemovalReason.Death : RemovalReason.Vanish,
+                    asteroid.PendingDeath ? asteroid.DeathEffect : DeathEffect.Normal));
                 _world.Shapes.Release(asteroid.Shape);
                 battle.ForgetContacts(asteroid.Id);
                 physics.DestroyBody(asteroid.Body);

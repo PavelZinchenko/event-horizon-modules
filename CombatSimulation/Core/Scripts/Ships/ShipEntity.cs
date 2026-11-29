@@ -242,6 +242,12 @@ namespace CombatSimulation.Core
         // Set at stage 11; stage 12 applies it.
         public bool PendingDeath { get; set; }
 
+        // Step 6f-f: the view's death effect of the pending death, and the last tick in which a black hole (a Devour
+        // bullet) damaged the ship. An armor death in that tick plays no death effects. Presentation only.
+        public DeathEffect PendingDeathEffect { get; set; }
+        public long DevourDamageTick { get; set; } = NoDevourDamage;
+        public const long NoDevourDamage = -1;
+
         // Set at stage 1 by a vanish command (D12); stage 12 removes the ship without a death.
         public bool PendingVanish { get; set; }
 
@@ -362,6 +368,8 @@ namespace CombatSimulation.Core
             LastDroneLaunchTick = tick - 1;
             RetreatCompletionTick = NoRetreat;
             PendingDeath = false;
+            PendingDeathEffect = DeathEffect.Normal;
+            DevourDamageTick = NoDevourDamage;
             PendingVanish = false;
             Status = definition.PermanentStatus;
             BlockedDevices = 0;
@@ -577,6 +585,8 @@ namespace CombatSimulation.Core
             Definition = null;
             RetreatCompletionTick = NoRetreat;
             PendingDeath = false;
+            PendingDeathEffect = DeathEffect.Normal;
+            DevourDamageTick = NoDevourDamage;
             Status = ShipStatusFlags.None;
             BlockedDevices = 0;
             LastContactTick = NoContact;

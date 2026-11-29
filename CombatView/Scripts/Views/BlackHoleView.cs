@@ -25,12 +25,30 @@ namespace CombatView.Views
         [SerializeField] private float _lensRadius = 1f;
         [Range(0f, 1f)][SerializeField] private float _lensStrength = 0.4f;
 
+        // Step 6f-f: the seconds in which what the hole sucks in shrinks into it (DevourEffects), and the seconds of the
+        // collapse after its removal.
+        [SerializeField] private float _devourTime = 0.4f;
+        [SerializeField] private float _collapseTime = 0.5f;
+
         // The drawn share of the root scale: 0 at the spawn, 1 when grown, down to the minimum scale at the end of life.
         public float Growth => Scale;
 
         // The renderer reads them every frame, so an instance edited in Play mode bends at once.
         public float LensRadius => _lensRadius;
         public float LensStrength => _lensStrength;
+        public float DevourTime => _devourTime;
+
+        // Step 6f-f: after the hole's removal the renderer keeps the view at its last pose. It waits while something still
+        // shrinks into the hole, then starts the collapse: the growth falls from its value to 0, slowly at first.
+        public void StartCollapse()
+        {
+            if (_collapse >= 0f)
+                return;
+            _collapse = 1f;
+            _collapseFrom = Scale;
+        }
+
+        public bool IsCollapsed => _collapse == 0f;
 
         // horizonRadius: the collider radius at root scale 1. The quad scales so that the material's disc has that radius.
         public void Initialize(Color color, ColorMode colorMode, float lensRadius, float horizonRadius, float lensStrength)
@@ -50,11 +68,18 @@ namespace CombatView.Views
             Opacity = 1.0f;
             Scale = 0f;
             _maturity = 0f;
+            _collapse = NoCollapse;
         }
 
         public override void UpdateView(float elapsedTime)
         {
-            if (_maturity < 1f)
+            if (_collapse >= 0f)
+            {
+                _collapse = _collapseTime > 0f ? Mathf.Max(0f, _collapse - elapsedTime / _collapseTime) : 0f;
+                var left = 1f - _collapse;
+                Scale = _collapseFrom * (1f - left * left);
+            }
+            else if (_maturity < 1f)
             {
                 _maturity = Mathf.Min(1f, _maturity + _growthRate * elapsedTime);
                 Scale = GetScale();
@@ -94,8 +119,11 @@ namespace CombatView.Views
         // The built-in Quad mesh spans -0.5 to 0.5. The database clamps Size to 0.01 or more, so an unset Size reads 0.01.
         private const float QuadHalfSize = 0.5f;
         private const float UnsetSize = 0.01f;
+        private const float NoCollapse = -1f;
 
         private float _maturity;
+        private float _collapse = NoCollapse;
+        private float _collapseFrom;
         private float _initialSize;
         private MaterialPropertyBlock _block;
     }

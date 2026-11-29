@@ -185,7 +185,7 @@ namespace CombatSimulation.Core
             // A black hole's contact (step 6f-b) kills the decoy.
             if (hit.Effect == HitEffect.Devour && Setup.IsLocalOwner(decoy.Owner) && hit.TargetOwner == decoy.Owner)
             {
-                if (_battle.RecordBulletContact(hit.AttackerId, decoy.Id, -1)) _battle.QueueDeath(decoy.Id);
+                if (_battle.RecordBulletContact(hit.AttackerId, decoy.Id, -1)) _battle.QueueDeath(decoy.Id, DeathEffect.None);
                 return;
             }
             if (!Setup.IsLocalOwner(decoy.Owner) || hit.TargetOwner != decoy.Owner || hit.Effect != HitEffect.Damage ||

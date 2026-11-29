@@ -308,6 +308,26 @@ namespace CombatSimulation.Runtime.Tests
             CollectionAssert.AreEqual(new[] { hit }, actual);
         }
 
+        // Step 6f-f: a killed unit and a removal with reason Death carry the silent flag; the version stays 13.
+        [TestCase(DeathEffect.Normal)]
+        [TestCase(DeathEffect.None)]
+        public void DeathEffectsRoundTripForAKilledUnitAndADeathRemoval(DeathEffect effect)
+        {
+            var link = new Link();
+            var deploy = Deploy(link.Battle);
+            var drone = new EntityId(5678); var bay = new DroneBayKey(new UnitId(99), 6);
+            var launch = OwnerOperation.DroneLaunch(link.Battle, 20, 2, 10, drone, bay, deploy.EntityId, default);
+            link.Read(link.Write(10, new[] { deploy, launch }, Array.Empty<ResolvedHit>()), out _, out _);
+            var operations = new[]
+            {
+                OwnerOperation.Remove(link.Battle, 20, 3, 11, drone, RemovalReason.Death, bay, effect),
+                OwnerOperation.UnitChange(link.Battle, 20, 4, 11, deploy.EntityId, new UnitRecord(new UnitId(99), 2,
+                    UnitStatus.Active, UnitStatus.Destroyed, UnitTransitionReason.Killed, 1, 1, 0, 0, 1), default, effect),
+            };
+            link.Read(link.Write(11, operations, Array.Empty<ResolvedHit>()), out var actual, out _);
+            CollectionAssert.AreEqual(operations, actual);
+        }
+
         // A launch pose travels on the correction grid: the muzzle within half a 1/1024 cell, wrapped into the arena; the
         // angle within half a 14-bit step, in [0, 2 pi).
         [Test]

@@ -351,9 +351,9 @@ namespace Combat.Integration.Core
                         break;
                     case BattleEventKind.Removal:
                         if (item.IsBullet)
-                            Renderer.RemoveBullet(item.EntityId, item.RemovalConditions);
+                            Renderer.RemoveBullet(item.EntityId, item.RemovalConditions, item.RemovalReason);
                         else if (item.IsDrone || item.IsDecoy)
-                            Renderer.RemoveShip(item.EntityId, item.RemovalReason);
+                            Renderer.RemoveShip(item.EntityId, item.RemovalReason, item.DeathEffect, item.Tick);
                         else
                             RemoveShip(item, ViewReason(events, i));
                         break;
@@ -365,6 +365,7 @@ namespace Combat.Integration.Core
                         break;
                     case BattleEventKind.Hit:
                         Renderer.AddHit(item);
+                        OnAsteroidHit(item);
                         break;
                     case BattleEventKind.Disarm:
                         Renderer.AddDisarm(item);
@@ -382,7 +383,7 @@ namespace Combat.Integration.Core
                         Renderer.AddDamage(item);
                         break;
                     case BattleEventKind.AuxiliaryRemoval:
-                        Renderer.RemoveAuxiliary(item.EntityId, item.Point, item.RemovalReason);
+                        Renderer.RemoveAuxiliary(item.EntityId, item.Point, item.RemovalReason, item.DeathEffect);
                         break;
                     case BattleEventKind.SatelliteChange:
                         Renderer.ChangeSatellite(item);
@@ -409,7 +410,7 @@ namespace Combat.Integration.Core
 
             RegisterMappedLooks();
             var mapping = _mapper.Mappings[state.Definition];
-            Renderer.AddShip(item.EntityId, GetLook(mapping), item.Side);
+            Renderer.AddShip(item.EntityId, GetLook(mapping), item.Side, state.Definition.TeleportImmune);
             AddTurrets(item.EntityId, mapping);
             ShipAdded?.Invoke(id, side);
         }
@@ -496,15 +497,24 @@ namespace Combat.Integration.Core
         private void OnAsteroidRemoved(in BattleEvent item)
         {
             if (_asteroids != null && _asteroids.Remove(item.EntityId, out var size) &&
-                item.RemovalReason != RemovalReason.Vanish)
+                item.RemovalReason != RemovalReason.Vanish && item.DeathEffect == DeathEffect.Normal)
                 Renderer.AddAsteroidExplosion(item.Point, size);
+        }
+
+        // Step 6f-f: a black hole's hit always kills an asteroid (step 6f-b), so the asteroid's own view shrinks into the
+        // hole; its removal then finds no view.
+        private void OnAsteroidHit(in BattleEvent item)
+        {
+            if (_asteroids != null && Renderer.IsBlackHole(item.AttackerId) &&
+                _asteroids.Detach(item.EntityId, out var root, out var position, out var degrees))
+                Renderer.AddDevoured(root, position, degrees, item.AttackerId);
         }
 
         // Phase 5b, step 7a: the launch of a drone bay or a clonning center.
         private void OnDroneSpawned(in BattleEvent item)
         {
             var mapping = _mapper.Mappings[item.Definition];
-            Renderer.AddShip(item.EntityId, GetLook(mapping), item.Side);
+            Renderer.AddShip(item.EntityId, GetLook(mapping), item.Side, item.Definition.TeleportImmune);
             AddTurrets(item.EntityId, mapping);
             if (item.BayKey.HasValue)
                 Renderer.AddLaunch(item.ParentId, item.BayKey.Value.DeviceIndex, item.EntityId);
@@ -624,7 +634,7 @@ namespace Combat.Integration.Core
             }
 
             _pilots.Release(item.EntityId);
-            Renderer.RemoveShip(item.EntityId, viewReason);
+            Renderer.RemoveShip(item.EntityId, viewReason, item.DeathEffect, item.Tick);
             _removed.Add(item.EntityId);
         }
 

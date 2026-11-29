@@ -396,7 +396,7 @@ namespace CombatSimulation.Core
             }
         }
 
-        public void RemoveSegment(TailSegment segment, RemovalReason reason)
+        public void RemoveSegment(TailSegment segment, RemovalReason reason, DeathEffect effect = DeathEffect.Normal)
         {
             // On a copy, the record detaches the rest; the owner sends their removals.
             DetachNext(segment, Setup.IsLocalOwner(segment.Owner)
@@ -417,14 +417,15 @@ namespace CombatSimulation.Core
                 device.HeadRemoved(Tick);
             }
 
-            _battle.CaptureRemoval(segment.Id, segment.Owner, reason);
-            ReleaseSegment(segment, reason);
+            _battle.CaptureRemoval(segment.Id, segment.Owner, reason, effect: effect);
+            ReleaseSegment(segment, reason, effect);
         }
 
         // Phase 5b, step 7b: the view's removal event, before the body goes.
-        private void ReleaseSegment(TailSegment segment, RemovalReason reason)
+        private void ReleaseSegment(TailSegment segment, RemovalReason reason, DeathEffect effect = DeathEffect.Normal)
         {
-            _world.AddAuxiliaryRemoval(segment.Id, segment.Owner, segment.ShipId, Physics.GetPosition(segment.Body), reason);
+            _world.AddAuxiliaryRemoval(segment.Id, segment.Owner, segment.ShipId, Physics.GetPosition(segment.Body), reason,
+                effect);
             _world.Shapes.Release(segment.Shape);
             _battle.ForgetContacts(segment.Id);
             Physics.DestroyBody(segment.Body);
@@ -436,7 +437,8 @@ namespace CombatSimulation.Core
         // behind it detach and destroy themselves after 5 s, as after a tear (legacy: the head finds its ship destroyed
         // first and calls Destroy). On a copy they wait for the owner's removal records. A ship that retreats or
         // vanishes takes every attached segment (legacy Vanish detaches nothing). Detached segments run out their timers.
-        public void RemoveShipSegments(ShipEntity ship, RemovalReason reason)
+        // Step 6f-f: the segments that leave with the ship take its death effect.
+        public void RemoveShipSegments(ShipEntity ship, RemovalReason reason, DeathEffect effect = DeathEffect.Normal)
         {
             for (var d = 0; d < ship.DeviceCount; ++d)
             {
@@ -450,8 +452,8 @@ namespace CombatSimulation.Core
                 for (var segment = head; segment != null;)
                 {
                     var next = _world.Segments.Get(segment.Next);
-                    _battle.CaptureRemoval(segment.Id, segment.Owner, reason);
-                    ReleaseSegment(segment, reason);
+                    _battle.CaptureRemoval(segment.Id, segment.Owner, reason, effect: effect);
+                    ReleaseSegment(segment, reason, effect);
                     segment = next;
                 }
                 device.Head = default;

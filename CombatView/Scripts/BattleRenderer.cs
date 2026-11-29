@@ -37,6 +37,7 @@ namespace CombatView
             _shake = new CameraShake();
             _effects = new EffectPool(_prefabs, torus, _root.transform, _shake);
             _sounds = new CombatSounds(soundOutput);
+            _devour = new DevourEffects(torus, _root.transform, TryGetHoleCentre);
 
             // A new sprite renderer carries the built-in sprite material; lines and trails share it.
             var probe = _root.AddComponent<SpriteRenderer>();
@@ -78,7 +79,8 @@ namespace CombatView
         // Ships and drones on the ship prefab (phase 5b, step 4), with their engine lights and trails, shield outline and
         // damage text. Legacy rule: the ship's transform scale is its model scale. The colour is the look's colour times
         // the way from white to its tint by ShipState.Tint. side: the ship's side, for the damage text opacity.
-        public void AddShip(EntityId id, ShipLook look, int side)
+        // teleportImmune (a starbase or Special ship): a black hole stops at it, so it does not shrink (step 6f-f).
+        public void AddShip(EntityId id, ShipLook look, int side, bool teleportImmune = false)
         {
             if (_ships.ContainsKey(id) || look == null)
                 return;
@@ -94,6 +96,7 @@ namespace CombatView
                 Side = side,
                 Look = look,
                 Effects = new ShipEffects(look, shipView.transform, _shipAssets),
+                TeleportImmune = teleportImmune,
             };
 
             // Legacy ShipFactory: no damage text for drones; 0.75 opacity for the player's side, 0.5 for the others.
@@ -248,7 +251,9 @@ namespace CombatView
         // Phase 5b, step 4: a death leaves the explosion with its sound and the wreck (legacy
         // ShipFactory.CreateDestructionEffect); a retreat leaves the warp (legacy ShipWarpEffect). The view goes at once,
         // with its turrets and shields.
-        public void RemoveShip(EntityId id, RemovalReason reason)
+        // Step 6f-f: a death with DeathEffect.None (a detonation, a black hole) plays no death effects. tick: the removal's;
+        // the satellites of a ship that dies while its copy shrinks into a hole shrink into it too.
+        public void RemoveShip(EntityId id, RemovalReason reason, DeathEffect effect = DeathEffect.Normal, long tick = -1)
         {
             if (!_ships.TryGetValue(id, out var view))
                 return;
@@ -257,28 +262,37 @@ namespace CombatView
             view.Effects?.Dispose();
             view.Devices?.Dispose();
             view.DamageText?.Dispose();
-            if (view.HasPose && !view.IsDecoy && reason == RemovalReason.Death)
+            var death = reason == RemovalReason.Death;
+            var effects = death && effect == DeathEffect.Normal;
+            if (view.HasPose && !view.IsDecoy && effects)
                 AddDeathEffects(view);
             if (view.HasPose && reason == RemovalReason.Retreat)
                 AddWarpEffects(view);
 
             // Legacy SatelliteController: the ship's death destroys its satellites (an explosion), a retreat makes them vanish.
+            BlackHoleView hole = null;
+            var centre = default(Vec2);
+            var devoured = tick >= 0 && tick < view.DevourUntilTick &&
+                           TryGetHole(view.DevouredBy, new Vec2(view.Position.x, view.Position.y), out hole, out centre);
             foreach (var satellite in view.Satellites)
             {
-                if (reason == RemovalReason.Death && satellite.HasPose)
+                if (effects && satellite.HasPose)
                     AddDroneExplosion(satellite.Position, satellite.Root.transform.localScale.x, view.Velocity);
+                else if (death && devoured && satellite.HasPose)
+                    _devour.AddCopy(satellite.Root, satellite.Position, satellite.Degrees, view.DevouredBy, centre,
+                        hole.DevourTime);
                 Object.Destroy(satellite.Root);
             }
 
             // Step 7b: legacy Decoy has DroneExplosionActionObsolete.
-            if (view.IsDecoy && reason == RemovalReason.Death && view.HasPose)
+            if (view.IsDecoy && effects && view.HasPose)
                 AddDroneExplosion(view.Position, view.Look.Scale, view.Velocity);
             Object.Destroy(view.Root);
         }
 
         // Step 7b: the core's AuxiliaryRemoval of a repair bot or a tail segment. Legacy RepairBot and the worm segments
         // have DroneExplosionActionObsolete; it runs at a death, not at a vanish or a retreat.
-        public void RemoveAuxiliary(EntityId id, Vec2 point, RemovalReason reason)
+        public void RemoveAuxiliary(EntityId id, Vec2 point, RemovalReason reason, DeathEffect effect = DeathEffect.Normal)
         {
             var bot = _repairBots.TryGetValue(id, out var botView) ? botView : null;
             var segment = bot == null && _segments.TryGetValue(id, out var segmentView) ? segmentView : null;
@@ -286,7 +300,7 @@ namespace CombatView
             if (view == null)
                 return;
 
-            if (reason == RemovalReason.Death && view.HasPose)
+            if (reason == RemovalReason.Death && effect == DeathEffect.Normal && view.HasPose)
                 AddDroneExplosion(new Vector2(point.X, point.Y), view.Scale, Vector2.zero);
 
             if (bot != null)
@@ -357,10 +371,6 @@ namespace CombatView
             if (visual.IsEmpty)
                 return;
 
-            // Step 7c (owner, 2026-11-11): the detonating ship dies in this tick; its explosion record replaces the ship's.
-            if (visual.Burst != null && _ships.TryGetValue(spawn.ParentId, out var detonated))
-                detonated.Detonated = true;
-
             var template = visual.Look != null ? _bulletTemplates.Get(visual.Look) : null;
             if (visual.Look != null && !template && visual.Triggers.Count == 0)
                 return;
@@ -387,13 +397,21 @@ namespace CombatView
         // Legacy Bullet.Dispose: the view resets and its trail fades out where it is. A view that never showed has not
         // initialized itself, so it has nothing to reset. Step 6: first the triggers of the removal's conditions (the
         // core's BattleEvent.RemovalConditions) at the last snapshot pose; the bullet's effects then stay or go.
-        public void RemoveBullet(EntityId id, BulletTriggerConditions conditions)
+        // Step 6f-f: a black hole that dies or expires collapses at its last pose (UpdateCollapses); its triggers run now.
+        public void RemoveBullet(EntityId id, BulletTriggerConditions conditions, RemovalReason reason = RemovalReason.None)
         {
             if (!_bullets.TryGetValue(id, out var view))
                 return;
 
             _bullets.Remove(id);
             view.Triggers?.Remove(conditions, LastPose(view), view.HasPose);
+            if (view.HasPose && view.View is BlackHoleView &&
+                (reason == RemovalReason.Death || reason == RemovalReason.Expiry))
+            {
+                _collapsing.Add(new KeyValuePair<EntityId, BulletView>(id, view));
+                return;
+            }
+
             if (view.HasPose && view.View)
                 view.View.Dispose();
             _prefabs.Release(view.Root);
@@ -415,6 +433,7 @@ namespace CombatView
         // question 9 (a)): its effects go to the target.
         public void AddHit(in BattleEvent hit)
         {
+            ShrinkIntoHole(hit);
             var time = hit.Tick * Battle.TickDuration;
             if (_bullets.TryGetValue(hit.AttackerId, out var bullet) && bullet.Triggers != null)
             {
@@ -451,6 +470,59 @@ namespace CombatView
                 Collide(hit.EntityId, time);
             else
                 Zap(hit.AttackerId, hit.DeviceIndex, hit.EntityId);
+        }
+
+        // Step 6f-f: a black hole's hit on a ship, drone or decoy leaves a copy that shrinks into the hole (DevourEffects),
+        // dead or alive. A starbase or Special ship stops the hole and does not shrink. A contact while the copy shrinks
+        // adds no second copy.
+        private void ShrinkIntoHole(in BattleEvent hit)
+        {
+            if (!_ships.TryGetValue(hit.EntityId, out var ship) || !ship.HasPose || ship.TeleportImmune ||
+                hit.Tick < ship.DevourUntilTick)
+                return;
+            var fallback = hit.Point.Equals(Vec2.Zero) ? new Vec2(ship.Position.x, ship.Position.y) : hit.Point;
+            if (!TryGetHole(hit.AttackerId, fallback, out var hole, out var centre))
+                return;
+
+            ship.DevouredBy = hit.AttackerId;
+            ship.DevourUntilTick = hit.Tick + 1 + (long)Mathf.Ceil(hole.DevourTime / Battle.TickDuration);
+            _devour.AddCopy(ship.Root, ship.Position, ship.Degrees, hit.AttackerId, centre, hole.DevourTime);
+        }
+
+        // Step 6f-f: the host draws the asteroids (CoreAsteroids); it asks whether a hit's attacker is a black hole.
+        public bool IsBlackHole(EntityId id) => _bullets.TryGetValue(id, out var view) && view.View is BlackHoleView;
+
+        // Step 6f-f: an asteroid root that a black hole devours. The renderer destroys it after its shrink.
+        public void AddDevoured(GameObject root, Vector2 position, float degrees, EntityId hole)
+        {
+            if (TryGetHole(hole, new Vec2(position.x, position.y), out var view, out var centre))
+                _devour.AddRoot(root, position, degrees, hole, centre, view.DevourTime);
+            else if (root)
+                Object.Destroy(root);
+        }
+
+        // A hole in its spawn tick has no pose yet: its centre is the fallback (the hit point), and the copies follow its
+        // first pose.
+        private bool TryGetHole(EntityId id, Vec2 fallback, out BlackHoleView hole, out Vec2 centre)
+        {
+            hole = null;
+            centre = fallback;
+            if (id.IsNull || !_bullets.TryGetValue(id, out var view) || !(view.View is BlackHoleView found))
+                return false;
+
+            hole = found;
+            if (view.HasPose)
+                centre = new Vec2(view.Position.x, view.Position.y);
+            return true;
+        }
+
+        private bool TryGetHoleCentre(EntityId id, out Vec2 centre)
+        {
+            centre = default;
+            if (!_bullets.TryGetValue(id, out var view) || !view.HasPose || !(view.View is BlackHoleView))
+                return false;
+            centre = new Vec2(view.Position.x, view.Position.y);
+            return true;
         }
 
         // Point defense: legacy runs the Hit bullet actions of the disarmed bullet before its Disarmed ones. Step 7a: the
@@ -870,6 +942,8 @@ namespace CombatView
 
             foreach (var pair in _bullets)
                 PlaceBullet(pair.Value, alpha, anchor, deltaTime);
+            _devour.Update(deltaTime, anchor);
+            UpdateCollapses(anchor, deltaTime);
             UpdateLenses();
 
             foreach (var pair in _segments)
@@ -918,6 +992,7 @@ namespace CombatView
         public void Dispose()
         {
             SetLensCount(0);
+            _devour.Dispose();
             _sounds.Dispose();
             _effects.Dispose();
             _trails?.Dispose();
@@ -931,6 +1006,7 @@ namespace CombatView
 
             _ships.Clear();
             _bullets.Clear();
+            _collapsing.Clear();
             _bulletTemplates.Clear();
             _segments.Clear();
             _segmentLooks.Clear();
@@ -963,11 +1039,7 @@ namespace CombatView
             var look = view.Look;
             var point = new Vec2(view.Position.x, view.Position.y);
             var drift = view.Velocity * 0.05f;
-            if (view.Detonated)
-            {
-                // Step 7c: the detonator's record is the explosion.
-            }
-            else if (look.Explosion != null)
+            if (look.Explosion != null)
             {
                 var explosion = _effects.Create(look.Explosion, point);
                 if (explosion != null)
@@ -1206,43 +1278,76 @@ namespace CombatView
         // drawn root scale (twice the bullet size) times the view's LensRadius, and the Einstein radius is LensStrength
         // times the lens radius. An unused lens has radius 0 and bends nothing. The keyword skips the lens code when
         // there is no black hole; a legacy battle never sets it.
+        // Step 6f-f: a collapsing hole bends too, so the lens shrinks with it.
         private void UpdateLenses()
         {
             var count = 0;
             foreach (var pair in _bullets)
-            {
-                var view = pair.Value;
-                if (!view.HasPose || !(view.View is BlackHoleView hole))
-                    continue;
-
-                var radius = view.Root.transform.localScale.x * hole.Growth * hole.LensRadius;
-                if (radius <= 0f)
-                    continue;
-
-                var distance = (view.Position - _shake.ViewPoint).sqrMagnitude;
-                var index = count < MaxLenses ? count++ : MaxLenses;
-                while (index > 0 && _lensDistances[index - 1] > distance)
-                {
-                    if (index < MaxLenses)
-                    {
-                        _lenses[index] = _lenses[index - 1];
-                        _lensDistances[index] = _lensDistances[index - 1];
-                    }
-                    --index;
-                }
-
-                if (index >= MaxLenses)
-                    continue;
-                var einstein = radius * hole.LensStrength;
-                _lenses[index] = new Vector4(view.Position.x, view.Position.y, radius * radius, einstein * einstein);
-                _lensDistances[index] = distance;
-            }
+                AddLens(pair.Value, ref count);
+            foreach (var pair in _collapsing)
+                AddLens(pair.Value, ref count);
 
             for (var i = count; i < MaxLenses; ++i)
                 _lenses[i] = Vector4.zero;
             if (count > 0)
                 Shader.SetGlobalVectorArray(LensesProperty, _lenses);
             SetLensCount(count);
+        }
+
+        private void AddLens(BulletView view, ref int count)
+        {
+            if (!view.HasPose || !(view.View is BlackHoleView hole))
+                return;
+
+            var radius = view.Root.transform.localScale.x * hole.Growth * hole.LensRadius;
+            if (radius <= 0f)
+                return;
+
+            var distance = (view.Position - _shake.ViewPoint).sqrMagnitude;
+            var index = count < MaxLenses ? count++ : MaxLenses;
+            while (index > 0 && _lensDistances[index - 1] > distance)
+            {
+                if (index < MaxLenses)
+                {
+                    _lenses[index] = _lenses[index - 1];
+                    _lensDistances[index] = _lensDistances[index - 1];
+                }
+                --index;
+            }
+
+            if (index >= MaxLenses)
+                return;
+            var einstein = radius * hole.LensStrength;
+            _lenses[index] = new Vector4(view.Position.x, view.Position.y, radius * radius, einstein * einstein);
+            _lensDistances[index] = distance;
+        }
+
+        // Step 6f-f: a removed black hole waits at its last pose while something still shrinks into it, then collapses;
+        // its view goes back to the pool at the end.
+        private void UpdateCollapses(Vector2 anchor, float deltaTime)
+        {
+            for (var i = _collapsing.Count - 1; i >= 0; --i)
+            {
+                var id = _collapsing[i].Key;
+                var view = _collapsing[i].Value;
+                var hole = view.View as BlackHoleView;
+                if (!hole)
+                {
+                    _collapsing.RemoveAt(i);
+                    continue;
+                }
+
+                Place(view, 1f, anchor);
+                if (!_devour.Holds(id))
+                    hole.StartCollapse();
+                hole.UpdateView(deltaTime);
+                if (!hole.IsCollapsed)
+                    continue;
+
+                hole.Dispose();
+                _prefabs.Release(view.Root);
+                _collapsing.RemoveAt(i);
+            }
         }
 
         private void SetLensCount(int count)
@@ -1436,8 +1541,11 @@ namespace CombatView
             public DeviceEffects Devices { get; set; }
             public float SpawnFlashSize { get; set; }
 
-            // Step 7c: its detonator exploded; the death shows no ship explosion, only its sound and wreck.
-            public bool Detonated { get; set; }
+            // Step 6f-f: a starbase or Special ship does not shrink into a black hole. The last hole that took a copy of
+            // the ship, and the tick until which that copy shrinks.
+            public bool TeleportImmune { get; set; }
+            public EntityId DevouredBy { get; set; }
+            public long DevourUntilTick { get; set; } = -1;
             public Vector2 Velocity { get; set; }
             public float AngularVelocity { get; set; }
 
@@ -1646,6 +1754,7 @@ namespace CombatView
         private readonly Torus _torus;
         private readonly PrefabPool _prefabs;
         private readonly EffectPool _effects;
+        private readonly DevourEffects _devour;
         private readonly CameraShake _shake;
         private readonly CombatSounds _sounds;
         private readonly HsvMaterials _hsv;
@@ -1662,6 +1771,7 @@ namespace CombatView
         private readonly GameObject _root;
         private readonly Dictionary<EntityId, EntityView> _ships = new Dictionary<EntityId, EntityView>();
         private readonly Dictionary<EntityId, BulletView> _bullets = new Dictionary<EntityId, BulletView>();
+        private readonly List<KeyValuePair<EntityId, BulletView>> _collapsing = new List<KeyValuePair<EntityId, BulletView>>();
         private readonly BulletTemplates _bulletTemplates;
         private readonly BulletLook _genericBulletLook;
         private readonly BulletVisual _genericBeam;

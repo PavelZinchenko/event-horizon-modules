@@ -206,7 +206,8 @@ opens `DuelLobbyScene` as a modal state over `MainMenuState`.
      as its device and barrel 0, and always has the launch flag. Its tick can be the batch tick + 1 (see [Bullet triggers](core_weapons.md#bullet-triggers)).
      Then a charge flag (1 bit; version 10, phase 5 step 4f) and, with it, the charge ticks of a charging weapon's shot
      (`VarUInt`; 1000 ticks take 16 bits). A child takes its parent's charge, so it never sends one.
-   - Removal: 1 kind bit, reason (3 bits; `Vanish` from version 8), control index or bullet age. A drone's bay comes from its launch record.
+   - Removal: 1 kind bit, reason (3 bits; `Vanish` from version 8), for `Death` a silent flag (1 bit, `DeathEffect.None`; step 6f-f,
+     the version stays 13), control index or bullet age. A drone's bay comes from its launch record.
    - Hit: attacker (1 kind bit plus index or age), target (1 kind bit, then a control index in the receiver's stream or, for a
      bullet, its 64-bit entity ID: the sender may know only a predicted copy, which no stream names), shape and device + 1
      (`VarUInt`), contact (2 bits), impact (3 bits), amount (32-bit float: the target owner commits damage from it), damage
@@ -219,7 +220,8 @@ opens `DuelLobbyScene` as a modal state over `MainMenuState`.
      `ProgressiveDamageIgnoringShield` keeps the ramp time. Both name ship targets; bullets and segments use ordinary damage.
      Version 13 adds `Teleport`: distance on entry for a ship, destruction for a tail segment. It has no damage type or impulse.
      `Devour` (black hole, step 6f-b; the version stays 13) kills a drone, or a decoy as a contact target. It comes once on entry, with amount 0, and has no damage type or impulse.
-   - Retreat: ship control index. Roster changes and drone launches are rare and keep full-width IDs, records and poses.
+   - Retreat: ship control index. Roster changes and drone launches are rare and keep full-width IDs, records and poses. A roster
+     change with reason `Killed` has a silent flag (1 bit) after the reason (step 6f-f).
    - Missile target (kind 7, 9d P3): missile bullet age, a segment flag (1 bit; version 11, phase 5 step 5a), then the target
      control index + 1 in the receiver's stream (`VarUInt`; 0: no target), or with the flag a sticky bullet's tail segment as
      its 64-bit entity ID. About 1.5 bytes in a real batch.

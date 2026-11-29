@@ -102,11 +102,12 @@ namespace CombatSimulation.Runtime
     //     Version 13 adds Teleport: distance once on entry for a ship, or destruction of a tail segment. Devour (black
     //     hole, step 6f-b; the version stays 13) kills a drone or a decoy (a contact target) once on entry, with amount 0.
     //     The sequence is the hit's position in the stream.
-    //   Roster: entity (64), roster ID (32), revision (VarUInt), previous status (2), status (2), reason (3),
-    //     deployment count and order (VarUInt), armor deficit, shield deficit, damage fraction (32-bit floats), pose.
+    //   Roster: entity (64), roster ID (32), revision (VarUInt), previous status (2), status (2), reason (3), for
+    //     Killed the silent flag (1 bit; DeathEffect.None, step 6f-f, the version stays 13), deployment count and order
+    //     (VarUInt), armor deficit, shield deficit, damage fraction (32-bit floats), pose.
     //   Drone launch: entity (64), bay roster ID (32), bay device (VarUInt), parent entity (64), pose.
-    //   Removal: entity kind (1 bit), reason (3; Vanish since version 8), control index or bullet age (VarUInt). A
-    //     drone's bay is known from its launch.
+    //   Removal: entity kind (1 bit), reason (3; Vanish since version 8), for Death the silent flag (1 bit; step 6f-f),
+    //     control index or bullet age (VarUInt). A drone's bay is known from its launch.
     //   Bullet spawn: parent kind (1 bit), parent control index or bullet age (VarUInt), device, barrel and spawn
     //     sequence (VarUInt), launch flag (1 bit); with the flag, the muzzle position per axis on the correction grid
     //     (CorrectionCodec.Arena) and the launch angle (14 bits), network plan P1; charge flag (1 bit; version 10) and
@@ -168,6 +169,7 @@ namespace CombatSimulation.Runtime
                     w.WriteVarUInt((ulong)roster.Revision);
                     w.WriteBits((ulong)roster.PreviousStatus, StatusBits); w.WriteBits((ulong)roster.Status, StatusBits);
                     w.WriteBits((ulong)roster.Reason, ReasonBits);
+                    if (roster.Reason == UnitTransitionReason.Killed) w.WriteBool(op.DeathEffect == DeathEffect.None);
                     w.WriteVarUInt(roster.DeploymentCount); w.WriteVarUInt((ulong)roster.DeploymentOrder);
                     Float(ref w, roster.ArmorDeficit); Float(ref w, roster.ShieldDeficit); Float(ref w, roster.DamageFraction);
                     Pose(ref w, op.Pose);
@@ -187,7 +189,9 @@ namespace CombatSimulation.Runtime
                     else if (!bullet || op.BayKey.HasValue)
                         throw new InvalidOperationException("A removal names an entity the stream does not know.");
                     Header(ref w, RecordKind.Removal, batchTick, op.Tick);
-                    w.WriteBool(bullet); w.WriteBits((ulong)op.RemovalReason, ReasonBits); w.WriteVarUInt(name);
+                    w.WriteBool(bullet); w.WriteBits((ulong)op.RemovalReason, ReasonBits);
+                    if (op.RemovalReason == RemovalReason.Death) w.WriteBool(op.DeathEffect == DeathEffect.None);
+                    w.WriteVarUInt(name);
                     if (bullet) own.RemoveBullet(op.EntityId);
                     break;
                 case OwnerOperationKind.BulletSpawn:
@@ -353,6 +357,7 @@ namespace CombatSimulation.Runtime
                     case RecordKind.Unit:
                         var entity = r.Entity(); var id = new UnitId((uint)r.Bits(32)); var revision = r.Int();
                         var before = r.Bits(StatusBits); var after = r.Bits(StatusBits); var transition = r.Bits(ReasonBits);
+                        var silent = transition == (ulong)UnitTransitionReason.Killed && r.Bool();
                         var count = r.VarUInt(); var order = r.VarUInt();
                         var armor = r.Float(); var shield = r.Float(); var damage = r.Float(); var pose = r.Pose();
                         Require(revision > 0 && before <= (ulong)UnitStatus.Destroyed && after <= (ulong)UnitStatus.Destroyed &&
@@ -361,7 +366,8 @@ namespace CombatSimulation.Runtime
                         if (!resolve) break;
                         var record = new UnitRecord(id, revision, (UnitStatus)before, (UnitStatus)after,
                             (UnitTransitionReason)transition, (uint)count, (long)order, armor, shield, damage);
-                        var roster = OwnerOperation.UnitChange(battle, sender, ++peer.LastOperation, r.Tick, entity, record, pose);
+                        var roster = OwnerOperation.UnitChange(battle, sender, ++peer.LastOperation, r.Tick, entity, record, pose,
+                            silent ? DeathEffect.None : DeathEffect.Normal);
                         if (StreamNames.Spawns(roster)) peer.AddBody(roster);
                         operations.Add(roster);
                         break;
@@ -375,14 +381,17 @@ namespace CombatSimulation.Runtime
                         operations.Add(launch);
                         break;
                     case RecordKind.Removal:
-                        var bullet = r.Bool(); reason = (RemovalReason)r.Bits(ReasonBits); var name = r.VarUInt();
+                        var bullet = r.Bool(); reason = (RemovalReason)r.Bits(ReasonBits);
+                        silent = reason == RemovalReason.Death && r.Bool();
+                        var name = r.VarUInt();
                         Require(Battle.IsSentRemovalReason(reason));
                         if (!resolve) break;
                         entity = bullet ? Bullet(peer, name) : Body(peer, name);
                         var removalBay = bullet ? null : peer.Bodies[(int)name].Bay;
                         Require(bullet || removalBay.HasValue);
                         if (bullet) peer.RemoveBullet(entity);
-                        operations.Add(OwnerOperation.Remove(battle, sender, ++peer.LastOperation, r.Tick, entity, reason, removalBay));
+                        operations.Add(OwnerOperation.Remove(battle, sender, ++peer.LastOperation, r.Tick, entity, reason, removalBay,
+                            silent ? DeathEffect.None : DeathEffect.Normal));
                         break;
                     case RecordKind.BulletSpawn:
                         var parentBullet = r.Bool(); var parentName = r.VarUInt();

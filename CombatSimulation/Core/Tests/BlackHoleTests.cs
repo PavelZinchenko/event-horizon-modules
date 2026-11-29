@@ -207,6 +207,9 @@ namespace CombatSimulation.Core.Tests
         private static bool IsAlive(Driver driver, EntityId bullet) =>
             driver.Battle.Snapshot.Bullets.ToArray().Any(b => b.Id == bullet);
 
+        private static BattleEvent ShipRemoval(IEnumerable<BattleEvent> events, EntityId ship) =>
+            events.Single(e => e.Kind == BattleEventKind.Removal && !e.IsBullet && e.EntityId == ship);
+
         private static RemovalReason Removal(IEnumerable<BattleEvent> events, EntityId bullet) =>
             CannonTests.BulletRemovals(events).Single(e => e.EntityId == bullet).RemovalReason;
 
@@ -225,6 +228,40 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(950f, driver.Ship(101).Armor.Value, Tolerance);
             AreNear(driver.Battle.World.Torus.Wrap(new Vec2(152f, 50f)), driver.Battle.World.GetPosition(driver.Ship(101).Body));
             Assert.IsTrue(IsAlive(driver, hole));
+        }
+
+        // Step 6f-f: a ship that the hole's damage kills dies without death effects, here and in its roster record.
+        [Test]
+        public void AShipThatTheHoleKillsDiesSilently()
+        {
+            var driver = Duel(Hull(), new Vec2(52f, 50f));
+            var id = driver.Ship(101).Id;
+            AddBullet(driver, 20001, Center, 0, new BulletDefinition(2f, 0f, 0f, 5000f, lifetime: 10f,
+                impact: BulletImpact.AllTargets, effects: new ImpactEffects(teleport: 100f, devour: true)));
+            var events = driver.StepCollecting();
+
+            Assert.AreEqual(UnitStatus.Destroyed, driver.Status(101));
+            var removal = ShipRemoval(events, id);
+            Assert.AreEqual(RemovalReason.Death, removal.RemovalReason);
+            Assert.AreEqual(DeathEffect.None, removal.DeathEffect);
+        }
+
+        // A ship that survives the hole and dies of other damage in a later tick keeps its death effects.
+        [Test]
+        public void ALaterDeathKeepsItsEffects()
+        {
+            var driver = Duel(Hull(), new Vec2(52f, 50f));
+            var id = driver.Ship(101).Id;
+            AddBullet(driver, 20001, Center, 0, Devourer());
+            driver.Step();
+            Assert.AreEqual(UnitStatus.Active, driver.Status(101));
+
+            var landing = driver.Battle.World.GetPosition(driver.Ship(101).Body);
+            AddBullet(driver, 20002, landing, 0, new BulletDefinition(0.5f, 0f, 0f, 5000f, lifetime: 10f));
+            var events = driver.StepCollecting();
+
+            Assert.AreEqual(UnitStatus.Destroyed, driver.Status(101));
+            Assert.AreEqual(DeathEffect.Normal, ShipRemoval(events, id).DeathEffect);
         }
 
         // A starbase or Special ship takes the damage, does not move, and the black hole collapses (dies).
@@ -252,6 +289,9 @@ namespace CombatSimulation.Core.Tests
 
             Assert.IsNull(driver.Battle.Asteroids.Items[0]);
             Assert.AreEqual(RemovalReason.Death, Removal(events, hole));
+            var removal = events.Single(e => e.Kind == BattleEventKind.AsteroidRemoval);
+            Assert.AreEqual(RemovalReason.Death, removal.RemovalReason);
+            Assert.AreEqual(DeathEffect.None, removal.DeathEffect);
         }
 
         [Test]
@@ -260,11 +300,13 @@ namespace CombatSimulation.Core.Tests
             var driver = DroneBayTests.Start();
             var drone = DroneBayTests.Launch(driver);
             DroneBayTests.Place(driver, drone, new Vec2(80f, 80f));
+            var id = drone.Id;
             var hole = AddBullet(driver, 20001, new Vec2(80f, 80f), 1, Devourer());
-            driver.Step();
+            var events = driver.StepCollecting();
 
-            Assert.IsNull(driver.Battle.FindShip(drone.Id));
+            Assert.IsNull(driver.Battle.FindShip(id));
             Assert.IsTrue(IsAlive(driver, hole));
+            Assert.AreEqual(DeathEffect.None, ShipRemoval(events, id).DeathEffect);
         }
 
         [Test]
@@ -278,10 +320,12 @@ namespace CombatSimulation.Core.Tests
             var decoy = Enumerable.Range(0, driver.Battle.ShipEntryCount).Select(driver.Battle.GetShipEntry)
                 .Single(s => s != null && s.IsDecoy);
             driver.Battle.World.SetPose(decoy.Body, new Vec2(80f, 80f), 0f);
+            var id = decoy.Id;
             AddBullet(driver, 20001, new Vec2(80f, 80f), 1, Devourer());
-            driver.Step();
+            var events = driver.StepCollecting();
 
-            Assert.IsNull(driver.Battle.FindShip(decoy.Id));
+            Assert.IsNull(driver.Battle.FindShip(id));
+            Assert.AreEqual(DeathEffect.None, ShipRemoval(events, id).DeathEffect);
         }
 
         // A part of a ship takes the damage only (owner, 2026-11-28).
@@ -399,9 +443,15 @@ namespace CombatSimulation.Core.Tests
             Assert.IsNotNull(pair.A.Battle.FindShip(id));
             pair.ReleaseHits();
             pair.HoldHitsFromB = false;
-            pair.Step(2);
+            var events = new List<BattleEvent>();
+            for (var i = 0; i < 2; ++i)
+            {
+                pair.Step();
+                foreach (var item in pair.A.Battle.Snapshot.Events) events.Add(item);
+            }
             Assert.IsNull(pair.A.Battle.FindShip(id));
             Assert.IsNull(pair.B.Battle.FindShip(id));
+            Assert.AreEqual(DeathEffect.None, ShipRemoval(events, id).DeathEffect);
         }
 
         // A remote decoy follows the contact rule: the black hole's owner sends the contact; the decoy's owner kills it.

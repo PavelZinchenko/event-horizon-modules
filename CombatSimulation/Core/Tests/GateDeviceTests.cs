@@ -361,6 +361,10 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(UnitStatus.Destroyed, driver.Status(1));
             Assert.IsTrue(events.Any(e => e.Kind == BattleEventKind.UnitTransition &&
                 e.TransitionReason == UnitTransitionReason.Killed));
+            // Step 6f-f (owner, 2026-11-29): the burst is the only visual.
+            var removal = events.Single(e => e.Kind == BattleEventKind.Removal && !e.IsBullet);
+            Assert.AreEqual(RemovalReason.Death, removal.RemovalReason);
+            Assert.AreEqual(DeathEffect.None, removal.DeathEffect);
             var explosion = driver.Battle.Snapshot.Bullets.ToArray().Single();
             Assert.AreSame(Detonator.Explosion, explosion.Definition);
             Assert.AreEqual(50f, explosion.Position.X, Tolerance);
@@ -718,6 +722,9 @@ namespace CombatSimulation.Core.Tests
             while (owner.Tick < tick + 50) Tick(owner, remote, link);
             Assert.AreEqual(UnitStatus.Active, remote.Status(101));
             Tick(owner, remote, link);
+            // Step 6f-f: the owner's roster record carries the silent death.
+            Assert.AreEqual(DeathEffect.None, remote.Battle.Snapshot.Events.ToArray()
+                .Single(e => e.Kind == BattleEventKind.Removal && !e.IsBullet).DeathEffect);
 
             var ownerExplosion = owner.Battle.Snapshot.Bullets.ToArray().Single();
             var copy = remote.Battle.Snapshot.Bullets.ToArray().Single();

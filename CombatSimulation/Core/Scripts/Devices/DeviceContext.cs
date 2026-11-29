@@ -25,7 +25,7 @@ namespace CombatSimulation.Core
         public void RequestSpawn(in SpawnRequest request) => _spawns.Request(request);
 
         // Stage 11 marks the ship dead, whatever its armor at the end of stage 10 (phase 5b, step 7c: a detonation).
-        public void QueueDeath(ShipEntity ship) => _battle.QueueDeath(ship.Id);
+        public void QueueDeath(ShipEntity ship, DeathEffect effect = DeathEffect.Normal) => _battle.QueueDeath(ship.Id, effect);
 
         // Stage 12 (phase 5, step 11a): a bullet of the dying ship, created at once.
         public void SpawnAtDeath(ShipEntity ship, int deviceIndex, BulletDefinition bullet) =>

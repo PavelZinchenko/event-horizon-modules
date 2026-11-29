@@ -377,6 +377,8 @@ namespace CombatSimulation.Core
                                 }
                             }
                         }
+                        // Step 6f-f: a ship that dies of a black hole's damage in this tick dies without death effects.
+                        if (effects.Devour && !remote) target.DevourDamageTick = Tick;
                         AddPendingDamage(target, shield, damageType, damage, effects.IgnoreShield, credit, hostile);
                         if (remote)
                         {
@@ -485,6 +487,7 @@ namespace CombatSimulation.Core
                     var asteroid = _world.Asteroids.Get(hit.TargetHandle);
                     if (asteroid == null) return false;
                     asteroid.PendingDeath = true;
+                    asteroid.DeathEffect = DeathEffect.None;
                     return true;
                 case EntityKind.Ship:
                     var target = _world.Ships.Get(hit.TargetHandle);
@@ -492,13 +495,13 @@ namespace CombatSimulation.Core
                     if (target.IsDecoy)
                     {
                         authority = _world.Authority(target.Owner);
-                        if (ClaimKill(hit, attacker, target.Owner)) _battle.QueueDeath(target.Id);
+                        if (ClaimKill(hit, attacker, target.Owner)) _battle.QueueDeath(target.Id, DeathEffect.None);
                         return true;
                     }
                     if (!target.IsDrone) return false;
                     authority = _world.Authority(attacker.Owner);
                     if (authority != BattleEventAuthority.Committed) return true;
-                    if (Setup.IsLocalOwner(target.Owner)) _battle.QueueDeath(target.Id);
+                    if (Setup.IsLocalOwner(target.Owner)) _battle.QueueDeath(target.Id, DeathEffect.None);
                     else
                         _network.OutgoingHits.Add(new ResolvedHit(BattleId, Tick, hit.Attacker, attacker.Owner,
                             attacker.DeviceIndex, hit.Target, target.Owner, hit.TargetShapeOrder, HitContactState.Start,

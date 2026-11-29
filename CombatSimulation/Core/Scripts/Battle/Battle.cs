@@ -181,7 +181,7 @@ namespace CombatSimulation.Core
         internal TargetGrid Targets => _targets;
 
         // Contact and damage members for tails, the network part and tests (8b, decision 1).
-        internal void QueueDeath(EntityId id) => _damage.QueueDeath(id);
+        internal void QueueDeath(EntityId id, DeathEffect effect = DeathEffect.Normal) => _damage.QueueDeath(id, effect);
         internal ContactResolver Contacts => _contacts.Resolver;
         internal RammingTracker Ramming => _contacts.Ramming;
         internal BeamQueries Beams => _contacts.Beams;
@@ -242,8 +242,9 @@ namespace CombatSimulation.Core
         internal void MissileCorrectionSent(EntityId id, long tick) => _network?.MissileCorrectionSent(id, tick);
         internal void CaptureMissileTarget(in BulletEntity bullet, EntityId target, bool targetIsSegment = false) =>
             _network?.CaptureMissileTarget(bullet, target, targetIsSegment);
-        internal void CaptureRemoval(EntityId id, int owner, RemovalReason reason, DroneBayKey? bay = null) =>
-            _network?.CaptureRemoval(id, owner, reason, bay);
+        internal void CaptureRemoval(EntityId id, int owner, RemovalReason reason, DroneBayKey? bay = null,
+            DeathEffect effect = DeathEffect.Normal) =>
+            _network?.CaptureRemoval(id, owner, reason, bay, effect);
         internal void CaptureBulletSpawn(in BulletEntity bullet, int source, int barrelIndex, uint sequence, long spawnTick,
             bool sendLaunch = false, Vec2 muzzle = default, float angle = 0f) =>
             _network?.CaptureBulletSpawn(bullet, source, barrelIndex, sequence, spawnTick, sendLaunch, muzzle, angle);
@@ -501,10 +502,11 @@ namespace CombatSimulation.Core
                 var id = ship.Id;
                 if (ship.PendingDeath)
                 {
+                    var effect = ship.PendingDeathEffect;
                     PerformanceLedger.RecordDeath(ship, Tick);
-                    RemoveShip(ship, RemovalReason.Death);
+                    RemoveShip(ship, RemovalReason.Death, effect);
                     slot.Destroy();
-                    AddTransition(slot, UnitStatus.Active, UnitTransitionReason.Killed, id);
+                    AddTransition(slot, UnitStatus.Active, UnitTransitionReason.Killed, id, effect);
                 }
                 // A vanished ship retreats at once (D12) and keeps its damage for a redeployment.
                 else if (ship.PendingVanish || ship.RetreatCompletionTick == Tick)
@@ -547,7 +549,8 @@ namespace CombatSimulation.Core
             {
                 var drone = _world.Drones[i];
                 if (!(drone.PendingDeath || drone.PendingVanish) || !Setup.IsLocalOwner(drone.Owner)) { ++i; continue; }
-                RemoveShip(drone, drone.PendingDeath ? RemovalReason.Death : RemovalReason.Vanish);
+                RemoveShip(drone, drone.PendingDeath ? RemovalReason.Death : RemovalReason.Vanish,
+                    drone.PendingDeath ? drone.PendingDeathEffect : DeathEffect.Normal);
                 _world.Drones.RemoveAt(i);
             }
             RemoveModeUnits();
@@ -689,21 +692,22 @@ namespace CombatSimulation.Core
             _network?.CaptureRetreat(ship);
         }
 
-        internal void RemoveShip(ShipEntity ship, RemovalReason reason)
+        // Step 6f-f: the death effect goes to the view's removal events and to the owner's removal records.
+        internal void RemoveShip(ShipEntity ship, RemovalReason reason, DeathEffect effect = DeathEffect.Normal)
         {
             // Phase 5, step 11a: the owner's death devices spawn first, while the ship is alive. Their spawn records
             // precede the ship's removal record.
             if (reason == RemovalReason.Death && Setup.IsLocalOwner(ship.Owner))
                 for (var i = 0; i < ship.DeviceCount; ++i) ship.GetDevice(i).OnDeath(DeviceContext, ship);
 
-            _tails.RemoveShipSegments(ship, reason);
-            _world.RepairBots.RemoveShip(ship, reason);
+            _tails.RemoveShipSegments(ship, reason, effect);
+            _world.RepairBots.RemoveShip(ship, reason, effect);
             for (var i = 0; i < ship.DeviceCount; ++i) ship.GetDevice(i).Stop(DeviceContext);
             RemoveAttachedBullets(ship);
             _world.Events.Add(BattleEvent.Removal(BattleId, Tick, _world.Events.Count, ship, reason,
-                World.GetPosition(ship.Body), World.GetLinearVelocity(ship.Body)));
-            if (ship.IsDrone) CaptureRemoval(ship.Id, ship.Owner, reason, ship.Bay.Key);
-            else if (ship.IsDecoy) CaptureRemoval(ship.Id, ship.Owner, reason);
+                World.GetPosition(ship.Body), World.GetLinearVelocity(ship.Body), effect));
+            if (ship.IsDrone) CaptureRemoval(ship.Id, ship.Owner, reason, ship.Bay.Key, effect);
+            else if (ship.IsDecoy) CaptureRemoval(ship.Id, ship.Owner, reason, effect: effect);
             for (var i = 0; i < ship.ShapeCount; ++i)
                 _world.Shapes.Release(ship.GetShape(i));
             ShieldRules.ReleaseShapes(_world, ship);
@@ -746,13 +750,14 @@ namespace CombatSimulation.Core
             _network?.CaptureAllegiance(ship, allegiance);
         }
 
-        internal void AddTransition(Unit slot, UnitStatus previousStatus, UnitTransitionReason reason, EntityId id)
+        internal void AddTransition(Unit slot, UnitStatus previousStatus, UnitTransitionReason reason, EntityId id,
+            DeathEffect effect = DeathEffect.Normal)
         {
             _world.Events.Add(BattleEvent.Transition(BattleId, Tick, _world.Events.Count, slot, previousStatus, reason, id,
                 ApplyingRemoteOperation ? BattleEventAuthority.Committed : _world.Authority(slot.Owner)));
             if (!ApplyingRemoteOperation)
                 _mode.OnTransition(new UnitChange(Tick, slot.UnitId, slot.Side, previousStatus, slot.Status, reason));
-            _network?.CaptureUnit(slot, previousStatus, reason, id);
+            _network?.CaptureUnit(slot, previousStatus, reason, id, effect);
         }
 
         private bool Reject(in UnitCommand command, string reason)

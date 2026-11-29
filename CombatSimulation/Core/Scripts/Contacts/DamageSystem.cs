@@ -18,7 +18,9 @@ namespace CombatSimulation.Core
         private long Tick => _world.Tick;
 
         // Requests a death at stage 11 of the current tick. The damage stage adds its deaths to the same list.
-        public void QueueDeath(EntityId id) => _deathRequests.Add(id);
+        // A request with DeathEffect.None (step 6f-f) makes the death silent, whatever the other requests.
+        public void QueueDeath(EntityId id, DeathEffect effect = DeathEffect.Normal) =>
+            _deathRequests.Add(new DeathRequest(id, effect));
 
         // Stage 10. Tail segments first: the damage a tail cannot take passes to its ship (phase 5, step 7d). Then one
         // pass: the shield devices' energy (phase 5, step 10d), the shield, then armor (legacy Impact.ApplyShield and
@@ -223,8 +225,11 @@ namespace CombatSimulation.Core
 
             for (var i = 0; i < _deathRequests.Count; ++i)
             {
-                var ship = _world.FindShip(_deathRequests[i]);
-                if (ship != null && Setup.IsLocalOwner(ship.Owner)) ship.PendingDeath = true;
+                var request = _deathRequests[i];
+                var ship = _world.FindShip(request.Id);
+                if (ship == null || !Setup.IsLocalOwner(ship.Owner)) continue;
+                ship.PendingDeath = true;
+                if (request.Effect == DeathEffect.None) ship.PendingDeathEffect = DeathEffect.None;
             }
 
             _deathRequests.Clear();
@@ -234,13 +239,28 @@ namespace CombatSimulation.Core
                 var ship = _world.GetShipEntry(i);
                 if (ship != null && Setup.IsLocalOwner(ship.Owner) &&
                     (ship.IsDecoy ? Tick >= ship.Decoy.ExpiryTick : ship.Armor.Value <= 0f)) ship.PendingDeath = true;
+                // Step 6f-f: a ship that a black hole damaged in this tick dies in the hole, without death effects.
+                if (ship != null && ship.PendingDeath && ship.DevourDamageTick == Tick)
+                    ship.PendingDeathEffect = DeathEffect.None;
             }
+        }
+
+        private readonly struct DeathRequest
+        {
+            public DeathRequest(EntityId id, DeathEffect effect)
+            {
+                Id = id;
+                Effect = effect;
+            }
+
+            public readonly EntityId Id;
+            public readonly DeathEffect Effect;
         }
 
         private readonly BattleWorld _world;
         private readonly Battle _battle;
         private readonly WormTails _tails;
-        private readonly List<EntityId> _deathRequests = new List<EntityId>();
+        private readonly List<DeathRequest> _deathRequests = new List<DeathRequest>();
         private readonly List<DamageEvent> _damageEvents = new List<DamageEvent>();
     }
 }

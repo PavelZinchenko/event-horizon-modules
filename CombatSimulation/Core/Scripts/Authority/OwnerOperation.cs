@@ -68,6 +68,9 @@ namespace CombatSimulation.Core
         public readonly SpawnPose Pose;
         public readonly RemovalReason RemovalReason;
 
+        // A unit's Killed change or a removal with reason Death (step 6f-f): the view's death effect. Normal otherwise.
+        public readonly DeathEffect DeathEffect;
+
         // Bullet spawns: the identity inputs of SpawnIdentity.CreateChild besides parent and tick. Device uses: the device.
         public readonly int DeviceIndex;
         public readonly int BarrelIndex;
@@ -95,8 +98,9 @@ namespace CombatSimulation.Core
             SpawnPose pose = default, RemovalReason removalReason = RemovalReason.None,
             int deviceIndex = 0, int barrelIndex = 0, uint spawnSequence = 0, bool hasLaunchPose = false,
             EntityId targetId = default, Allegiance allegiance = default, bool useStarted = false, int chargeTicks = 0,
-            bool targetIsSegment = false)
+            bool targetIsSegment = false, DeathEffect deathEffect = DeathEffect.Normal)
         {
+            DeathEffect = deathEffect;
             TargetIsSegment = targetIsSegment;
             ChargeTicks = chargeTicks;
             UseStarted = useStarted;
@@ -120,8 +124,9 @@ namespace CombatSimulation.Core
         }
 
         public static OwnerOperation UnitChange(BattleId battleId, int owner, ulong sequence, long tick,
-            EntityId entityId, UnitRecord roster, SpawnPose pose = default) =>
-            new OwnerOperation(battleId, owner, sequence, tick, OwnerOperationKind.Unit, entityId, roster, pose: pose);
+            EntityId entityId, UnitRecord roster, SpawnPose pose = default, DeathEffect deathEffect = DeathEffect.Normal) =>
+            new OwnerOperation(battleId, owner, sequence, tick, OwnerOperationKind.Unit, entityId, roster, pose: pose,
+                deathEffect: deathEffect);
 
         public static OwnerOperation DroneLaunch(BattleId battleId, int owner, ulong sequence, long tick,
             EntityId entityId, DroneBayKey bayKey, EntityId parentId, SpawnPose pose) =>
@@ -130,9 +135,9 @@ namespace CombatSimulation.Core
 
         // A drone includes its bay; a projectile or beam has no bay. Unit ships use UnitChange.
         public static OwnerOperation Remove(BattleId battleId, int owner, ulong sequence, long tick,
-            EntityId entityId, RemovalReason reason, DroneBayKey? bayKey = null) =>
+            EntityId entityId, RemovalReason reason, DroneBayKey? bayKey = null, DeathEffect deathEffect = DeathEffect.Normal) =>
             new OwnerOperation(battleId, owner, sequence, tick, OwnerOperationKind.Removal, entityId,
-                bayKey: bayKey, removalReason: reason);
+                bayKey: bayKey, removalReason: reason, deathEffect: deathEffect);
 
         // A fire confirmation: one projectile or beam the owner created. A plain projectile carries its launch: the
         // muzzle position and the launch angle (P1); the receiver aims its copy with them. Beams and homing projectiles

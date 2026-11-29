@@ -75,6 +75,15 @@ namespace CombatSimulation.Core
         Collected,
     }
 
+    // Presentation only (step 6f-f, TODO/black_hole.md): whether the view plays the death effects of a ship, a part of
+    // a ship or an asteroid that died. None: no explosion, wreck or explosion sound; the detonator's burst or the black
+    // hole's shrink is the visual. The reason stays Death for the roster, the ledger and the triggers.
+    public enum DeathEffect : byte
+    {
+        Normal,
+        None,
+    }
+
     // The same set as the application's roster change reasons (phase 3a).
     public enum UnitTransitionReason : byte
     {
@@ -125,6 +134,9 @@ namespace CombatSimulation.Core
         public readonly ShipDefinition Definition;
 
         public readonly RemovalReason RemovalReason;
+
+        // Removal of a ship, an auxiliary object or an asteroid with reason Death (step 6f-f). Normal otherwise.
+        public readonly DeathEffect DeathEffect;
 
         // Bullet removal (phase 5b, step 6, owner question 7 (a)): the trigger conditions of the removal, for the sound
         // and effect triggers of the view. Presentation only. The owner gives the conditions that fired; another device
@@ -181,7 +193,7 @@ namespace CombatSimulation.Core
             BattleEventAuthority authority = BattleEventAuthority.Committed, EntityId previousId = default,
             bool isDecoy = false, Vec2 destination = default,
             BulletTriggerConditions removalConditions = BulletTriggerConditions.None, ModeEvent modeEvent = default,
-            long tag = 0, Vec2 velocity = default)
+            long tag = 0, Vec2 velocity = default, DeathEffect deathEffect = DeathEffect.Normal)
         {
             BattleId = battleId;
             Tick = tick;
@@ -196,6 +208,7 @@ namespace CombatSimulation.Core
             Owner = owner;
             Definition = definition;
             RemovalReason = removalReason;
+            DeathEffect = deathEffect;
             RemovalConditions = removalConditions;
             PreviousStatus = previousStatus;
             Status = status;
@@ -225,11 +238,11 @@ namespace CombatSimulation.Core
                 default, parentId: ship.MothershipId, bayKey: ship.Bay?.Key, authority: authority, isDecoy: ship.IsDecoy);
 
         internal static BattleEvent Removal(BattleId battleId, long tick, int sequence, ShipEntity ship, RemovalReason reason,
-            Vec2 position, Vec2 velocity) =>
+            Vec2 position, Vec2 velocity, DeathEffect effect = DeathEffect.Normal) =>
             new BattleEvent(battleId, tick, sequence, BattleEventKind.Removal, ship.Id, ship.Slot?.UnitId ?? default, ship.Side,
                 ship.Owner, ship.Definition, reason, default, default, UnitTransitionReason.None, 0, 0f, 0f, default,
                 point: position, parentId: ship.MothershipId, bayKey: ship.Bay?.Key, isDecoy: ship.IsDecoy,
-                velocity: velocity);
+                velocity: velocity, deathEffect: effect);
 
         internal static BattleEvent BulletSpawn(BattleId battleId, long tick, int sequence, in BulletEntity bullet,
             BattleEventAuthority authority = BattleEventAuthority.Committed) =>
@@ -297,10 +310,10 @@ namespace CombatSimulation.Core
                 0f, 0f, default, point: origin, deviceIndex: deviceIndex, authority: authority);
 
         internal static BattleEvent AsteroidRemoval(BattleId battleId, long tick, int sequence, Asteroid asteroid,
-            Vec2 position, RemovalReason reason) =>
+            Vec2 position, RemovalReason reason, DeathEffect effect = DeathEffect.Normal) =>
             new BattleEvent(battleId, tick, sequence, BattleEventKind.AsteroidRemoval, asteroid.Id, default, -1,
                 asteroid.Owner, null, reason, default, default, UnitTransitionReason.None, 0, 0f, 0f, default,
-                point: position, tag: asteroid.Setup.Tag);
+                point: position, tag: asteroid.Setup.Tag, deathEffect: effect);
 
         internal static BattleEvent PickupRemoval(BattleId battleId, long tick, int sequence, Pickup pickup) =>
             new BattleEvent(battleId, tick, sequence, BattleEventKind.PickupRemoval, pickup.Id, default, -1, 0, null,
@@ -308,9 +321,10 @@ namespace CombatSimulation.Core
                 point: pickup.Position, parentId: pickup.Collector, tag: pickup.RewardId);
 
         internal static BattleEvent AuxiliaryRemoval(BattleId battleId, long tick, int sequence, EntityId id, int owner,
-            EntityId shipId, Vec2 position, RemovalReason reason) =>
+            EntityId shipId, Vec2 position, RemovalReason reason, DeathEffect effect = DeathEffect.Normal) =>
             new BattleEvent(battleId, tick, sequence, BattleEventKind.AuxiliaryRemoval, id, default, -1, owner, null, reason,
-                default, default, UnitTransitionReason.None, 0, 0f, 0f, default, point: position, parentId: shipId);
+                default, default, UnitTransitionReason.None, 0, 0f, 0f, default, point: position, parentId: shipId,
+                deathEffect: effect);
 
         internal static BattleEvent SatelliteChange(BattleId battleId, long tick, int sequence, ShipEntity ship, int satellite,
             Vec2 position, bool destroyed, BattleEventAuthority authority) =>

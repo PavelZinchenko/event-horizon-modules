@@ -108,7 +108,8 @@ namespace CombatSimulation.Core
             if (!context.Setup.IsLocalOwner(ship.Owner)) return;
 
             context.RequestSpawn(new SpawnRequest(ship, Index, Definition.Explosion));
-            context.QueueDeath(ship);
+            // Step 6f-f (owner, 2026-11-29): the burst is the only visual; no ship explosion, wreck or sound.
+            context.QueueDeath(ship, DeathEffect.None);
         }
 
         private DeviceActivation _use;

@@ -55,14 +55,15 @@ namespace CombatSimulation.Core
 
         // Phase 5b, step 7b: the removal events of repair bots and tail segments wait for stage 14 and go last in the
         // batch, after the result, so the other events keep their sequence numbers.
-        public void AddAuxiliaryRemoval(EntityId id, int owner, EntityId shipId, Vec2 position, RemovalReason reason) =>
-            _auxiliaryRemovals.Add(new AuxiliaryRemoval(id, owner, shipId, position, reason));
+        public void AddAuxiliaryRemoval(EntityId id, int owner, EntityId shipId, Vec2 position, RemovalReason reason,
+            DeathEffect effect = DeathEffect.Normal) =>
+            _auxiliaryRemovals.Add(new AuxiliaryRemoval(id, owner, shipId, position, reason, effect));
 
         public void PublishAuxiliaryRemovals()
         {
             foreach (var item in _auxiliaryRemovals)
                 Events.Add(BattleEvent.AuxiliaryRemoval(BattleId, Tick, Events.Count, item.Id, item.Owner, item.ShipId,
-                    item.Position, item.Reason));
+                    item.Position, item.Reason, item.Effect));
             _auxiliaryRemovals.Clear();
         }
 
@@ -398,8 +399,10 @@ namespace CombatSimulation.Core
 
         private readonly struct AuxiliaryRemoval
         {
-            public AuxiliaryRemoval(EntityId id, int owner, EntityId shipId, Vec2 position, RemovalReason reason)
+            public AuxiliaryRemoval(EntityId id, int owner, EntityId shipId, Vec2 position, RemovalReason reason,
+                DeathEffect effect)
             {
+                Effect = effect;
                 Id = id;
                 Owner = owner;
                 ShipId = shipId;
@@ -412,6 +415,7 @@ namespace CombatSimulation.Core
             public readonly EntityId ShipId;
             public readonly Vec2 Position;
             public readonly RemovalReason Reason;
+            public readonly DeathEffect Effect;
         }
     }
 }

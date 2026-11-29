@@ -106,6 +106,22 @@ namespace Combat.Integration.Core
             return true;
         }
 
+        // Step 6f-f: a black hole devours the asteroid. The caller takes the root at its drawn pose.
+        public bool Detach(CoreEntityId id, out GameObject root, out Vector2 position, out float degrees)
+        {
+            root = null;
+            position = default;
+            degrees = 0f;
+            if (!_views.TryGetValue(id, out var view) || !view.Root)
+                return false;
+
+            _views.Remove(id);
+            root = view.Root;
+            position = root.transform.position;
+            degrees = root.transform.eulerAngles.z;
+            return true;
+        }
+
         public void Dispose()
         {
             // The scene unload can destroy the roots first.

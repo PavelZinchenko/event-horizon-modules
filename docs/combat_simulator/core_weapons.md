@@ -290,6 +290,16 @@ Step 6f-e. The core view of the black hole (legacy keeps its particles).
 3. **Background.** `CombatBackground` and `CombatBackgroundHQ` (each game's `Resources/Materials`, with `BlackHoleLens.cginc`) move each layer's sample point toward the lens centre by Re² / r, faded to 0 at the lens radius. Only the background bends; ships, bullets and effects do not.
 4. **Other games.** A game without `Bullets/BlackHole` or the lens shaders draws no black hole view and no lens; `Tools/Combat/Check View Prefabs` reports the missing prefab.
 
+Step 6f-f (owner, 2026-11-29). Every death has a `DeathEffect`: `Normal`, or `None` for no explosion, wreck or explosion sound. It is presentation only: results, the setup hash and replays do not change, and the reason stays `Death`.
+
+1. **Events.** `Removal` (ships, drones, decoys), `AuxiliaryRemoval` (tail segments and repair bots that leave with their ship) and `AsteroidRemoval` carry it.
+2. **Silent deaths.** A drone, decoy or asteroid that a black hole devours. A ship that dies in a tick in which a black hole (a `Devour` bullet) damaged it: `ShipEntity.DevourDamageTick`, set by the local contact or by a remote damage record from this device's copy of the hole. A detonated ship: its burst is the only visual (this replaces the step 7c look). A `None` request wins over a `Normal` one in the same tick.
+3. **Network.** The owner's `Killed` roster record and its `Death` removal record carry a silent flag ([wire format](runtime_session.md#session-wire-format-and-corrections)). A ship whose owner has no copy of the remote hole keeps `Normal`.
+4. **Checks.** `BlackHoleTests` covers the drone, decoy, asteroid, a ship that the hole kills, a later death and the remote drone. `GateDeviceTests` covers the detonated ship and its copy. `SessionCodecTests` covers both flags.
+5. **Silent view.** `BattleRenderer.RemoveShip` and `RemoveAuxiliary` play no explosion, wreck or sound for `None`, and a silent ship's satellites do not explode. `CoreBattleHost` plays no asteroid explosion for `None`. The renderer's step 7c guess (`Detonated`, from the burst's parent) is gone.
+6. **Shrink.** `DevourEffects` (`CombatView/Scripts/Views`) draws what a black hole sucks in. At a black hole's `Hit` on a ship, drone or decoy, it copies the target's enabled sprites, dead or alive: a survivor teleports, and a dead one disappears. A teleport-immune ship (`AddShip`'s `teleportImmune`) does not shrink. The host detaches a devoured asteroid's own root (`CoreAsteroids.Detach`). Each item moves to the hole's current centre, shrinks by (1 − t)² and makes one turn over `BlackHoleView._devourTime` (0.4 s). The satellites of a ship that dies while its copy shrinks shrink into the same hole.
+7. **Collapse.** A black hole removed with `Death` or `Expiry` stays at its last pose (`BattleRenderer.UpdateCollapses`). It waits while `DevourEffects` still holds something of it, so an asteroid shrinks first. Then its growth falls to 0 over `BlackHoleView._collapseTime` (0.5 s), slowly at first, and its view goes back to the pool. Its removal triggers run at once. The lens reads collapsing holes too, so it shrinks with the hole. Other removal reasons release the view at once.
+
 ## Capture and crazy drones
 
 Phase 5, step 6d. The mapper supports `CaptureDrones` and `DriveDronesCrazy`, including capture-only ammunition.

@@ -307,7 +307,8 @@ namespace CombatSimulation.Core
                     (slot.ActiveShip?.Id ?? default) != operation.EntityId) return false;
                 if (slot.ActiveShip != null)
                 {
-                    _battle.RemoveShip(slot.ActiveShip, record.Reason == UnitTransitionReason.Retreated ? RemovalReason.Retreat : RemovalReason.Death);
+                    _battle.RemoveShip(slot.ActiveShip, record.Reason == UnitTransitionReason.Retreated ? RemovalReason.Retreat : RemovalReason.Death,
+                        record.Reason == UnitTransitionReason.Killed ? operation.DeathEffect : DeathEffect.Normal);
                 }
             }
             slot.Import(record, ship);
@@ -429,12 +430,13 @@ namespace CombatSimulation.Core
             if (handle.Kind == EntityKind.RepairBot)
             {
                 if (operation.BayKey.HasValue) return false;
-                _world.RepairBots.Remove(_world.RepairBots.Get(handle), operation.RemovalReason, operation.Tick);
+                _world.RepairBots.Remove(_world.RepairBots.Get(handle), operation.RemovalReason, operation.Tick,
+                    operation.DeathEffect);
             }
             else if (handle.Kind == EntityKind.Segment)
             {
                 if (operation.BayKey.HasValue) return false;
-                _tails.RemoveSegment(_world.Segments.Get(handle), operation.RemovalReason);
+                _tails.RemoveSegment(_world.Segments.Get(handle), operation.RemovalReason, operation.DeathEffect);
             }
             else if (handle.Kind == EntityKind.Satellite)
             {
@@ -462,7 +464,7 @@ namespace CombatSimulation.Core
                     return false;
                 _removedRemoteEntities.Add(ship.Id);
                 _world.Drones.Remove(ship);
-                _battle.RemoveShip(ship, operation.RemovalReason);
+                _battle.RemoveShip(ship, operation.RemovalReason, operation.DeathEffect);
             }
             return true;
         }
@@ -483,14 +485,16 @@ namespace CombatSimulation.Core
 
         private bool ShouldCapture(int owner) => Setup.HasRemoteOwners && !_applyingRemoteOperation && Setup.IsLocalOwner(owner);
 
-        internal void CaptureUnit(Unit slot, UnitStatus previous, UnitTransitionReason reason, EntityId id)
+        internal void CaptureUnit(Unit slot, UnitStatus previous, UnitTransitionReason reason, EntityId id,
+            DeathEffect effect = DeathEffect.Normal)
         {
             if (!ShouldCapture(slot.Owner)) return;
             var state = new UnitState(slot);
             var record = new UnitRecord(slot.UnitId, slot.Revision, previous, slot.Status, reason,
                 slot.DeploymentCount, slot.DeploymentOrder, slot.ArmorDeficit, slot.ShieldDeficit, state.DamageFraction);
             _outgoingOperations.Add(OwnerOperation.UnitChange(BattleId, slot.Owner, NextOperationSequence(slot.Owner),
-                Tick, id, record, slot.ActiveShip == null ? default : _world.ReadSpawnPose(slot.ActiveShip)));
+                Tick, id, record, slot.ActiveShip == null ? default : _world.ReadSpawnPose(slot.ActiveShip),
+                reason == UnitTransitionReason.Killed ? effect : DeathEffect.Normal));
         }
 
         // Phase 5, step 7 (H8): a device use that started or ended on a local ship. The tick is the use's first status
@@ -517,10 +521,12 @@ namespace CombatSimulation.Core
                     NextOperationSequence(bullet.Owner), Tick, bullet.Id, target, targetIsSegment));
         }
 
-        internal void CaptureRemoval(EntityId id, int owner, RemovalReason reason, DroneBayKey? bay = null)
+        internal void CaptureRemoval(EntityId id, int owner, RemovalReason reason, DroneBayKey? bay = null,
+            DeathEffect effect = DeathEffect.Normal)
         {
             if (ShouldCapture(owner))
-                _outgoingOperations.Add(OwnerOperation.Remove(BattleId, owner, NextOperationSequence(owner), Tick, id, reason, bay));
+                _outgoingOperations.Add(OwnerOperation.Remove(BattleId, owner, NextOperationSequence(owner), Tick, id, reason, bay,
+                    reason == RemovalReason.Death ? effect : DeathEffect.Normal));
         }
 
         // A repair bot uses the device index and slot zero in the existing reliable spawn stream (H8).
