@@ -295,9 +295,10 @@ namespace CombatSimulation.Core
                     if ((definition.IsSticky || definition.IsHarpoon) && !bullet.Stuck && bullet.TargetId.IsNull && satellite == null)
                         _items[index].TargetId = target.OwnerId;
 
-                    // A black hole collapses at an asteroid, a starbase or a Special ship (step 6f-b): it stops there.
-                    if (definition.Effects.Devour && (asteroid != null || ship != null && !ship.IsDrone && !ship.IsDecoy &&
-                            ship.Definition.TeleportImmune && target.Priority != ShapeHitPriority.Shield))
+                    // A black hole collapses at a starbase or a Special ship (step 6f-b): it stops there. It devours an
+                    // asteroid and flies on (owner, 2026-11-29).
+                    if (definition.Effects.Devour && ship != null && !ship.IsDrone && !ship.IsDecoy &&
+                            ship.Definition.TeleportImmune && target.Priority != ShapeHitPriority.Shield)
                         candidate.AttackerPassThrough = false;
                     candidate.TargetPriority = target.Priority;
                     candidate.Target = target.OwnerId;

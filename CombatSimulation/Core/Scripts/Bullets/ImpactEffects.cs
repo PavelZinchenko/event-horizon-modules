@@ -75,10 +75,10 @@ namespace CombatSimulation.Core
         public bool DriveDronesCrazy { get; }
         public bool ChangesDroneOwner => CaptureDrones || DriveDronesCrazy;
 
-        // Black hole (TODO/black_hole.md, step 6f-b), once per new contact, bullets only: a drone, decoy or bullet dies; a
-        // ship and a shield take the damage and the teleport; the parts of a ship (tail segments, repair bots, satellites)
-        // take the damage only, without the teleport's destruction of a segment; a starbase or Special ship takes the
-        // damage and an asteroid dies, and then the bullet stops (collapses).
+        // Black hole (TODO/black_hole.md, step 6f-b), once per new contact, bullets only: a drone, decoy, bullet or asteroid
+        // dies; a ship and a shield take the damage and the teleport; the parts of a ship (tail segments, repair bots,
+        // satellites) take the damage only, without the teleport's destruction of a segment; a starbase or Special ship
+        // takes the damage, and then the bullet stops (collapses).
         public bool Devour { get; }
 
         // Legacy SiphonHitPointsAction Factor, on the first damage effect: the attacker's ship regains that damage x

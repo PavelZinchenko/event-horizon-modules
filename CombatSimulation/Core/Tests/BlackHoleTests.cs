@@ -278,7 +278,7 @@ namespace CombatSimulation.Core.Tests
         }
 
         [Test]
-        public void AnAsteroidDiesAndTheHoleCollapses()
+        public void AnAsteroidDiesAndTheHoleFliesOn()
         {
             var driver = Duel(asteroids: new[] { new AsteroidSetup(new Vec2(50f, 30f), Vec2.Zero, 4f, 80f, 1600f, 1f) });
             var world = driver.Battle.World;
@@ -288,7 +288,7 @@ namespace CombatSimulation.Core.Tests
             var events = driver.StepCollecting();
 
             Assert.IsNull(driver.Battle.Asteroids.Items[0]);
-            Assert.AreEqual(RemovalReason.Death, Removal(events, hole));
+            Assert.IsTrue(IsAlive(driver, hole));
             var removal = events.Single(e => e.Kind == BattleEventKind.AsteroidRemoval);
             Assert.AreEqual(RemovalReason.Death, removal.RemovalReason);
             Assert.AreEqual(DeathEffect.None, removal.DeathEffect);

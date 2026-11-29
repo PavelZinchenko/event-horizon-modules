@@ -467,8 +467,8 @@ namespace CombatSimulation.Core
             MarkTouches();
         }
 
-        // Black hole (TODO/black_hole.md, step 6f-b): a drone or decoy dies, and an asteroid dies (the bullet stops at it:
-        // BulletStore.CollectHits). A drone belongs to the ship rule: the attacker's owner kills it, or sends a Devour
+        // Black hole (TODO/black_hole.md, step 6f-b): a drone, a decoy or an asteroid dies, and the black hole flies on
+        // (owner, 2026-11-29). A drone belongs to the ship rule: the attacker's owner kills it, or sends a Devour
         // record to its owner. A decoy follows the contact rule: its owner kills it at the first copy of the contact it
         // sees, and a local attacker sends the contact to a remote owner. Ships and shields (damage and teleport),
         // bullets (killed by damage) and the parts of a ship take the ordinary path: tail segments (WormTails), repair
