@@ -319,7 +319,7 @@ namespace Combat.Integration.Core
                     return InertBullet("beam bolt attached to the parent", out inertReason);
                 colliderRadius = BeamBoltRadius;
             }
-            else if (!TryGetColliderRadius(shape, out colliderRadius))
+            else if (!TryGetColliderRadius(shape, body.BulletPrefab, out colliderRadius))
                 return InertBullet($"bullet shape {shape}", out inertReason);
 
             // Physics attaches bullets to bodies only; legacy attaches a child to its parent bullet.
@@ -959,7 +959,7 @@ namespace Combat.Integration.Core
         }
 
         // The circle collider of the legacy bullet prefab at body size 1 (PrefabCache.GetBulletPrefab).
-        private static bool TryGetColliderRadius(BulletShape shape, out float radius)
+        private static bool TryGetColliderRadius(BulletShape shape, BulletPrefab prefab, out float radius)
         {
             switch (shape)
             {
@@ -976,9 +976,9 @@ namespace Combat.Integration.Core
                 case BulletShape.Harpoon:
                     radius = 0.5f;
                     return true;
-                // Legacy WormHole prefab (step 6f-c).
+                // Step 6f-e: the prefab record's Margins, or the legacy WormHole circle.
                 case BulletShape.BlackHole:
-                    radius = 0.2f;
+                    radius = BlackHoleRadius(prefab);
                     return true;
                 default:
                     radius = 0f;
@@ -987,6 +987,13 @@ namespace Combat.Integration.Core
         }
 
         private const float BeamBoltRadius = 0.25f;
+
+        // Step 6f-e (TODO/black_hole.md): the collider and horizon radius of a black hole at body size 1. A record
+        // without Margins (0) keeps the legacy WormHole circle, 0.2. The view draws the horizon at the same radius.
+        internal static float BlackHoleRadius(BulletPrefab prefab) =>
+            prefab != null && prefab.Margins > 0f ? prefab.Margins : LegacyBlackHoleRadius;
+
+        private const float LegacyBlackHoleRadius = 0.2f;
 
         private static bool IsBeamShape(BulletShape shape) =>
             shape == BulletShape.LaserBeam || shape == BulletShape.LightningBolt ||

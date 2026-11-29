@@ -28,7 +28,7 @@ namespace CombatView
     public sealed class BulletLook
     {
         public BulletLook(BulletViewKind kind, Sprite image, Color mainColor, ColorMode mainColorMode, Color secondColor,
-            ColorMode secondColorMode, float size, float margins)
+            ColorMode secondColorMode, float size, float margins, float deformation = 0f)
         {
             Kind = kind;
             Image = image;
@@ -38,6 +38,7 @@ namespace CombatView
             SecondColorMode = secondColorMode;
             Size = size;
             Margins = margins;
+            Deformation = deformation;
         }
 
         public BulletViewKind Kind { get; }
@@ -50,6 +51,7 @@ namespace CombatView
         public ColorMode SecondColorMode { get; }
         public float Size { get; }
         public float Margins { get; }
+        public float Deformation { get; }
 
         // The beam shapes: the renderer sets the view's Size to the ray length.
         public bool IsLine => Kind == BulletViewKind.Laser || Kind == BulletViewKind.Lightning ||

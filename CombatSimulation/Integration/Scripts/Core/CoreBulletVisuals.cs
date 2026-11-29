@@ -78,9 +78,11 @@ namespace Combat.Integration.Core
 
             if (!_looks.TryGetValue(prefab, out var look))
             {
+                // Step 6f-e: a black hole's Margins is its collider radius, so the view gets the mapper's value.
+                var margins = prefab.Shape == BulletShape.BlackHole ? CoreWeaponMapper.BlackHoleRadius(prefab) : prefab.Margins;
                 look = new BulletLook(Kind(prefab.Shape), _resourceLocator.GetSprite(prefab.Image), prefab.MainColor.ToUnity(),
                     (EffectColorMode)prefab.MainColorMode, prefab.SecondColor.ToUnity(), (EffectColorMode)prefab.SecondColorMode,
-                    prefab.Size, prefab.Margins);
+                    prefab.Size, margins, prefab.Deformation);
                 _looks.Add(prefab, look);
             }
 

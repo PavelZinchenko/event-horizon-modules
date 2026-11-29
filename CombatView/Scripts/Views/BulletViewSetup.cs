@@ -22,6 +22,7 @@ namespace CombatView.Views
         [SerializeField] private ArcView _arcView;
         [SerializeField] private ParticleSystemView _particleView;
         [SerializeField] private CircularSawView _sawView;
+        [SerializeField] private BlackHoleView _blackHoleView;
         [SerializeField] private Texture _lineTexture;
 
         // The root view: the renderer sets its life, colour and size.
@@ -78,6 +79,10 @@ namespace CombatView.Views
 
             // Legacy CircularSawView.Initialize.
             if (_sawView) _sawView.Initialize(look.Image, look.MainColor, look.MainColorMode);
+
+            // Step 6f-e: the horizon ring takes the look's colour; Size, Margins and Deformation set the lens and horizon.
+            if (_blackHoleView)
+                _blackHoleView.Initialize(look.MainColor, look.MainColorMode, look.Size, look.Margins, look.Deformation);
         }
 
         // The trail pool is not serialized, so each instance gets it. Null draws no trail.

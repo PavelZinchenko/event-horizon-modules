@@ -280,8 +280,15 @@ Step 6f-c. `CoreWeaponMapper` maps both, so `BlackHole_M_1` runs on the core.
 
 1. **Pull.** A `GravityField` trigger on `Created` sets `PullRadius` = `Size` × `AoeRadiusMultiplier` and `PullAcceleration` = `PowerMultiplier`. The power takes no multiplier (legacy multiplies it by `AoeRadiusMultiplier`). The trigger counts as a gameplay trigger, so a bullet with only a field is valid.
 2. **Devour.** The effect power × `DamageMultiplier` is the bullet's damage, of the effect's damage type, and sets `ImpactEffects.Devour`.
-3. **Shape.** `BulletShape.BlackHole` has the legacy `WormHole` circle: radius 0.2 at body size 1.
+3. **Shape.** `BulletShape.BlackHole` has a circle of radius `BulletPrefab.Margins` at body size 1 (step 6f-e); a record with `Margins` 0 keeps the legacy `WormHole` circle, 0.2 (`CoreWeaponMapper.BlackHoleRadius`). Legacy ignores `Margins` and always uses 0.2.
 4. **Inert.** A field on another condition, two fields, a beam with a field or `Devour`, `Devour` without `HitAllTargets`, and `Devour` with another damage, siphon or repair effect. No built-in ammunition has any of them. Legacy deals no `Devour` damage to drones and bullets, and the core keeps one damage per bullet, so a second damage effect cannot be represented.
+
+Step 6f-e. The core view of the black hole (legacy keeps its particles).
+
+1. **Horizon.** `BulletViewKind.BlackHole` loads `Bullets/BlackHole`: a quad with the procedural shader `CombatView/BlackHoleHorizon` (black disc, thin glow ring, no texture). `BlackHoleView` keeps the legacy growth: it grows in after the spawn and shrinks to half with its life. The ring takes the look's main colour. The quad scales so that the material's disc (`_HorizonRadius`, 0.4 of the quad half size) has the collider radius: the mapper passes its resolved `Margins` in the look.
+2. **Lens.** `BattleRenderer` passes the 4 drawn black holes nearest to the camera centre to the global array `_BlackHoleLenses` (x, y, radius², Re² in Unity units) and turns on the global keyword `BLACK_HOLE_LENS`. The lens radius is the drawn root scale × growth × `BlackHoleView._lensRadius`. The Einstein radius Re is `_lensStrength` × the lens radius. `BulletPrefab.Size` replaces `_lensRadius` and `Deformation` replaces `_lensStrength` (its absolute value); a `Size` of 0.01 (the database minimum, an unset field) or a `Deformation` of 0 keeps the prefab's value. The renderer reads both fields every frame, so an instance edited in Play mode bends at once. `Dispose` turns the keyword off.
+3. **Background.** `CombatBackground` and `CombatBackgroundHQ` (each game's `Resources/Materials`, with `BlackHoleLens.cginc`) move each layer's sample point toward the lens centre by Re² / r, faded to 0 at the lens radius. Only the background bends; ships, bullets and effects do not.
+4. **Other games.** A game without `Bullets/BlackHole` or the lens shaders draws no black hole view and no lens; `Tools/Combat/Check View Prefabs` reports the missing prefab.
 
 ## Capture and crazy drones
 

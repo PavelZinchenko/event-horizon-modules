@@ -67,7 +67,7 @@ namespace CombatView
         public const string SparkBulletPrefab = "Bullets/Spark";
         public const string MineBulletPrefab = "Bullets/Mine";
         public const string ArcBulletPrefab = "Bullets/Arc";
-        public const string BlackHoleBulletPrefab = "Bullets/WormHole";
+        public const string BlackHoleBulletPrefab = "Bullets/BlackHole";
         public const string HarpoonBulletPrefab = "Bullets/Hook";
         public const string CircularSawBulletPrefab = "Bullets/CircularSaw";
     }

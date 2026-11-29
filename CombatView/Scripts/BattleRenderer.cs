@@ -870,6 +870,7 @@ namespace CombatView
 
             foreach (var pair in _bullets)
                 PlaceBullet(pair.Value, alpha, anchor, deltaTime);
+            UpdateLenses();
 
             foreach (var pair in _segments)
                 Place(pair.Value, alpha, anchor);
@@ -916,6 +917,7 @@ namespace CombatView
 
         public void Dispose()
         {
+            SetLensCount(0);
             _sounds.Dispose();
             _effects.Dispose();
             _trails?.Dispose();
@@ -1197,6 +1199,59 @@ namespace CombatView
                 rope.UpdateRope(_ships.TryGetValue(view.ParentId, out var ship) && ship.HasPose
                     ? Placement.NearestImage(_torus, view.Position, new Vec2(ship.Position.x, ship.Position.y))
                     : (Vector2?)null);
+        }
+
+        // Step 6f-e (TODO/black_hole.md): the combat background shaders bend their layers around the drawn black holes
+        // nearest to the camera centre. A lens is (x, y, radius², Einstein radius²) in Unity units; its radius is the
+        // drawn root scale (twice the bullet size) times the view's LensRadius, and the Einstein radius is LensStrength
+        // times the lens radius. An unused lens has radius 0 and bends nothing. The keyword skips the lens code when
+        // there is no black hole; a legacy battle never sets it.
+        private void UpdateLenses()
+        {
+            var count = 0;
+            foreach (var pair in _bullets)
+            {
+                var view = pair.Value;
+                if (!view.HasPose || !(view.View is BlackHoleView hole))
+                    continue;
+
+                var radius = view.Root.transform.localScale.x * hole.Growth * hole.LensRadius;
+                if (radius <= 0f)
+                    continue;
+
+                var distance = (view.Position - _shake.ViewPoint).sqrMagnitude;
+                var index = count < MaxLenses ? count++ : MaxLenses;
+                while (index > 0 && _lensDistances[index - 1] > distance)
+                {
+                    if (index < MaxLenses)
+                    {
+                        _lenses[index] = _lenses[index - 1];
+                        _lensDistances[index] = _lensDistances[index - 1];
+                    }
+                    --index;
+                }
+
+                if (index >= MaxLenses)
+                    continue;
+                var einstein = radius * hole.LensStrength;
+                _lenses[index] = new Vector4(view.Position.x, view.Position.y, radius * radius, einstein * einstein);
+                _lensDistances[index] = distance;
+            }
+
+            for (var i = count; i < MaxLenses; ++i)
+                _lenses[i] = Vector4.zero;
+            if (count > 0)
+                Shader.SetGlobalVectorArray(LensesProperty, _lenses);
+            SetLensCount(count);
+        }
+
+        private void SetLensCount(int count)
+        {
+            if ((count > 0) == _lensesOn)
+                return;
+            _lensesOn = count > 0;
+            if (_lensesOn) Shader.EnableKeyword(LensKeyword);
+            else Shader.DisableKeyword(LensKeyword);
         }
 
         // Legacy TextEffect with fading: opacity 1 - t^2 and scale 1 - t^3 of the camera's orthographic size, where t
@@ -1579,6 +1634,14 @@ namespace CombatView
         private const float TextOffsetZ = -0.1f;
 
         private bool _visualWarned;
+
+        // Step 6f-e: the lens array of CombatBackground and CombatBackgroundHQ.
+        private const int MaxLenses = 4;
+        private const string LensKeyword = "BLACK_HOLE_LENS";
+        private static readonly int LensesProperty = Shader.PropertyToID("_BlackHoleLenses");
+        private readonly Vector4[] _lenses = new Vector4[MaxLenses];
+        private readonly float[] _lensDistances = new float[MaxLenses];
+        private bool _lensesOn;
 
         private readonly Torus _torus;
         private readonly PrefabPool _prefabs;
