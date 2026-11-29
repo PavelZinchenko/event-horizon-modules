@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace CombatView.Effects
 {
-    // Copied from legacy Combat.Effects.WreckEffect (migration phase 5b, step 4): the wreck slows down and fades out.
+    // Copied from legacy Combat.Effects.WreckEffect: the wreck slows down and fades out.
     [RequireComponent(typeof(Renderer))]
     public class WreckEffect : EffectBase
     {

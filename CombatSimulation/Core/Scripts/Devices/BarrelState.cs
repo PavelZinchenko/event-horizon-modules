@@ -168,8 +168,9 @@ namespace CombatSimulation.Core
 
         // The search origin, the arc centre and the half-width. A mount searches from its muzzle around its mount angle.
         // An aiming satellite searches from its slot (legacy AutoAimingSatelliteController.GetRequiredPosition), over
-        // the centre and half-width of its limits (owner decision 8, 2026-11-07). Legacy passes a wrong centre and the
-        // full width, so its arc test never runs (D9, docs/issues/battle_simulator.md).
+        // the centre and half-width of its limits. Legacy passes a wrong centre and the full width, so its arc test
+        // never runs (docs/issues/battle_simulator.md; docs/combat_simulator/behaviour_changes.md, "Aiming satellite
+        // search arc").
         private static void SearchFrame(BattleWorld world, ShipEntity ship, int index, out Vec2 position, out float centre,
             out float arc)
         {

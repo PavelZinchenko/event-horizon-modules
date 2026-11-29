@@ -3,8 +3,8 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // Legacy BulletTriggerCondition (phase 5, step 2). One trigger can hold several: the mapper gives a legacy
-    // OutOfAmmo trigger the conditions of the spawn triggers that reached the nesting limit.
+    // Legacy BulletTriggerCondition. One trigger can hold several: the mapper gives a legacy OutOfAmmo trigger the
+    // conditions of the spawn triggers that reached the nesting limit.
     [Flags]
     public enum BulletTriggerConditions : byte
     {
@@ -18,7 +18,7 @@ namespace CombatSimulation.Core
     }
 
     // A gameplay trigger of a bullet (legacy BulletTrigger_SpawnBullet and BulletTrigger_Detonate). Only the owner of
-    // the bullet runs it (phase 5, H8); sound and visual triggers stay in the view.
+    // the bullet runs it; sound and visual triggers stay in the view.
     public sealed class BulletTriggerDefinition
     {
         private BulletTriggerDefinition(BulletTriggerConditions conditions, BulletDefinition bullet,
@@ -28,7 +28,7 @@ namespace CombatSimulation.Core
                 throw new ArgumentOutOfRangeException(nameof(conditions), "A trigger needs known conditions.");
             if (!(randomFactor >= 0f && randomFactor <= 1f))
                 throw new ArgumentOutOfRangeException(nameof(randomFactor), "Random factor must be in [0, 1].");
-            // Physics attaches bullets to bodies only (phase 5, step 3).
+            // Physics attaches bullets to bodies only.
             if (bullet != null && bullet.AttachedToParent)
                 throw new ArgumentException("A child bullet cannot be attached to its parent bullet.", nameof(bullet));
 

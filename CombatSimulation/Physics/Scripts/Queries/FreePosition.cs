@@ -4,7 +4,7 @@ namespace CombatSimulation.Physics
 {
     public sealed partial class PhysicsWorld
     {
-        // Finds a position near 'target' where the body does not overlap other bodies (owner decision 9).
+        // Finds a position near 'target' where the body does not overlap other bodies.
         // Used for spawns (clone, drone launch, decoy) and teleports. The body keeps its rotation.
         //
         // Tests the target first, then rings around it. Ring spacing is the body's bounding radius,

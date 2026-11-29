@@ -3,11 +3,11 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // The network part of a battle (phase 5, step 8b, H13): owner records in and out, fire confirmations, owner
-    // corrections, predicted damage, received hits and bullet contacts. Battle keeps the public API and calls it in
-    // stage order. It calls back into Battle for the changes that other systems react to (ship removal, bullet
-    // release, roster transitions) and for devices, which take the battle until DeviceContext (decision 1).
-    // Battle creates it only with remote owners (decision 3b); a local battle has no network part.
+    // The network part of a battle: owner records in and out, fire confirmations, owner corrections, predicted damage,
+    // received hits and bullet contacts. Battle keeps the public API and calls it in stage order. It calls back into
+    // Battle for the changes that other systems react to (ship removal, bullet release, roster transitions) and for
+    // devices, which reach the battle through DeviceContext.
+    // Battle creates it only with remote owners; a local battle has no network part.
     internal sealed partial class BattleNetwork
     {
         public BattleNetwork(BattleWorld world, Battle battle, WormTails tails, BulletTriggers triggers,

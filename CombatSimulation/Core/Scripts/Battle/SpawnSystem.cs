@@ -5,8 +5,8 @@ using Utilites;
 
 namespace CombatSimulation.Core
 {
-    // Spawns (phase 5, step 8b, item 7). Stage 5 creates the drones, clones, decoys, bullets and beams that devices request at
-    // stage 2. Battle runs the network records of stage 5 around it. Roster deployment uses the spawn placement.
+    // Spawns. Stage 5 creates the drones, clones, decoys, bullets and beams that devices request at stage 2. Battle
+    // runs the network records of stage 5 around it. Roster deployment uses the spawn placement.
     internal sealed class SpawnSystem
     {
         // Legacy Scene.FindFreePlace: up to 100 random candidates, at least 40 units from every enemy ship.
@@ -53,7 +53,7 @@ namespace CombatSimulation.Core
             _requests.Clear();
         }
 
-        // A ship of the parent's bay inventory: a drone, or a clone (phase 5, step 7c).
+        // A ship of the parent's bay inventory: a drone, or a clone.
         private void SpawnDrone(in SpawnRequest request, uint sequence)
         {
             var parent = request.Ship;
@@ -97,9 +97,9 @@ namespace CombatSimulation.Core
             Physics.SetLinearVelocity(clone.Body, Physics.GetLinearVelocity(mothership.Body));
         }
 
-        // Legacy BulletFactory.ConfigureBody at the muzzle pose, plus the Q1 recoil (owner, 2026-10-20; phase 4 E1):
-        // Recoil x the bullet velocity relative to the carrier (legacy BulletFactory.ApplyRecoil), at the muzzle. A
-        // satellite takes the recoil of its barrels (phase 5, step 12c).
+        // Legacy BulletFactory.ConfigureBody at the muzzle pose, plus the recoil: Recoil x the bullet velocity relative
+        // to the carrier (legacy BulletFactory.ApplyRecoil), at the muzzle. A satellite takes the recoil of its
+        // barrels.
         private void SpawnBullet(in SpawnRequest request, uint sequence)
         {
             var ship = request.Ship;
@@ -124,9 +124,9 @@ namespace CombatSimulation.Core
             _triggers.RunCreatedTriggers(index);
         }
 
-        // Stage 12 (phase 5, step 11a): a death-spawn device's bullet at the dying ship's pose after this tick's physics,
-        // before RemoveShip releases the ship. Its spawn tick is the death tick, so on a receiver the owner's spawn record
-        // applies before the ship's removal record of the same tick. The bullet first moves in the next tick.
+        // Stage 12: a death-spawn device's bullet at the dying ship's pose after this tick's physics, before RemoveShip
+        // releases the ship. Its spawn tick is the death tick, so on a receiver the owner's spawn record applies before
+        // the ship's removal record of the same tick. The bullet first moves in the next tick.
         public void SpawnAtDeath(ShipEntity ship, int deviceIndex, BulletDefinition definition)
         {
             var index = _world.CreateBullet(ship, deviceIndex, SpawnRequest.ShipHeading, 0, definition, 0f, 0f, Tick,
@@ -191,7 +191,7 @@ namespace CombatSimulation.Core
         private readonly BattleWorld _world;
         private readonly Battle _battle;
         private readonly BulletTriggers _triggers;
-        // Null without remote owners (decision 3b).
+        // Null without remote owners.
         private readonly BattleNetwork _network;
         private readonly List<SpawnRequest> _requests = new List<SpawnRequest>();
     }

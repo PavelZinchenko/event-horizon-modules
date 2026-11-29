@@ -7,8 +7,8 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Lives with respawn (new combat simulator, phase 3, step 4; TODO/player_lives.md): a mode helper on the mode API, with
-    // no core change.
+    // Lives with respawn (new combat simulator, phase 3, step 4; docs/combat_simulator/battle_modes.md, "Lives"): a
+    // mode helper on the mode API, with no core change.
     public class LivesTests
     {
         private const int Changed = 1;
@@ -110,8 +110,8 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(2, _lives.Deaths(First));
         }
 
-        // Frontier's cheater (TODO/captain_perks.md, C14): a spared death spends no life, counts no death and starts no
-        // delay; the unit stays Alive and the mode deploys it itself. The flag lasts one EndTick.
+        // Frontier's cheater: a spared death spends no life, counts no death and starts no delay; the unit stays Alive
+        // and the mode deploys it itself. The flag lasts one EndTick.
         [Test]
         public void ASparedDeathDoesNotCount()
         {

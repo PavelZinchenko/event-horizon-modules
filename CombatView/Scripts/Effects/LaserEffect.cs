@@ -2,10 +2,10 @@ using UnityEngine;
 
 namespace CombatView.Effects
 {
-    // Copied from legacy Combat.Effects.LaserEffect (migration phase 5b, step 3): the new Laser element (owner question
-    // 10), which replaces the hard-coded repair bot beam. A straight beam along local x, Size long and the particle size
-    // wide. The element image goes along it in thirds, as legacy LaserView: the end thirds keep their length (the
-    // border), and the middle third stretches. The border is 0.2 of the width, the ratio of the legacy Laser prefab.
+    // Copied from legacy Combat.Effects.LaserEffect: the new Laser element, which replaces the hard-coded repair bot
+    // beam. A straight beam along local x, Size long and the particle size wide. The element image goes along it in
+    // thirds, as legacy LaserView: the end thirds keep their length (the border), and the middle third stretches. The
+    // border is 0.2 of the width, the ratio of the legacy Laser prefab.
     [RequireComponent(typeof(LineRenderer))]
     public class LaserEffect : EffectBase, IEffectElement
     {

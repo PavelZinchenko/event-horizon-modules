@@ -4,11 +4,10 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // Contacts (phase 5, step 8b, item 7). Stage 6: the beam, beam bolt (step 4e), point-defense and gravity-wave (step 11c)
-    // queries. Stage 8: every source adds its
+    // Contacts. Stage 6: the beam, beam bolt, point-defense and gravity-wave queries. Stage 8: every source adds its
     // contact candidates. Stage 9: the resolver accepts them in key order, and each accepted contact reaches its
     // target: pending damage and a push on a ship, damage or removal on a bullet, a queued hit on a tail segment, damage
-    // and a push on an asteroid (step 14), a repair bot or a destructible satellite. Stage 10 applies the damage (DamageSystem).
+    // and a push on an asteroid, a repair bot or a destructible satellite. Stage 10 applies the damage (DamageSystem).
     internal sealed class ContactSystem
     {
         public ContactSystem(BattleWorld world, Battle battle, WormTails tails, BulletTriggers triggers,
@@ -211,7 +210,7 @@ namespace CombatSimulation.Core
                 {
                     var asteroid = _world.Asteroids.Get(hit.TargetHandle);
                     if (asteroid == null) continue;
-                    // Every owner is local in a battle with asteroids (owner question 2).
+                    // Every owner is local in a battle with asteroids.
                     authority = BattleEventAuthority.Committed;
                     _world.Asteroids.Resolve(hit, asteroid, AsteroidImpulse(hit, asteroid));
                 }
@@ -219,8 +218,8 @@ namespace CombatSimulation.Core
                 {
                     var target = _world.Ships.Get(hit.TargetHandle);
                     if (target == null) continue;
-                    // Phase 5, step 10d: a contact on a shield shape. Legacy shield units take no push, slow-down, roll,
-                    // capture, siphon or lifetime restore; their damage pays the shield's energy at stage 10.
+                    // A contact on a shield shape. Legacy shield units take no push, slow-down, roll, capture, siphon
+                    // or lifetime restore; their damage pays the shield's energy at stage 10.
                     var shield = hit.TargetPriority == ShapeHitPriority.Shield ? ShieldRules.Find(target, hit.TargetShapeOrder) : null;
                     if (shield != null) shield.LastHitTick = Tick;
                     int owner, deviceIndex;
@@ -232,7 +231,7 @@ namespace CombatSimulation.Core
                     var impulse = Vec2.Zero;
                     var falloff = 1f;
                     var shape = hit.TargetShapeOrder;
-                    // Drains and siphon (phase 5, step 5a): a hit applies them once; over time, per tick.
+                    // Drains and siphon: a hit applies them once; over time, per tick.
                     var effects = default(ImpactEffects);
                     var effectScale = 1f;
                     var attackerShip = default(EntityId);
@@ -284,7 +283,7 @@ namespace CombatSimulation.Core
                     }
                     else if (_world.Asteroids.Get(hit.AttackerHandle) is Asteroid rammer)
                     {
-                        // An asteroid rams (phase 5, step 14); physics already bounced the bodies.
+                        // An asteroid rams; physics already bounced the bodies.
                         owner = rammer.Owner;
                         deviceIndex = -1;
                         kind = HitImpactKind.Impact;
@@ -320,8 +319,8 @@ namespace CombatSimulation.Core
                     }
                     else if (authority == BattleEventAuthority.Committed)
                     {
-                        // A remote target's copy takes the same damage and push as a prediction (N3); it never dies of
-                        // it. The push on a remote target travels in the first record (phase 4 E4).
+                        // A remote target's copy takes the same damage and push as a prediction; it never dies of it.
+                        // The push on a remote target travels in the first record.
                         var remote = !Setup.IsLocalOwner(target.Owner);
                         var damageEffect = effects.IgnoreShield ? HitEffect.DamageIgnoringShield : HitEffect.Damage;
                         var repairDamage = hostile ? effects.RepairDamage : 0f;
@@ -339,7 +338,7 @@ namespace CombatSimulation.Core
                                     hit.Target, target.Owner, shape, HitContactState.Start, kind, repairDamage,
                                     damageType: (byte)effects.RepairDamageType, effect: damageEffect));
                         }
-                        // Motion changes precede push, both here and in the outgoing record order (step 5b).
+                        // Motion changes precede push, both here and in the outgoing record order.
                         if (effects.SlowDown > 0f && shield == null)
                         {
                             ApplySlowDown(Physics, target, effects.SlowDown * effectScale);
@@ -377,7 +376,7 @@ namespace CombatSimulation.Core
                                 }
                             }
                         }
-                        // Step 6f-f: a ship that dies of a black hole's damage in this tick dies without death effects.
+                        // A ship that dies of a black hole's damage in this tick dies without death effects.
                         if (effects.Devour && !remote) target.DevourDamageTick = Tick;
                         AddPendingDamage(target, shield, damageType, damage, effects.IgnoreShield, credit, hostile);
                         if (remote)
@@ -385,8 +384,8 @@ namespace CombatSimulation.Core
                             _network.OutgoingHits.Add(new ResolvedHit(BattleId, Tick, hit.Attacker, owner, deviceIndex,
                                 hit.Target, target.Owner, shape, HitContactState.Start, kind, amount,
                                 damageType: (byte)damageType, impulse: impulse, effect: damageEffect));
-                            // The ramp (step 5c) is in this tick's damage; its interval on shape 0 lasts while the
-                            // ray stays on the target, so the target owner counts the ramp from its first tick.
+                            // The ramp is in this tick's damage; its interval on shape 0 lasts while the ray stays on
+                            // the target, so the target owner counts the ramp from its first tick.
                             if (effects.Ramp > 0f)
                                 _network.OutgoingHits.Add(new ResolvedHit(BattleId, Tick, hit.Attacker, owner,
                                     deviceIndex, hit.Target, target.Owner, shield != null ? shape : 0, HitContactState.Start, kind, effects.Ramp,
@@ -409,7 +408,7 @@ namespace CombatSimulation.Core
                                         extraAmount, damageType: (byte)extra[e].DamageType, effect: damageEffect));
                             }
                         }
-                        // A projectile's push, or a gravity wave's (step 11c).
+                        // A projectile's push, or a gravity wave's.
                         if (impulse.X != 0f || impulse.Y != 0f) ApplyPush(target, impulse);
                         // Through a shield, an energy drain or recharge loses 75%; a shield drain or recharge also counts in
                         // the shield's energy cost (legacy EnergyShieldDamageHandler).
@@ -452,7 +451,7 @@ namespace CombatSimulation.Core
                                     effects.ShieldRecharge);
                             }
                         }
-                        // Legacy SiphonHitPointsAction heals only from ships and drones (phase 5, step 10c).
+                        // Legacy SiphonHitPointsAction heals only from ships and drones.
                         if (effects.Siphon > 0f && !target.IsDecoy && shield == null) Siphon(attackerShip, target, damageType, damage * effects.Siphon);
                         // A hit restores Restore seconds; over time, Restore seconds per second: Restore ticks per tick.
                         if (effects.Restore > 0f && shield == null)
@@ -467,12 +466,12 @@ namespace CombatSimulation.Core
             MarkTouches();
         }
 
-        // Black hole (TODO/black_hole.md, step 6f-b): a drone, a decoy or an asteroid dies, and the black hole flies on
-        // (owner, 2026-11-29). A drone belongs to the ship rule: the attacker's owner kills it, or sends a Devour
-        // record to its owner. A decoy follows the contact rule: its owner kills it at the first copy of the contact it
-        // sees, and a local attacker sends the contact to a remote owner. Ships and shields (damage and teleport),
-        // bullets (killed by damage) and the parts of a ship take the ordinary path: tail segments (WormTails), repair
-        // bots and satellites take the damage only (owner, 2026-11-28).
+        // Black hole (docs/combat_simulator/core_weapons.md, "Black hole pull"): a drone, a decoy or an asteroid dies,
+        // and the black hole flies on. A drone belongs to the ship rule: the attacker's owner kills it, or sends a
+        // Devour record to its owner. A decoy follows the contact rule: its owner kills it at the first copy of the
+        // contact it sees, and a local attacker sends the contact to a remote owner. Ships and shields (damage and
+        // teleport), bullets (killed by damage) and the parts of a ship take the ordinary path: tail segments
+        // (WormTails), repair bots and satellites take the damage only.
         private bool TryDevour(in ContactCandidate hit, out BattleEventAuthority authority)
         {
             authority = BattleEventAuthority.Committed;
@@ -483,7 +482,7 @@ namespace CombatSimulation.Core
             switch (hit.TargetHandle.Kind)
             {
                 case EntityKind.Asteroid:
-                    // Every owner is local in a battle with asteroids (owner question 2).
+                    // Every owner is local in a battle with asteroids.
                     var asteroid = _world.Asteroids.Get(hit.TargetHandle);
                     if (asteroid == null) return false;
                     asteroid.PendingDeath = true;
@@ -524,10 +523,10 @@ namespace CombatSimulation.Core
             return false;
         }
 
-        // Phase 5, step 11c (owner decisions 4 and 5, question 6): a gravity wave removes a bullet with reason Death, so its
-        // Destroyed and Detonated triggers run but no Hit trigger. The wave's owner removes its own bullets; for a remote
-        // bullet it predicts the removal and sends a stop record with the generator's index, which its owner reads as the
-        // same removal.
+        // A gravity wave removes a bullet with reason Death (docs/combat_simulator/behaviour_changes.md, "Gravity bomb
+        // bullet removal"), so its Destroyed and Detonated triggers run but no Hit trigger. The wave's owner removes
+        // its own bullets; for a remote bullet it predicts the removal and sends a stop record with the generator's
+        // index, which its owner reads as the same removal.
         private void DestroyByWave(in ContactCandidate hit)
         {
             if (!_world.Bullets.TryGet(hit.TargetHandle, out var index)) return;
@@ -539,8 +538,8 @@ namespace CombatSimulation.Core
                 _world.Authority(_world.Bullets[index].Owner)));
         }
 
-        // Legacy Ship.OnCollision (phase 5, step 9b): every contact of a local attacker counts, with or without damage,
-        // also one that a shot beam already hit. A remote attacker's contact counts when its record arrives (stage 10).
+        // Legacy Ship.OnCollision: every contact of a local attacker counts, with or without damage, also one that a
+        // shot beam already hit. A remote attacker's contact counts when its record arrives (stage 10).
         private void MarkContact(in ContactCandidate hit)
         {
             var target = _world.Ships.Get(hit.TargetHandle);
@@ -599,8 +598,8 @@ namespace CombatSimulation.Core
             target.NextSearchTick = Tick + 1;
         }
 
-        // Phase 5, step 10d: a shield shape's damage pays the shield's energy at stage 10. The attacker's unit gets the
-        // performance credit.
+        // A shield shape's damage pays the shield's energy at stage 10. The attacker's unit gets the performance
+        // credit.
         private void AddPendingDamage(ShipEntity target, ShieldDevice shield, int type, float amount, bool ignoreShield,
             Unit credit, bool hostile)
         {
@@ -619,8 +618,8 @@ namespace CombatSimulation.Core
         }
 
         // Legacy SiphonHitPointsAction: the attacker's ship regains the damage less the target's armor resistance of
-        // its type, whatever the target's shield absorbs (finding 7a). The attacker's owner heals its own ship; a copy
-        // follows corrections, so no record travels.
+        // its type, whatever the target's shield absorbs. The attacker's owner heals its own ship; a copy follows
+        // corrections, so no record travels.
         private void Siphon(EntityId attackerShip, ShipEntity target, int damageType, float damage)
         {
             var ship = _world.FindShip(attackerShip);
@@ -630,9 +629,9 @@ namespace CombatSimulation.Core
             ship.AddPendingRepair(damage * (1f - resistance));
         }
 
-        // Legacy RestoreLifeAction (phase 5, step 5d) on the attacker's owner: the expiry moves back by the restored
-        // ticks, at most to a full lifetime from this tick (Lifetime.Restore stops the elapsed time at 0). A fraction of a
-        // tick waits for the next contact. A copy follows the owner's removal record, so no record travels.
+        // Legacy RestoreLifeAction on the attacker's owner: the expiry moves back by the restored ticks, at most to a
+        // full lifetime from this tick (Lifetime.Restore stops the elapsed time at 0). A fraction of a tick waits for
+        // the next contact. A copy follows the owner's removal record, so no record travels.
         private void RestoreLifetime(ref BulletEntity bullet, double ticks)
         {
             var total = bullet.RestoreCarry + ticks;
@@ -648,8 +647,8 @@ namespace CombatSimulation.Core
             bullet.RestoreCarry = (float)(total - whole);
         }
 
-        // Legacy Asteroid.OnCollision applies the impact's impulse: a projectile's push, or a gravity wave's (step 11c). A
-        // beam and a ram push nothing.
+        // Legacy Asteroid.OnCollision applies the impact's impulse: a projectile's push, or a gravity wave's. A beam
+        // and a ram push nothing.
         private Vec2 AsteroidImpulse(in ContactCandidate hit, Asteroid asteroid)
         {
             if (!_world.Bullets.TryGet(hit.AttackerHandle, out var index)) return hit.Impulse;
@@ -679,8 +678,8 @@ namespace CombatSimulation.Core
             physics.SetAngularVelocity(target.Body, spin + (spin < 0f ? -change : change));
         }
 
-        // Exact landing, with torus wrapping and no free-space search (owner, step 6c). Hinged tail segments keep
-        // their offsets. Only the target's linear velocity clears; its spin and the tail velocities stay unchanged.
+        // Exact landing, with torus wrapping and no free-space search. Hinged tail segments keep their offsets. Only
+        // the target's linear velocity clears; its spin and the tail velocities stay unchanged.
         internal static void ApplyTeleport(PhysicsWorld physics, ShipEntity target, float distance)
         {
             if (target.Definition.TeleportImmune) return;
@@ -690,9 +689,9 @@ namespace CombatSimulation.Core
             physics.SetLinearVelocity(target.Body, Vec2.Zero);
         }
 
-        // Legacy PushAction (Push x the bullet velocity) plus RadialPushAction (phase 5, step 3): away from the bullet
-        // centre toward the target's origin. Legacy applies the radial impulse at the bullet centre; that point lies on
-        // the same line through the origin, so the torque is the same.
+        // Legacy PushAction (Push x the bullet velocity) plus RadialPushAction: away from the bullet centre toward the
+        // target's origin. Legacy applies the radial impulse at the bullet centre; that point lies on the same line
+        // through the origin, so the torque is the same.
         public Vec2 PushImpulse(in BulletEntity bullet, Vec2 target, float falloff)
         {
             var definition = bullet.Definition;
@@ -715,7 +714,7 @@ namespace CombatSimulation.Core
         private readonly Battle _battle;
         private readonly WormTails _tails;
         private readonly BulletTriggers _triggers;
-        // Null without remote owners (decision 3b).
+        // Null without remote owners.
         private readonly BattleNetwork _network;
         // Shared with the network part, which records the contacts of received hits.
         private readonly BulletContactLedger _ledger;

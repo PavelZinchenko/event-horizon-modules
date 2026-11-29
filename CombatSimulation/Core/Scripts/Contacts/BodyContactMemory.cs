@@ -3,10 +3,10 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // The last body each ship's hull touched (legacy Collider.LastCollision and ActiveCollision; phase 5, step 14c), for
-    // the AI node BypassObstacles. Legacy sets the last collision in every solid enter and stay callback, in an order the
-    // core cannot copy, so the core keeps one rule. A touch that began in this step wins, the smallest entity ID first.
-    // Else the last contact stays while it touches. Else the touching body with the smallest ID takes its place. Without a
+    // The last body each ship's hull touched (legacy Collider.LastCollision and ActiveCollision), for the AI node
+    // BypassObstacles. Legacy sets the last collision in every solid enter and stay callback, in an order the core
+    // cannot copy, so the core keeps one rule. A touch that began in this step wins, the smallest entity ID first. Else
+    // the last contact stays while it touches. Else the touching body with the smallest ID takes its place. Without a
     // touch the last contact stays, as in legacy. Only hull contacts with a ship hull, a tail segment, a repair bot or an
     // asteroid count: a bullet is a legacy trigger, a shield is its own legacy unit, and a satellite shape has no entity.
     internal sealed class BodyContactMemory

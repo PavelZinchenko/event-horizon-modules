@@ -3,8 +3,8 @@ using System.Collections.Generic;
 
 namespace CombatSimulation.Core
 {
-    // Battle continuity (D12): one local battle lives for a whole level visit. Battle commands set the ceasefire and
-    // replace the rules at a tick boundary, so a replay of the commands gives the same battle.
+    // Battle continuity: one local battle lives for a whole level visit. Battle commands set the ceasefire and replace
+    // the rules at a tick boundary, so a replay of the commands gives the same battle.
     public sealed partial class Battle
     {
         // The rules of the running mode: Setup.Rules until a ChangeRules command applies.

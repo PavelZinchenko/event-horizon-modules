@@ -5,8 +5,8 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 12c: the examples of TODO/battle_simulator_phase5.md, "Satellites (12c)". The carrier is a circle of
-    // radius 1, so its scale is 2 and a left slot is (-0.5, 0.5) x 2 + (0, 1.5 x satellite scale).
+    // Phase 5, step 12c: the examples of docs/combat_simulator/core_weapons.md, "Satellites". The carrier is a circle
+    // of radius 1, so its scale is 2 and a left slot is (-0.5, 0.5) x 2 + (0, 1.5 x satellite scale).
     public class SatelliteTests
     {
         private const float Degree = (float)(Math.PI / 180.0);

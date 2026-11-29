@@ -2,10 +2,10 @@ using CombatSimulation.Core;
 
 namespace Combat.Integration.Core
 {
-    // Legacy ShipSystems.ShouldActivateSystem for devices with a key below 0 ("Ship mapping (3a)", row 10). Every pilot
-    // holds such a device while energy fraction + 0.1 × (key + 1) ≥ 0; the pilot's own bit for it does not count.
-    // Legacy adds activation cost ÷ maximum energy while the device is active (DeviceState.Active, step 3b). The
-    // CanBeActivated check stays in the core device, at the tick the frame applies. Inert devices are skipped (D6).
+    // Legacy ShipSystems.ShouldActivateSystem for devices with a key below 0. Every pilot holds such a device while
+    // energy fraction + 0.1 × (key + 1) ≥ 0; the pilot's own bit for it does not count. Legacy adds activation cost ÷
+    // maximum energy while the device is active (DeviceState.Active). The CanBeActivated check stays in the core
+    // device, at the tick the frame applies. Inert devices are skipped.
     public sealed class CoreAutoActivation
     {
         public static readonly CoreAutoActivation None = new CoreAutoActivation(new int[0], new float[0], new float[0], 0UL);

@@ -13,8 +13,8 @@ namespace CombatSimulation.Runtime
         public int CorrectionIntervalMilliseconds { get; }
         public int MaxDatagramSize { get; }
         public int MaxCorrectionBytes { get; }
-        // Homing projectile corrections per batch (network plan, P3); a placeholder until the owner sets it from a
-        // playable scene. They go in the batch's first datagram, so at most half of its payload is used.
+        // Homing projectile corrections per batch; a placeholder, not yet tuned on a playable scene. They go in the
+        // batch's first datagram, so at most half of its payload is used.
         public int MissileCorrectionBytes { get; }
 
         public NetworkSessionOptions(int localOwner, int remoteOwner, bool isClockReference,
@@ -269,8 +269,8 @@ namespace CombatSimulation.Runtime
             if (SendCorrectionDatagram(ref w, ref total)) ++SentCorrectionBatches;
         }
 
-        // P3: the batch's missiles in priority order while their bits fit the budget (each counted with its absolute
-        // index, which bounds its gap), then sorted by bullet index for the gap encoding. Returns the count.
+        // The batch's missiles in priority order while their bits fit the budget (each counted with its absolute index,
+        // which bounds its gap), then sorted by bullet index for the gap encoding. Returns the count.
         private int SelectMissiles(CorrectionBatch batch)
         {
             var missiles = batch.Missiles;

@@ -1,10 +1,10 @@
 namespace CombatSimulation.Core
 {
-    // Legacy GhostDevice (DeviceClass Ghost; phase 5, step 9d). A held bit starts it when the cooldown has passed and the
-    // energy cost is available; the start spends the cost. In each later tick it spends the cost per second, for at most
-    // Lifetime after the start tick. While on, the ship has no contacts (ShipStatusFlags.NoContacts) and every other
-    // device except the stealth devices is blocked. A released bit, the end of the lifetime or a failed payment ends it
-    // and starts the cooldown. The ship colour moves to the device colour (ShipStatus.Tint).
+    // Legacy GhostDevice (DeviceClass Ghost). A held bit starts it when the cooldown has passed and the energy cost is
+    // available; the start spends the cost. In each later tick it spends the cost per second, for at most Lifetime
+    // after the start tick. While on, the ship has no contacts (ShipStatusFlags.NoContacts) and every other device
+    // except the stealth devices is blocked. A released bit, the end of the lifetime or a failed payment ends it and
+    // starts the cooldown. The ship colour moves to the device colour (ShipStatus.Tint).
     public sealed class GhostDefinition : DeviceDefinition
     {
         public GhostDefinition(float energyCost, float cooldown, float lifetime) =>
@@ -20,8 +20,8 @@ namespace CombatSimulation.Core
         internal override ShipDevice CreateDevice(int index) => new GhostDevice(this, index);
     }
 
-    // Only the owner starts and ends a use; a remote copy follows the owner's records (H8). The copy pays the energy of
-    // its held bit as the owner does; a failed payment ends nothing.
+    // Only the owner starts and ends a use; a remote copy follows the owner's records. The copy pays the energy of its
+    // held bit as the owner does; a failed payment ends nothing.
     internal sealed class GhostDevice : ShipDevice
     {
         public GhostDevice(GhostDefinition definition, int index) : base(index) => Definition = definition;

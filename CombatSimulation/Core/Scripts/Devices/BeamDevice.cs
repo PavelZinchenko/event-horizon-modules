@@ -3,9 +3,9 @@ using System.Collections.Generic;
 
 namespace CombatSimulation.Core
 {
-    // Legacy ContinuousCannon holds one beam while the key is held. Phase 5, step 4d: a shot beam device is legacy
-    // CommonCannon with a beam controller; it fires as a cannon does and holds no beam. Step 4f: a charged beam device
-    // is legacy ChargeableCannon with a beam controller; it fires its charge at the release.
+    // Legacy ContinuousCannon holds one beam while the key is held. A shot beam device is legacy CommonCannon with a
+    // beam controller; it fires as a cannon does and holds no beam. A charged beam device is legacy ChargeableCannon
+    // with a beam controller; it fires its charge at the release.
     internal sealed class BeamDevice : ShipDevice
     {
         // Legacy TimeFromLastUse starts at 3600 s: the weapon is ready at once.
@@ -197,7 +197,7 @@ namespace CombatSimulation.Core
         private bool _active;
         private long _stoppedTick = NeverUsed;
 
-        // Charged only (phase 5, step 4f): the charge, the beam of each charge that fired, and the last shot's beam.
+        // Charged only: the charge, the beam of each charge that fired, and the last shot's beam.
         private readonly WeaponCharge _charge;
         private readonly Dictionary<int, BeamDefinition> _charged = new Dictionary<int, BeamDefinition>();
         private EntityHandle _shot;

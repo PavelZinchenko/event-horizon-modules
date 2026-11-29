@@ -4,9 +4,9 @@ using Utilites;
 
 namespace CombatSimulation.Core
 {
-    // The per-tick target snapshot (investigation R9): active ships in a uniform torus grid, rebuilt once per tick from
-    // the poses at the start of the step. A search visits only the cells within its radius, so its cost does not grow
-    // with the number of bullets times targets. It allocates nothing once its buffers have grown.
+    // The per-tick target snapshot: active ships in a uniform torus grid, rebuilt once per tick from the poses at the
+    // start of the step. A search visits only the cells within its radius, so its cost does not grow with the number of
+    // bullets times targets. It allocates nothing once its buffers have grown.
     internal sealed class TargetGrid
     {
         public const float CellSize = 32f;
@@ -54,15 +54,16 @@ namespace CombatSimulation.Core
             if (radius > _maxRadius) _maxRadius = radius;
         }
 
-        // Legacy GetEnemyForMissile with the owner's fallback (2026-10-20). Range is the centre distance minus both
-        // radii, at the nearest torus image. Within maxRange: the nearest enemy within the search cone of the heading;
-        // without one, the enemy with the smallest deviation. Equal keys go to the lower EntityId, so the result does
-        // not depend on the order of cells or entries. Beyond maxRange there is no target. All around (legacy 360 degree
-        // deviation, phase 5, step 4c): every enemy is in the cone, so the nearest one wins.
-        // Phase 5, step 9a (owner, 2026-11-07): an enemy with priority None is never a target. Inside the cone a higher
-        // priority wins before distance; the fallback by deviation ignores priority (legacy). A candidate with missile
-        // camouflage is skipped with its chance, one roll per search: counter-based from the match seed, the searcher,
-        // the tick and the candidate, so both cores agree (legacy System.Random, D20).
+        // Legacy GetEnemyForMissile with the core's fallback (docs/combat_simulator/behaviour_changes.md, "Homing
+        // target fallback"). Range is the centre distance minus both radii, at the nearest torus image. Within
+        // maxRange: the nearest enemy within the search cone of the heading; without one, the enemy with the smallest
+        // deviation. Equal keys go to the lower EntityId, so the result does not depend on the order of cells or
+        // entries. Beyond maxRange there is no target. All around (legacy 360 degree deviation): every enemy is in the
+        // cone, so the nearest one wins.
+        // An enemy with priority None is never a target. Inside the cone a higher priority wins before distance; the
+        // fallback by deviation ignores priority (legacy). A candidate with missile camouflage is skipped with its
+        // chance, one roll per search: counter-based from the match seed, the searcher, the tick and the candidate, so
+        // both cores agree (legacy System.Random).
         public bool FindMissileTarget(Vec2 position, Vec2 heading, Allegiance allegiance, float maxRange, float selfRadius,
             out EntityId target, bool allAround = false, EntityId searcher = default, long tick = 0)
         {

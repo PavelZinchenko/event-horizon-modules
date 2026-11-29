@@ -2,8 +2,8 @@ using System;
 
 namespace CombatSimulation.Core
 {
-    // The game rules of a battle (battle modes, phase 2): immutable data that BattleSetup holds. Each Battle creates its
-    // own mode from them. SetupHash walks the rules by reflection, so the duel peers compare them too. A setup without
+    // The game rules of a battle (battle modes): immutable data that BattleSetup holds. Each Battle creates its own
+    // mode from them. SetupHash walks the rules by reflection, so the duel peers compare them too. A setup without
     // rules runs an open battle: no deployment limit and no result.
     public interface IBattleRules
     {

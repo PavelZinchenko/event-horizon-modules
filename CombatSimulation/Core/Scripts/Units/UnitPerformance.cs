@@ -18,7 +18,7 @@ namespace CombatSimulation.Core
         public float DamageRepaired { get; internal set; }
 
         // Damage that the unit's ships took, from any source. Legacy adds the armor damage to the received shield damage
-        // (a bug); the core counts the shield damage (owner, 2026-11-17).
+        // (a bug); the core counts the shield damage.
         public float ArmorDamageReceived { get; internal set; }
         public float ShieldDamageReceived { get; internal set; }
 

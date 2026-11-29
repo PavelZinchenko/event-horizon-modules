@@ -6,8 +6,8 @@ using GameDatabase.Enums;
 
 namespace CombatSimulation.Ai
 {
-    // Ports of the legacy enemy search, target list, threat and target condition nodes (phase 4, step 7c). Ships are
-    // entity IDs; a ship counts while it is in the snapshot. Distances use the shortest torus offset.
+    // Ports of the legacy enemy search, target list, threat and target condition nodes. Ships are entity IDs; a ship
+    // counts while it is in the snapshot. Distances use the shortest torus offset.
 
     // Legacy FindEnemyNodeBase: keeps the last valid enemy and looks for a new one when the cooldowns allow.
     internal abstract class FindEnemyNodeBase : INode
@@ -354,7 +354,7 @@ namespace CombatSimulation.Ai
         public NodeState Evaluate(AiContext context) => context.IsMothershipRetreated ? NodeState.Success : NodeState.Failure;
     }
 
-    // Legacy MothershipLowHpNode: the mothership's armor is below the fraction (phase 5, step 7c).
+    // Legacy MothershipLowHpNode: the mothership's armor is below the fraction.
     internal sealed class MothershipLowHpNode : INode
     {
         public MothershipLowHpNode(float minValue) => _minValue = minValue;
@@ -371,7 +371,7 @@ namespace CombatSimulation.Ai
         private readonly float _minValue;
     }
 
-    // Legacy MothershipLowEnergyNode: the mothership's energy is below the fraction (phase 5, step 10d).
+    // Legacy MothershipLowEnergyNode: the mothership's energy is below the fraction.
     internal sealed class MothershipLowEnergyNode : INode
     {
         public MothershipLowEnergyNode(float minValue) => _minValue = minValue;
@@ -387,7 +387,7 @@ namespace CombatSimulation.Ai
     }
 
     // Legacy MothershipLowShieldNode: the mothership's energy share when it has an energy shield, else its shield share,
-    // is below the fraction (phase 5, step 10d).
+    // is below the fraction.
     internal sealed class MothershipLowShieldNode : INode
     {
         public MothershipLowShieldNode(float minValue) => _minValue = minValue;
@@ -427,14 +427,14 @@ namespace CombatSimulation.Ai
         private readonly float _maxRange;
     }
 
-    // Legacy MothershipAlive (M3 stub ports).
+    // Legacy MothershipAlive.
     internal sealed class HasMothershipNode : INode
     {
         public NodeState Evaluate(AiContext context) => context.IsActive(context.Mothership) ? NodeState.Success : NodeState.Failure;
     }
 
-    // Legacy SetMothershipNode (M3 stub ports): Failure when the target already is the mothership; a target that left is
-    // still set, and gives Failure.
+    // Legacy SetMothershipNode: Failure when the target already is the mothership; a target that left is still set, and
+    // gives Failure.
     internal sealed class MakeTargetMothershipNode : INode
     {
         public NodeState Evaluate(AiContext context)
@@ -448,7 +448,7 @@ namespace CombatSimulation.Ai
         }
     }
 
-    // Legacy IsWithinAttackRange (M3 stub ports): the target is within the range between the selected weapons' ranges.
+    // Legacy IsWithinAttackRange: the target is within the range between the selected weapons' ranges.
     internal sealed class MainTargetWithinAttackRangeNode : INode
     {
         public MainTargetWithinAttackRangeNode(float lerpMinMax) => _lerpMinMax = LegacyMath.Clamp01(lerpMinMax);
@@ -471,8 +471,8 @@ namespace CombatSimulation.Ai
         private readonly float _lerpMinMax;
     }
 
-    // Legacy DistanceToTargetNode (M3 stub ports): Success without a target, as legacy does. The builder passes
-    // LimitedRange for a distance that is not positive.
+    // Legacy DistanceToTargetNode: Success without a target, as legacy does. The builder passes LimitedRange for a
+    // distance that is not positive.
     internal sealed class TargetDistanceNode : INode
     {
         public TargetDistanceNode(float maxRange) => _maxRange = maxRange;
@@ -488,8 +488,8 @@ namespace CombatSimulation.Ai
         private readonly float _maxRange;
     }
 
-    // Legacy TargetStarbaseNode (M3 stub ports): keeps a matching target, else the last starbase found, else searches at
-    // most once a second. Legacy takes the first match in scene order; here the first in snapshot order.
+    // Legacy TargetStarbaseNode: keeps a matching target, else the last starbase found, else searches at most once a
+    // second. Legacy takes the first match in scene order; here the first in snapshot order.
     internal sealed class TargetStarbaseNode : INode
     {
         private const float Cooldown = 1.0f;
@@ -535,9 +535,9 @@ namespace CombatSimulation.Ai
         private EntityId _starbase;
     }
 
-    // Legacy PropulsionForceNode (M3 stub ports): the forward thrust of the last tick over the propulsion. Question 2 (a):
-    // computed from the snapshot with the velocity after that thrust; legacy uses the velocity before it. The engine is the
-    // full engine without the accelerator scale, as in Navigation.
+    // Legacy PropulsionForceNode: the forward thrust of the last tick over the propulsion, computed from the snapshot
+    // with the velocity after that thrust; legacy uses the velocity before it. The engine is the full engine without
+    // the accelerator scale, as in Navigation.
     internal sealed class EnginePropulsionForceNode : INode
     {
         private const float MinThrottle = 0.01f;
@@ -608,8 +608,8 @@ namespace CombatSimulation.Ai
 
     // Legacy ShipListExtensions.GetEnemy: the best enemy by priority, distance and size, in snapshot order. Legacy
     // keeps scene order (spawn order); the snapshot lists roster ships in roster order, then drones and decoys by entity
-    // ID, so only ties and the decoy rule can pick another ship. Decoy rules (phase 5, step 10c): a ship search skips
-    // decoys; with TakeDecoyChance, the first decoy replaces any enemy that is not a decoy, whatever its score.
+    // ID, so only ties and the decoy rule can pick another ship. Decoy rules: a ship search skips decoys; with
+    // TakeDecoyChance, the first decoy replaces any enemy that is not a decoy, whatever its score.
     internal static class EnemySearch
     {
         // A drone measures MaxDistance from its mothership, as legacy does from Type.Owner.
@@ -724,7 +724,7 @@ namespace CombatSimulation.Ai
 
             foreach (var ship in context.Snapshot.Ships)
             {
-                // Legacy TargetListBase.GetTargets skips decoys (phase 5, step 10c).
+                // Legacy TargetListBase.GetTargets skips decoys.
                 if (ship.Id == self.Id || ship.Id == context.TargetShip || ship.IsDecoy) continue;
                 if (!context.IsEnemy(ship)) continue;
 
@@ -752,8 +752,8 @@ namespace CombatSimulation.Ai
 
         // Legacy ThreatList.Update: enemy bullets and asteroids within 20 units whose path passes the ship within
         // 5 seconds. Returns the shortest time to hit, 1000 without a threat. Beams are attached to their ship, so legacy
-        // skips them; area effects are skipped for now (D6). An asteroid is on side Undefined, the enemy of every side,
-        // and its body scale is its size (phase 5, step 14b).
+        // skips them; area effects are skipped. An asteroid is on side Undefined, the enemy of every side, and its body
+        // scale is its size.
         public static float UpdateThreats(AiContext context, List<EntityId> threats)
         {
             threats.Clear();
@@ -788,8 +788,8 @@ namespace CombatSimulation.Ai
                 timeToHit = threatTime;
         }
 
-        // Legacy ThreatAnalyzer.IsObstacle (phase 5, step 14c): a body in the battle within 1 unit of the ship, measured
-        // between the Body.Scale circles, and not exactly behind it. A drone yields to every asteroid. A ship yields to an
+        // Legacy ThreatAnalyzer.IsObstacle: a body in the battle within 1 unit of the ship, measured between the
+        // Body.Scale circles, and not exactly behind it. A drone yields to every asteroid. A ship yields to an
         // asteroid, an allied ship or an allied tail segment at least as heavy. Legacy also lists satellites, which take
         // no core contacts, and shields, which weigh 0 there and never pass the mass check.
         internal static bool IsObstacle(AiContext context, EntityId id, out Vec2 position)

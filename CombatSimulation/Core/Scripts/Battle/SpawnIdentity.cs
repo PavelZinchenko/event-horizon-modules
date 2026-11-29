@@ -45,8 +45,8 @@ namespace CombatSimulation.Core
             return Finish(hash);
         }
 
-        // Asteroid (phase 5, step 14): tag 4, battle u64, number u32. The setup's asteroids take their index in
-        // BattleSetup.Asteroids before tick 0; each mode spawn takes the next number.
+        // Asteroid: tag 4, battle u64, number u32. The setup's asteroids take their index in BattleSetup.Asteroids
+        // before tick 0; each mode spawn takes the next number.
         internal static EntityId CreateAsteroid(BattleId battleId, uint index)
         {
             var hash = StableHash.Begin(AsteroidTag);
@@ -64,7 +64,7 @@ namespace CombatSimulation.Core
             return Finish(hash);
         }
 
-        // Pickup (loot plan, L1): tag 6, battle u64, number u32. Each mode spawn takes the next number.
+        // Pickup: tag 6, battle u64, number u32. Each mode spawn takes the next number.
         internal static EntityId CreatePickup(BattleId battleId, uint number)
         {
             var hash = StableHash.Begin(PickupTag);

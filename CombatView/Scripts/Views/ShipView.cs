@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace CombatView.Views
 {
-    // Copied from legacy Combat.Component.View.ShipView (migration phase 5b, step 4): the view of the ship, satellite
-    // and turret prefabs. HsvMaterials replaces the MaterialCache component.
+    // Copied from legacy Combat.Component.View.ShipView: the view of the ship, satellite and turret prefabs.
+    // HsvMaterials replaces the MaterialCache component.
     [RequireComponent(typeof(SpriteRenderer))]
     public class ShipView : BaseView
     {

@@ -8,7 +8,7 @@ namespace CombatSimulation.Runtime
 {
     public enum SessionCommandKind : byte { Deploy, Retreat, SelfDestruct, Surrender, Controls }
 
-    // Why the session thread gave up the link before the result (phase 7, step 8). The game ends the match in a draw.
+    // Why the session thread gave up the link before the result. The game ends the match in a draw.
     public enum SessionLinkLoss : byte
     {
         None,
@@ -16,7 +16,7 @@ namespace CombatSimulation.Runtime
         ReaderStalled,
         // The transport closed: the peer left, or the Relay server dropped the allocation.
         TransportClosed,
-        // No datagram from the peer for the link timeout (Q4).
+        // No datagram from the peer for the link timeout.
         Silence,
         // The unacknowledged reliable stream outgrew its limit: the peer receives nothing, but still sends.
         Backlog,
@@ -65,12 +65,12 @@ namespace CombatSimulation.Runtime
         public SessionLinkLoss LinkLoss;
     }
 
-    // Runs one NetworkSession and its transport on a worker thread (phase 7, step 5; network gate D1: a loop driven by
-    // Unity frames raises shooter advantage and tick offset). Once Start is called, only this thread touches the session
-    // and the transport. The caller posts commands and takes a copy of every published snapshot, oldest first, so no
-    // tick's events are lost. The loop sleeps until SpinSeconds before the next due tick, then spins to it.
+    // Runs one NetworkSession and its transport on a worker thread (a loop driven by Unity frames raises shooter
+    // advantage and tick offset). Once Start is called, only this thread touches the session and the transport. The
+    // caller posts commands and takes a copy of every published snapshot, oldest first, so no tick's events are lost.
+    // The loop sleeps until SpinSeconds before the next due tick, then spins to it.
     // After the result it keeps pumping, so the final packets reach the peer, until Dispose.
-    // Phase 7, step 8: before the result, a lost link (SessionLinkLoss) stops the thread without an error.
+    // Before the result, a lost link (SessionLinkLoss) stops the thread without an error.
     public sealed class SessionThread : IDisposable
     {
         // Ten seconds of ticks by default. A reader that falls further behind stops the thread with an error.
@@ -284,8 +284,8 @@ namespace CombatSimulation.Runtime
             }
         }
 
-        // Owner (2026-11-14): sleep until about SpinSeconds before the next due tick, then spin. A sleep is skipped when
-        // the longest recent sleep would end inside that margin (Windows sleeps can take 15.6 ms).
+        // Sleep until about SpinSeconds before the next due tick, then spin. A sleep is skipped when the longest recent
+        // sleep would end inside that margin (Windows sleeps can take 15.6 ms).
         private void Wait(double now)
         {
             if (_stopping) return;

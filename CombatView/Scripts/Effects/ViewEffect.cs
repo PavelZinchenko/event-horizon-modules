@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CombatView.Effects
 {
-    // Copied from legacy Combat.Effects.ViewEffect (migration phase 5b, step 2): an effect drawn by a view component.
+    // Copied from legacy Combat.Effects.ViewEffect: an effect drawn by a view component.
     // Changes: the pool replaces the GameObjectHolder, and Tick with the frame's time replaces Unity's Update.
     public class ViewEffect : MonoBehaviour, IEffectComponent
     {

@@ -20,8 +20,8 @@ namespace CombatSimulation.Core
         private const float MinBrakeSpeed = 0.001f;
 
         // Stage 4: the engine input of this tick. No engine while retreating (legacy ShipRetreatEffect) or with Drift.
-        // EngineOff (phase 5, step 7) sets throttle 0 and no course, so only the spin brake runs; it also stops the brake
-        // (legacy WarpDrive sets Deceleration 0). FullThrottle (step 9c) sets throttle 1, so the brake does not act.
+        // EngineOff sets throttle 0 and no course, so only the spin brake runs; it also stops the brake (legacy
+        // WarpDrive sets Deceleration 0). FullThrottle sets throttle 1, so the brake does not act.
         public static EngineInput Input(ShipEntity ship)
         {
             var engine = ship.RetreatCompletionTick != ShipEntity.NoRetreat || (ship.Status & ShipStatusFlags.Drift) != 0
@@ -44,7 +44,7 @@ namespace CombatSimulation.Core
             world.SetAngularVelocity(body, angularVelocity);
         }
 
-        // The same formulas on values, so a correction can re-run them (C1).
+        // The same formulas on values, so a correction can re-run them.
         public static void Apply(in EngineInput input, Rot rotation, ref Vec2 velocity, ref float angularVelocity, float dt)
         {
             var engine = input.Engine;
@@ -63,8 +63,8 @@ namespace CombatSimulation.Core
                 ApplySpinBrake(engine, ref angularVelocity, dt);
         }
 
-        // Legacy StarbaseEngine.Update (exploration plan, E15): the velocity decays and the spin moves toward its rate, by
-        // legacy's impulses (rigidbody degrees per second, so the thresholds are legacy's in radians).
+        // Legacy StarbaseEngine.Update: the velocity decays and the spin moves toward its rate, by legacy's impulses
+        // (rigidbody degrees per second, so the thresholds are legacy's in radians).
         private static void ApplyHoldSpin(float spin, ref Vec2 velocity, ref float angularVelocity, float dt)
         {
             if (velocity.LengthSquared >= MinHoldSpeedSquared) velocity = velocity - dt * velocity;
@@ -92,8 +92,8 @@ namespace CombatSimulation.Core
             velocity = velocity + dt * acceleration;
         }
 
-        // Legacy ShipEngine.ApplyDeceleration against the velocity. Owner question 6 (b): the brake stops the ship at
-        // zero speed and never reverses it.
+        // Legacy ShipEngine.ApplyDeceleration against the velocity. The brake stops the ship at zero speed and never
+        // reverses it (docs/combat_simulator/behaviour_changes.md, "Brake near rest").
         private static void ApplyDeceleration(float deceleration, ref Vec2 velocity, float dt)
         {
             var speed = velocity.Length;

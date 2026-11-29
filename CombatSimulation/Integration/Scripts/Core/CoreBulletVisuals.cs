@@ -13,11 +13,10 @@ using UnityEngine;
 
 namespace Combat.Integration.Core
 {
-    // Turns the bullet sources of the mapper into views (phase 4, step 5, "Views (5)"), once per definition at its first
-    // spawn. Phase 5b, step 5: one BulletLook per BulletPrefab record, as legacy PrefabCache.GetBulletPrefab made one
-    // prefab per record; the renderer's shape prefabs apply it as the legacy initializers did. Step 6: the sound and
-    // effect triggers of the ammunition (legacy BulletFactory.BulletTriggerBuilder), and the sounds of the SpawnBullet
-    // triggers that the core runs.
+    // Turns the bullet sources of the mapper into views, once per definition at its first spawn: one BulletLook per
+    // BulletPrefab record, as legacy PrefabCache.GetBulletPrefab made one prefab per record; the renderer's shape
+    // prefabs apply it as the legacy initializers did. It also maps the sound and effect triggers of the ammunition
+    // (legacy BulletFactory.BulletTriggerBuilder), and the sounds of the SpawnBullet triggers that the core runs.
     public sealed class CoreBulletVisuals
     {
         public CoreBulletVisuals(IReadOnlyDictionary<object, CoreBulletSource> sources,
@@ -40,9 +39,8 @@ namespace Combat.Integration.Core
             if (_visuals.TryGetValue(key, out var visual))
                 return visual;
 
-            // A beam bolt draws as a beam line (phase 5, step 4e). A charged copy (step 4f) has the source of its
-            // uncharged definition, at legacy SizeMultiplier 0.5 + 0.5 x charge; its triggers are copies of the uncharged
-            // ones in the same order.
+            // A beam bolt draws as a beam line. A charged copy has the source of its uncharged definition, at legacy
+            // SizeMultiplier 0.5 + 0.5 x charge; its triggers are copies of the uncharged ones in the same order.
             var isLine = spawn.IsBeam || spawn.BulletDefinition.IsBeamBolt;
             object sourceKey = spawn.IsBeam ? spawn.BeamDefinition.Uncharged : (object)spawn.BulletDefinition.Uncharged;
             var charge = spawn.IsBeam ? spawn.BeamDefinition.Charge : spawn.BulletDefinition.Charge;
@@ -64,8 +62,8 @@ namespace Combat.Integration.Core
             var triggers = source.Ammunition != null ? Triggers(source.Ammunition, coreTriggers, parent) : null;
 
             // Legacy BulletFactory: without a record the bullet has no look of its own (the AreaOfEffect prefab is
-            // empty); its trigger effects draw it (step 6). A beam keeps a plain line ("Views (5)", item 5). The
-            // detonator explosion has no ammunition: step 7c plays the device's record on its radius.
+            // empty); its trigger effects draw it. A beam keeps a plain line. The detonator explosion has no
+            // ammunition: the view plays the device's record on its radius.
             if (prefab == null)
             {
                 if (isBeam)
@@ -78,7 +76,7 @@ namespace Combat.Integration.Core
 
             if (!_looks.TryGetValue(prefab, out var look))
             {
-                // Step 6f-e: a black hole's Margins is its collider radius, so the view gets the mapper's value.
+                // A black hole's Margins is its collider radius, so the view gets the mapper's value.
                 var margins = prefab.Shape == BulletShape.BlackHole ? CoreWeaponMapper.BlackHoleRadius(prefab) : prefab.Margins;
                 look = new BulletLook(Kind(prefab.Shape), _resourceLocator.GetSprite(prefab.Image), prefab.MainColor.ToUnity(),
                     (EffectColorMode)prefab.MainColorMode, prefab.SecondColor.ToUnity(), (EffectColorMode)prefab.SecondColorMode,
@@ -200,7 +198,7 @@ namespace Combat.Integration.Core
             new BulletLook(BulletViewKind.Laser, null, Color.white, EffectColorMode.TakeFromOwner, Color.white,
                 EffectColorMode.TakeFromOwner, PlainBeamWidth, 0f);
 
-        // Phase 5b, step 7c: a detonator without a record (a mod) plays a copy of the built-in record 36, legacy
+        // A detonator without a record (a mod) plays a copy of the built-in record 36, legacy
         // SpaceObjectFactory.CreateStrongExplosion with DetonatorDevice's 1 s: a Shockwave at 1.1 x the radius, two
         // FlashAdditive elements at 2 x the radius.
         private EffectRecord DetonatorBurst() => new EffectRecord(new[]

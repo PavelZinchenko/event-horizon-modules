@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace CombatView.Effects
 {
-    // Copied from legacy Combat.Effects.OutlineEffect (migration phase 5b, step 4): the shield outline (MainShield). It
-    // draws its parent's sprite with the outline material, so it must be a child of the ship view.
+    // Copied from legacy Combat.Effects.OutlineEffect: the shield outline (MainShield). It draws its parent's sprite
+    // with the outline material, so it must be a child of the ship view.
     [RequireComponent(typeof(SpriteRenderer))]
     public class OutlineEffect : EffectBase
     {

@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace CombatView.Effects
 {
-    // Copied from legacy Combat.Effects.SmokeEffect (migration phase 5b, step 3): one smoke puff of a Smoke or
-    // SmokeAdditive element, with a random colour, offset, size and spin scaled by the element's particle size. The
-    // randomness uses the effect random source.
+    // Copied from legacy Combat.Effects.SmokeEffect: one smoke puff of a Smoke or SmokeAdditive element, with a random
+    // colour, offset, size and spin scaled by the element's particle size. The randomness uses the effect random
+    // source.
     public class SmokeEffect : EffectBase, IEffectElement
     {
         [SerializeField] private SpriteRenderer _spriteRenderer;

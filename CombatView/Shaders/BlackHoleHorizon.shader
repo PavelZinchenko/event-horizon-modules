@@ -1,6 +1,6 @@
-// Step 6f-e (TODO/black_hole.md): the horizon of the core black hole on a quad, with no texture. A black disc covers
-// the lens centre; a thin ring in _Color glows at its edge and fades out before the quad edge. Premultiplied alpha:
-// the disc darkens, the glow adds. The combat background shaders draw the lens itself.
+// The horizon of the core black hole (docs/combat_simulator/core_weapons.md, "Black hole pull") on a quad, with no
+// texture. A black disc covers the lens centre; a thin ring in _Color glows at its edge and fades out before the quad
+// edge. Premultiplied alpha: the disc darkens, the glow adds. The combat background shaders draw the lens itself.
 Shader "CombatView/BlackHoleHorizon"
 {
 	Properties

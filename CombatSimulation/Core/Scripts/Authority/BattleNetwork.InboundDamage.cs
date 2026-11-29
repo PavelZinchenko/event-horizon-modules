@@ -25,7 +25,7 @@ namespace CombatSimulation.Core
                 if (hit.ImpactKind != HitImpactKind.DamageOverTime)
                 {
                     if (hit.ContactState != HitContactState.End) AddRemoteDamage(hit, hit.Amount);
-                    // The owner applies the push when the record arrives, late by the link delay (phase 4 E4).
+                    // The owner applies the push when the record arrives, late by the link delay.
                     if (hit.Impulse.X != 0f || hit.Impulse.Y != 0f)
                     {
                         var target = LocalHitTarget(hit);
@@ -86,21 +86,21 @@ namespace CombatSimulation.Core
         }
 
         // The damage of an interval's ticks [from, to), counted from its first tick (0): the rate per tick, or the
-        // progressive ramp (phase 5, step 5c), which grows from the first tick.
+        // progressive ramp, which grows from the first tick.
         internal static double IntervalDamage(in ResolvedHit hit, long from, long to) =>
             hit.Effect == HitEffect.ProgressiveDamage || hit.Effect == HitEffect.ProgressiveDamageIgnoringShield
                 ? ImpactEffects.RampDamage(hit.Amount, hit.RampTime, from, to)
                 : (double)(to - from) * hit.Amount * Battle.TickDuration;
 
-        // A remote attacker's contact on a local ship (phase 5, step 9b): the stealth rule counts it when it arrives. A
-        // contact on a shield does not count (step 10d).
+        // A remote attacker's contact on a local ship: the stealth rule counts it when it arrives. A contact on a
+        // shield does not count.
         private void MarkContact(in ResolvedHit hit)
         {
             var ship = LocalHitTarget(hit);
             if (ship != null && hit.TargetShape < ship.ShapeCount) ship.LastContactTick = Tick;
         }
 
-        // The shape is a hull part or a shield device's (phase 5, step 10d).
+        // The shape is a hull part or a shield device's.
         private ShipEntity LocalHitTarget(in ResolvedHit hit)
         {
             var ship = _world.FindShip(hit.TargetId);
@@ -108,11 +108,10 @@ namespace CombatSimulation.Core
                 (hit.TargetShape < ship.ShapeCount || ShieldRules.IsShieldShape(ship, hit.TargetShape)) ? ship : null;
         }
 
-        // A drain (phase 5, step 5a) joins the target's pending effects; only damage makes a hit event. On a shield that
-        // is on (phase 5, step 10d), damage and shield drains and recharges pay its energy; the attacker sent the other
-        // effects already as a shield takes them. A shield that is off by now lets the hit reach the hull (hits in flight
-        // count, as in step 7a, finding 3).
-        // Step 6f-f: the remote attacker is this device's copy of a black hole. Without a copy the death keeps its effects.
+        // A drain joins the target's pending effects; only damage makes a hit event. On a shield that is on, damage and
+        // shield drains and recharges pay its energy; the attacker sent the other effects already as a shield takes
+        // them. A shield that is off by now lets the hit reach the hull (hits in flight count).
+        // The remote attacker is this device's copy of a black hole. Without a copy the death keeps its effects.
         private bool IsDevourCopy(EntityId attacker) =>
             _world.Entities.TryGet(attacker, out var handle) && _world.Bullets.TryGet(handle, out var index) &&
             !_world.Bullets[index].IsBeam && _world.Bullets[index].Definition.Effects.Devour;
@@ -124,7 +123,7 @@ namespace CombatSimulation.Core
         private void AddRemoteDamage(in ResolvedHit hit, float amount)
         {
             var ship = LocalHitTarget(hit);
-            // A black hole kills a drone (step 6f-b); Submit accepts the record on drones only.
+            // A black hole kills a drone; Submit accepts the record on drones only.
             if (ship != null && hit.Effect == HitEffect.Devour)
             {
                 if (ship.IsDrone && !ship.IsDecoy) _battle.QueueDeath(ship.Id, DeathEffect.None);
@@ -188,8 +187,9 @@ namespace CombatSimulation.Core
             }
         }
 
-        // Network plan 9d (owner, 2026-10-26): a contact between bullets, or between point defense and a bullet, counts if
-        // either owner's device sees it. The device that saw it sends the contact on a remote bullet to that bullet's owner.
+        // A contact between bullets, or between point defense and a bullet, counts if either owner's device sees it
+        // (docs/combat_simulator/behaviour_changes.md, "Bullet kill authority"). The device that saw it sends the
+        // contact on a remote bullet to that bullet's owner.
         internal void ClaimBulletContact(EntityId attacker, int attackerOwner, int deviceIndex, in BulletEntity target,
             HitImpactKind kind, float amount)
         {
@@ -245,7 +245,7 @@ namespace CombatSimulation.Core
                     _world.Events.Add(BattleEvent.RemoteDisarm(BattleId, Tick, _world.Events.Count, hit));
                     break;
                 case HitImpactKind.Stop:
-                    // A stop with a device index is a gravity wave (phase 5, step 11c): no Hit trigger.
+                    // A stop with a device index is a gravity wave: no Hit trigger.
                     if (stops && hit.DeviceIndex < 0) _triggers.AddPendingHit(index);
                     _world.Bullets.MarkRemoval(handle, RemovalReason.Death);
                     break;
@@ -262,7 +262,7 @@ namespace CombatSimulation.Core
         // A local attacker's contact on a remote bullet or segment goes to the target's owner.
         internal void SendBulletContact(in ResolvedHit hit) => _outgoingHits.AddBulletContact(hit);
 
-        // The last hit sequence of the sender that this stage has processed; corrections acknowledge it (step 5).
+        // The last hit sequence of the sender that this stage has processed; corrections acknowledge it.
         // Records refused at Submit leave gaps; the next processed record covers them.
         internal ulong AppliedHitSequence(int sender) =>
             _appliedHitSequences.TryGetValue(sender, out var sequence) ? sequence : 0;

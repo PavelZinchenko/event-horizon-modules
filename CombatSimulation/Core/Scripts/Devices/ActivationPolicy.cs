@@ -2,12 +2,12 @@ using System;
 
 namespace CombatSimulation.Core
 {
-    // When a device's cooldown starts (phase 5, step 7).
+    // When a device's cooldown starts.
     public enum CooldownStart : byte { AtStart, AtEnd }
 
-    // Legacy SystemBase activation as data (phase 5, step 7, H2). A use starts while the control bit is held and the
-    // device is ready: the cooldown has passed and the energy cost is available. It runs for Duration. With a finite
-    // ReleaseAfter, a released bit ends it once more than that time has passed.
+    // Legacy SystemBase activation as data. A use starts while the control bit is held and the device is ready: the
+    // cooldown has passed and the energy cost is available. It runs for Duration. With a finite ReleaseAfter, a
+    // released bit ends it once more than that time has passed.
     public readonly struct ActivationPolicy
     {
         public ActivationPolicy(float energyCost, float cooldown, CooldownStart cooldownStart, float duration,
@@ -48,8 +48,8 @@ namespace CombatSimulation.Core
         internal int ReleaseTicks { get; }
     }
 
-    // One activation policy at run time: the cooldown timer and the running use (phase 5, step 7). Legacy
-    // TimeFromLastUse starts at 3600 s, so the first use is ready at once.
+    // One activation policy at run time: the cooldown timer and the running use. Legacy TimeFromLastUse starts at 3600
+    // s, so the first use is ready at once.
     internal struct DeviceActivation
     {
         private const long NeverUsed = long.MinValue / 2;
@@ -118,7 +118,7 @@ namespace CombatSimulation.Core
             if (policy.CooldownStart == CooldownStart.AtEnd) LastUseTick = tick;
         }
 
-        // Legacy TimeFromLastUse = 0 without an end: a stealth copy's cooldown (phase 5, step 9b).
+        // Legacy TimeFromLastUse = 0 without an end: a stealth copy's cooldown.
         public void RestartCooldown(long tick) => LastUseTick = tick;
 
         // The HUD fraction at the tick (DeviceState.Cooldown).

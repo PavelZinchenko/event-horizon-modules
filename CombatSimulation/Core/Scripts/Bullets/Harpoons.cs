@@ -93,7 +93,7 @@ namespace CombatSimulation.Core
             }
             var segment = battle.FindSegment(id);
             var bot = battle.FindRepairBot(id);
-            // Legacy HarpoonController holds any unit with a collider, an asteroid too (phase 5, step 14).
+            // Legacy HarpoonController holds any unit with a collider, an asteroid too.
             var asteroid = battle.FindAsteroid(id);
             body = segment?.Body ?? bot?.Body ?? asteroid?.Body ?? default;
             return segment != null || bot != null || asteroid != null;

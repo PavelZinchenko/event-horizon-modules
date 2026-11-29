@@ -32,8 +32,7 @@ namespace CombatSimulation.Core
                 return false;
             // An effect names a ship target (or a segment for Teleport; a drone or a decoy for Devour), without damage type
             // or push. The progressive ramp
-            // (step 5c) is damage of a type over time on shape 0, or on a shield shape (step 10d); only it carries a ramp
-            // time.
+            // is damage of a type over time on shape 0, or on a shield shape; only it carries a ramp time.
             var ramp = hit.Effect == HitEffect.ProgressiveDamage || hit.Effect == HitEffect.ProgressiveDamageIgnoringShield;
             if (hit.TargetIsBullet && hit.Effect != HitEffect.Damage && hit.Effect != HitEffect.Teleport &&
                 hit.Effect != HitEffect.Devour) return false;
@@ -64,7 +63,7 @@ namespace CombatSimulation.Core
                 (IsContactTarget(handle) != hit.TargetIsBullet || _world.EntityOwner(handle) != hit.TargetOwner)) return false;
             if (hit.TargetIsBullet && hit.Effect == HitEffect.Teleport &&
                 _world.Entities.TryGet(hit.TargetId, out handle) && handle.Kind != EntityKind.Segment) return false;
-            // Devour (step 6f-b) kills a drone (a ship target) or a decoy (a contact target), nothing else.
+            // Devour kills a drone (a ship target) or a decoy (a contact target), nothing else.
             if (hit.Effect == HitEffect.Devour && _world.Entities.TryGet(hit.TargetId, out handle) &&
                 (hit.TargetIsBullet ? !IsDecoy(handle) : _world.Ships.Get(handle)?.IsDrone != true))
                 return false;
@@ -103,8 +102,8 @@ namespace CombatSimulation.Core
         private static bool ValidPose(in SpawnPose pose) => Finite(pose.Position.X) && Finite(pose.Position.Y) &&
             Finite(pose.Angle) && Finite(pose.LinearVelocity.X) && Finite(pose.LinearVelocity.Y) && Finite(pose.AngularVelocity);
 
-        // A hit record on a bullet or a tail segment names one contact (ResolvedHit.TargetIsBullet; network plan 9d); so
-        // does one on a repair bot, a decoy (phase 5, steps 10b and 10c) or a destructible satellite.
+        // A hit record on a bullet or a tail segment names one contact (ResolvedHit.TargetIsBullet); so does one on a
+        // repair bot, a decoy or a destructible satellite.
         private bool IsContactTarget(EntityHandle handle) => handle.Kind == EntityKind.Bullet ||
             handle.Kind == EntityKind.Segment || handle.Kind == EntityKind.RepairBot ||
             handle.Kind == EntityKind.Satellite || IsDecoy(handle);
@@ -168,7 +167,7 @@ namespace CombatSimulation.Core
                           _world.Ships.Get(handle)?.Bay?.Key == operation.BayKey && operation.BayKey.HasValue));
                 // The missile or its target may be gone; a live missile must be the owner's homing, sticky or harpoon
                 // projectile. Only sticky bullets and harpoons can name a tail segment or a repair bot. A target named by
-                // its entity ID (TargetIsSegment) is a segment, a bot or a decoy (phase 5, step 10c).
+                // its entity ID (TargetIsSegment) is a segment, a bot or a decoy.
                 case OwnerOperationKind.MissileTarget:
                     if (operation.EntityId.IsNull || operation.TargetIsSegment && operation.TargetId.IsNull) return false;
                     var attachable = false;
@@ -323,7 +322,7 @@ namespace CombatSimulation.Core
         {
             if (_world.Entities.TryGet(operation.EntityId, out _) || _removedRemoteEntities.Contains(operation.EntityId)) return false;
             var bay = FindBay(operation.BayKey.Value);
-            // Only the owner's drone replicator restores (phase 5, step 10a): a launch beyond the copy's hangar is one.
+            // Only the owner's drone replicator restores: a launch beyond the copy's hangar is one.
             var restored = bay.InHangar <= 0;
             if (restored && bay.Slot.ReplicatorIndex < 0 || operation.EntityId != SpawnIdentity.CreateChild(
                 operation.ParentId, operation.Tick, (uint)bay.Key.DeviceIndex, (uint)bay.Launched, 0)) return false;
@@ -339,7 +338,7 @@ namespace CombatSimulation.Core
             bay.RecordLaunch();
             _world.Events.Add(BattleEvent.Spawn(BattleId, Tick, _world.Events.Count, ship));
 
-            // The copy of the parent links its clone (phase 5, step 7c); a parent that already left needs nothing.
+            // The copy of the parent links its clone; a parent that already left needs nothing.
             var parent = _world.FindShip(operation.ParentId);
             if (parent != null && parent.Slot == bay.Slot)
                 parent.GetDevice(bay.Key.DeviceIndex)
@@ -375,9 +374,9 @@ namespace CombatSimulation.Core
                     NextOperationSequence(ship.Owner), Tick, ship.Id, barrelIndex, target));
         }
 
-        // P3: the copy takes the owner's target and search schedule. A copy that is already gone needs nothing; the
-        // record still commits. A target that is gone here makes the copy search at once (HomingSteering). Phase 5,
-        // step 4b: a sticky copy sticks to the owner's target, unless that target is gone here.
+        // The copy takes the owner's target and search schedule. A copy that is already gone needs nothing; the record
+        // still commits. A target that is gone here makes the copy search at once (HomingSteering).
+        // A sticky copy sticks to the owner's target, unless that target is gone here.
         private void ApplyRemoteMissileTarget(in OwnerOperation operation)
         {
             if (!_world.Entities.TryGet(operation.EntityId, out var handle) || !_world.Bullets.TryGet(handle, out var index)) return;
@@ -396,9 +395,9 @@ namespace CombatSimulation.Core
             bullet.NextSearchTick = operation.Tick + HomingSteering.SearchTicks;
         }
 
-        // D13: the copy and its bullets take the owner's allegiance, including copies predicted before the record
-        // arrived; later spawns read it from the ship. A ship that is already gone needs nothing; the record still
-        // commits. Until the record arrives, the copy collides with its old allegiance.
+        // The copy and its bullets take the owner's allegiance, including copies predicted before the record arrived;
+        // later spawns read it from the ship. A ship that is already gone needs nothing; the record still commits.
+        // Until the record arrives, the copy collides with its old allegiance.
         private void ApplyRemoteAllegiance(in OwnerOperation operation)
         {
             var ship = _world.FindShip(operation.EntityId);
@@ -406,9 +405,8 @@ namespace CombatSimulation.Core
                 _world.SetAllegiance(ship, operation.Allegiance);
         }
 
-        // Phase 5, step 7 (H8): the copy's device starts or ends the use at the owner's tick, before this tick's
-        // systems. A ship that is already gone needs nothing; the record still commits. Until the record arrives, the
-        // copy has the old status.
+        // The copy's device starts or ends the use at the owner's tick, before this tick's systems. A ship that is
+        // already gone needs nothing; the record still commits. Until the record arrives, the copy has the old status.
         private void ApplyRemoteDeviceUse(in OwnerOperation operation)
         {
             var ship = _world.FindShip(operation.EntityId);
@@ -497,8 +495,8 @@ namespace CombatSimulation.Core
                 reason == UnitTransitionReason.Killed ? effect : DeathEffect.Normal));
         }
 
-        // Phase 5, step 7 (H8): a device use that started or ended on a local ship. The tick is the use's first status
-        // tick: this tick, or the next one for a use that lethal damage started at stage 10.
+        // A device use that started or ended on a local ship. The tick is the use's first status tick: this tick, or
+        // the next one for a use that lethal damage started at stage 10.
         internal void CaptureDeviceUse(ShipEntity ship, int deviceIndex, bool started, long tick)
         {
             if (ShouldCapture(ship.Owner))
@@ -513,7 +511,7 @@ namespace CombatSimulation.Core
                     Tick, ship.Id, ship.Bay.Key, parent, _world.ReadSpawnPose(ship)));
         }
 
-        // P3: an owner search changed a homing projectile's target.
+        // An owner search changed a homing projectile's target.
         internal void CaptureMissileTarget(in BulletEntity bullet, EntityId target, bool targetIsSegment = false)
         {
             if (ShouldCapture(bullet.Owner))
@@ -529,7 +527,7 @@ namespace CombatSimulation.Core
                     reason == RemovalReason.Death ? effect : DeathEffect.Normal));
         }
 
-        // A repair bot uses the device index and slot zero in the existing reliable spawn stream (H8).
+        // A repair bot uses the device index and slot zero in the existing reliable spawn stream.
         internal void CaptureRepairBotSpawn(ShipEntity ship, int deviceIndex, EntityId id, Vec2 position, float angle)
         {
             if (ShouldCapture(ship.Owner))
@@ -537,7 +535,7 @@ namespace CombatSimulation.Core
                     Tick, id, ship.Id, deviceIndex, 0, 0, position, angle));
         }
 
-        // A decoy uses its number as the spawn slot and its launch angle as the pose angle (phase 5, step 10c).
+        // A decoy uses its number as the spawn slot and its launch angle as the pose angle.
         internal void CaptureDecoySpawn(ShipEntity ship, int deviceIndex, int number, EntityId id, Vec2 position, float angle)
         {
             if (ShouldCapture(ship.Owner))
@@ -545,7 +543,7 @@ namespace CombatSimulation.Core
                     Tick, id, ship.Id, deviceIndex, number, 0, position, angle));
         }
 
-        // A tail segment uses its number as the spawn slot (H8).
+        // A tail segment uses its number as the spawn slot.
         internal void CaptureSegmentSpawn(ShipEntity ship, int deviceIndex, int number, EntityId id)
         {
             if (ShouldCapture(ship.Owner))

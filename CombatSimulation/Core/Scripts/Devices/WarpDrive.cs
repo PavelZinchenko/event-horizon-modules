@@ -2,11 +2,11 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // Legacy WarpDrive (DeviceClass.TeleporterV2; phase 5, step 7). A use spends the energy cost, sets the velocity to
-    // heading x Speed and stops the spin. While it runs the ship has no contacts, its engine is off, it is faded, and its
-    // shot weapons are blocked. It ends after Range / Speed, or at a released bit after MinTime; the ship stops and the
-    // cooldown starts. Legacy jumps at once when the ship has a WormTail (V1) device; V1 has no record, so the core
-    // always warps.
+    // Legacy WarpDrive (DeviceClass.TeleporterV2). A use spends the energy cost, sets the velocity to heading x Speed
+    // and stops the spin. While it runs the ship has no contacts, its engine is off, it is faded, and its shot weapons
+    // are blocked. It ends after Range / Speed, or at a released bit after MinTime; the ship stops and the cooldown
+    // starts. Legacy jumps at once when the ship has a WormTail (V1) device; V1 has no record, so the core always
+    // warps.
     public sealed class WarpDriveDefinition : DeviceDefinition
     {
         public const float MinTime = 0.1f;
@@ -31,8 +31,8 @@ namespace CombatSimulation.Core
         internal override ShipDevice CreateDevice(int index) => new WarpDriveDevice(this, index);
     }
 
-    // Only the owner starts and ends a warp; a remote copy follows the owner's records (H8) and ends at the full
-    // duration when the end record is late.
+    // Only the owner starts and ends a warp; a remote copy follows the owner's records and ends at the full duration
+    // when the end record is late.
     internal sealed class WarpDriveDevice : ShipDevice
     {
         public WarpDriveDevice(WarpDriveDefinition definition, int index) : base(index) => Definition = definition;

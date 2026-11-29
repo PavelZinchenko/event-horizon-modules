@@ -11,12 +11,12 @@ namespace CombatSimulation.Relay
 {
     public enum LinkState { Connecting, Connected, Closed }
 
-    // ITransport over Unity Transport: one remote peer, plain datagrams on the null pipeline. Network N4: the
-    // reliability stays in CombatSimulation.Network, so no Transport pipeline stage is used.
+    // ITransport over Unity Transport: one remote peer, plain datagrams on the null pipeline. The reliability stays in
+    // CombatSimulation.Network, so no Transport pipeline stage is used.
     // One thread at a time. Call order per loop: Update, then the PeerConnection, then Flush.
-    // Phase 7, step 5: the session thread may own it. Unity allows Allocator.Temp only on the main thread and in jobs,
-    // and BeginSend allocates with it, so TrySend queues the datagram and a job sends the queue in Update and Flush.
-    // The driver is created from persistent settings for the same reason.
+    // The session thread may own it. Unity allows Allocator.Temp only on the main thread and in jobs, and BeginSend
+    // allocates with it, so TrySend queues the datagram and a job sends the queue in Update and Flush. The driver is
+    // created from persistent settings for the same reason.
     public sealed class RelayTransport : IPumpedTransport, IDisposable
     {
         // Datagrams that Update received and TryReceive has not taken yet. A full queue drops new datagrams;
@@ -66,8 +66,8 @@ namespace CombatSimulation.Relay
             return settings;
         }
 
-        // Phase 7, step 8 (Q4): a guest gives up connecting after about LinkTimeoutMilliseconds, and Transport closes a link
-        // without any packet for as long. Transport defaults are 60 attempts and 30 s.
+        // A guest gives up connecting after about LinkTimeoutMilliseconds, and Transport closes a link without any
+        // packet for as long. Transport defaults are 60 attempts and 30 s.
         private static NetworkSettings Settings()
         {
             var settings = new NetworkSettings(Allocator.Persistent);

@@ -5,8 +5,8 @@ using Object = UnityEngine.Object;
 
 namespace CombatView
 {
-    // Copied from legacy Combat.Services.MaterialCache (migration phase 5b, step 4), without the MonoBehaviour: one
-    // material per hue and saturation pair, shared by every ship and turret of that colour.
+    // Copied from legacy Combat.Services.MaterialCache, without the MonoBehaviour: one material per hue and saturation
+    // pair, shared by every ship and turret of that colour.
     public sealed class HsvMaterials : IDisposable
     {
         public HsvMaterials(Material defaultMaterial, Material hsvMaterial)

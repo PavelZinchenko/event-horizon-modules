@@ -4,8 +4,8 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // One asteroid of the battle setup (phase 5, step 14; legacy SpaceObjectFactory.CreateAsteroid). The adapter draws
-    // the values from the battle seed and the star level; the core holds no asteroid rule of its own (owner question 3).
+    // One asteroid of the battle setup (legacy SpaceObjectFactory.CreateAsteroid). The adapter draws the values from
+    // the battle seed and the star level; the core holds no asteroid rule of its own.
     public sealed class AsteroidSetup
     {
         // Legacy Asteroid prefab: angular drag 0.02, linear drag 0.
@@ -59,7 +59,7 @@ namespace CombatSimulation.Core
         public BodyId Body;
         public ShapeId Shape;
 
-        // A local owner: a battle with asteroids has no remote owner (owner question 2).
+        // A local owner: a battle with asteroids has no remote owner.
         public int Owner;
         public float HitPoints;
 
@@ -67,7 +67,7 @@ namespace CombatSimulation.Core
         public float Damage;
         public bool PendingDeath;
 
-        // Step 6f-f: None when a black hole devoured it; the view plays no explosion.
+        // None when a black hole devoured it; the view plays no explosion.
         public DeathEffect DeathEffect;
 
         // ModeContext.VanishAsteroid: it leaves at stage 12 without dying.
@@ -113,10 +113,10 @@ namespace CombatSimulation.Core
         }
     }
 
-    // Phase 5, step 14 (H10; legacy Asteroid). The battle creates the setup's asteroids before tick 0. An asteroid takes the
-    // total damage of every hit without resistance and the push of a projectile or a gravity wave; no other effect acts
-    // on it. It dies below 0 hit points. It rams hostile ships, drones and tail segments with its own multiplier
-    // (RammingTracker). A mode can spawn and vanish asteroids during the battle (common level mode, decision 2).
+    // Legacy Asteroid. The battle creates the setup's asteroids before tick 0. An asteroid takes the total damage of
+    // every hit without resistance and the push of a projectile or a gravity wave; no other effect acts on it. It dies
+    // below 0 hit points. It rams hostile ships, drones and tail segments with its own multiplier (RammingTracker). A
+    // mode can spawn and vanish asteroids during the battle.
     internal sealed class Asteroids
     {
         public Asteroids(BattleWorld world) => _world = world;

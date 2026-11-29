@@ -81,8 +81,8 @@ namespace CombatSimulation.Ai
         public float ActivationTime { get; }
     }
 
-    // A drone bay (legacy IDroneBay) or a clonning center (phase 5, step 7c): its control bit and whether its key binding
-    // makes it automatic.
+    // A drone bay (legacy IDroneBay) or a clonning center: its control bit and whether its key binding makes it
+    // automatic.
     public sealed class AiDroneBay
     {
         public AiDroneBay(int deviceIndex, bool isAutomatic)
@@ -95,8 +95,8 @@ namespace CombatSimulation.Ai
         public bool IsAutomatic { get; }
     }
 
-    // The ship facts of the AI side table (AI data, gaps 2 and 3). Step 6 holds what the requirement check reads; step 7b
-    // adds what other ships' nodes read about this ship as a target. Inert devices are absent (D6).
+    // The ship facts of the AI side table: what the requirement check reads, and what other ships' nodes read about
+    // this ship as a target. Inert devices are absent.
     public sealed class AiShipProfile
     {
         public AiShipProfile(IReadOnlyList<AiWeapon> weapons, IReadOnlyList<AiDevice> devices,
@@ -160,14 +160,13 @@ namespace CombatSimulation.Ai
         // Legacy Body.Scale: the enemy search measures distance and size with it, not with the hull radius.
         public float ModelScale { get; }
 
-        // Legacy Features.ChanceToAvoidDrone, a fraction: the drone camouflage Power (phase 5, step 9a).
+        // Legacy Features.ChanceToAvoidDrone, a fraction: the drone camouflage Power.
         public float ChanceToAvoidDrone { get; }
 
         // Legacy RequirementChecker HasEngine and NodeBuilder.CanMove.
         public bool HasEngine => !IsStarbase && EnginePower > MinEnginePower && TurnRate > MinEnginePower;
 
-        // The target facts of every decoy (phase 5, step 10c): legacy Decoy has no stats, engine or weapons, and its
-        // Body.Scale is 0.5.
+        // The target facts of every decoy: legacy Decoy has no stats, engine or weapons, and its Body.Scale is 0.5.
         public static readonly AiShipProfile Decoy = new AiShipProfile(null, null, null, false, false, default, 0f, 0f, 0f,
             0f, 0f, DecoyDefinition.Size, 0f);
 

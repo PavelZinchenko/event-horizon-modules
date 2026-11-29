@@ -3,8 +3,7 @@ using UnityEngine;
 
 namespace CombatView
 {
-    // The legacy BulletTriggerCondition of a sound or effect trigger (migration phase 5b, step 6), without Undefined and
-    // OutOfAmmo.
+    // The legacy BulletTriggerCondition of a sound or effect trigger, without Undefined and OutOfAmmo.
     public enum BulletSfxCondition : byte
     {
         Created,
@@ -16,10 +15,10 @@ namespace CombatView
         Cooldown,
     }
 
-    // One sound or effect trigger of a bullet definition (migration phase 5b, step 6) as plain data: a legacy
-    // BulletTrigger_PlaySfx or BulletTrigger_SpawnStaticSfx, or the sound of a SpawnBullet trigger that the core runs.
-    // The adapter resolves the clip and the record, and applies the trigger's colour mode to the bullet colour. Size is
-    // the trigger size, 1 when unset.
+    // One sound or effect trigger of a bullet definition as plain data: a legacy BulletTrigger_PlaySfx or
+    // BulletTrigger_SpawnStaticSfx, or the sound of a SpawnBullet trigger that the core runs. The adapter resolves the
+    // clip and the record, and applies the trigger's colour mode to the bullet colour. Size is the trigger size, 1 when
+    // unset.
     public sealed class BulletSfx
     {
         public BulletSfx(BulletSfxCondition condition, SoundClip sound, EffectRecord effect, Color color, float size,

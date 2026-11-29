@@ -15,8 +15,8 @@ namespace CombatSimulation.Runtime
         public readonly ulong SearchTurretSystems;
         public readonly bool SelfDestruct;
 
-        // One-shot ship commands (phase 4, step 7e). The runner submits them for the pilot's own ship; their effects
-        // reach a peer as owner operations, never through the input stream.
+        // One-shot ship commands. The runner submits them for the pilot's own ship; their effects reach a peer as owner
+        // operations, never through the input stream.
         public readonly bool Vanish;
         public readonly bool ChangesAllegiance;
         public readonly Allegiance Allegiance;
@@ -67,7 +67,7 @@ namespace CombatSimulation.Runtime
             Period = period;
         }
 
-        // Owner defaults (Q9).
+        // Default schedules.
         public static PilotSchedule Ship => new PilotSchedule(2, 1);
         public static PilotSchedule Drone => new PilotSchedule(2, 2);
         public static PilotSchedule PlayerShip => new PilotSchedule(1, 1);

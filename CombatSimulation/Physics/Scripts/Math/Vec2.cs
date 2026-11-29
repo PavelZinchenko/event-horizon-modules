@@ -8,7 +8,7 @@ namespace CombatSimulation.Physics
     // Small methods and constructors of Vec2, Rot and Pose are AggressiveInlining. IL2CPP splits a large assembly into
     // several C++ files, and clang does not inline across them. Without the attribute IL2CPP only inlines a call when
     // both sides land in one file, so any growth of the library can turn every operator in the solver into a call
-    // (R1, P2-4: step 0.46 → 0.68 ms). With it, IL2CPP copies the body into each file.
+    // (R1: step 0.46 → 0.68 ms). With it, IL2CPP copies the body into each file.
     public struct Vec2 : IEquatable<Vec2>
     {
         public float X;

@@ -7,7 +7,7 @@ using NUnit.Framework;
 namespace CombatSimulation.Core.Tests
 {
     // Phase 5, step 9b: legacy StealthDevice (Stealth and SuperStealth), the end rules, the cooldown rule (owner
-    // question 5) and the owner records (H8). Rows: TODO/battle_simulator_phase5.md, "Statuses (9)".
+    // question 5) and the owner records (H8). Rows: docs/combat_simulator/core_devices.md, "Device examples".
     public class StealthTests
     {
         private const float Tolerance = 1e-3f;

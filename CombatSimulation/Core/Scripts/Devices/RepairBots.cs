@@ -144,13 +144,13 @@ namespace CombatSimulation.Core
         public void Resolve(in ContactCandidate hit, RepairBot bot)
         {
             var bulletHit = _world.Bullets.TryGet(hit.AttackerHandle, out var index);
-            // A bullet, a ship or an asteroid that rams (phase 5, step 14).
+            // A bullet, a ship or an asteroid that rams.
             var owner = _world.EntityOwner(hit.AttackerHandle);
             var deviceIndex = bulletHit ? _world.Bullets[index].DeviceIndex : hit.PointDefense?.Index ?? -1;
             var perTick = !bulletHit || (_world.Bullets[index].IsBeam
                 ? _world.Bullets[index].BeamDefinition.Impact == BulletImpact.OverTime
                 : _world.Bullets[index].Definition.Impact == BulletImpact.OverTime);
-            // A gravity wave's push comes with its contact (phase 5, step 11c).
+            // A gravity wave's push comes with its contact.
             var impulse = hit.Impulse;
             if (bulletHit && !_world.Bullets[index].IsBeam)
             {
@@ -260,7 +260,7 @@ namespace CombatSimulation.Core
                 if (reason == RemovalReason.Death) device.RespawnTick = tick + 1 + device.Definition.RespawnTicks;
             }
             _battle.CaptureRemoval(bot.Id, bot.Owner, reason, effect: effect);
-            // Phase 5b, step 7b: the view's removal event, before the body goes.
+            // The view's removal event, before the body goes.
             _world.AddAuxiliaryRemoval(bot.Id, bot.Owner, bot.ShipId, _world.Physics.GetPosition(bot.Body), reason, effect);
             _world.Shapes.Release(bot.Shape);
             _battle.ForgetContacts(bot.Id);
@@ -270,7 +270,7 @@ namespace CombatSimulation.Core
             _free.Push(bot.Handle.Index);
         }
 
-        // Step 6f-f: the bots that leave with the ship take its death effect.
+        // The bots that leave with the ship take its death effect.
         public void RemoveShip(ShipEntity ship, RemovalReason reason, DeathEffect effect = DeathEffect.Normal)
         {
             for (var i = 0; i < _items.Count; ++i)

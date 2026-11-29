@@ -4,8 +4,8 @@ using UnityEngine;
 
 namespace CombatView.Effects
 {
-    // The element types of a visual effect record (migration phase 5b, step 3): the database VisualEffectType in the
-    // same order, plus Laser (owner question 10), which the database gets in step 7. The adapter converts the values.
+    // The element types of a visual effect record: the database VisualEffectType in the same order, with Laser. The
+    // adapter converts the values.
     public enum EffectKind : byte
     {
         Flash,

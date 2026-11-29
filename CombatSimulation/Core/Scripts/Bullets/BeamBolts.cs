@@ -4,11 +4,11 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // Beam bolts (phase 5, step 4e; legacy MovingBeamController and RayCastCollider). A bolt is a projectile whose body
-    // touches nothing: stage 4 launches it when its ray has grown, stage 6 casts its ray on the poses at the start of the
-    // step, stage 8 adds the contacts and stage 9 shortens the view of a ray that stopped at a hit. Its contacts are
-    // projectile contacts (BulletSweep, time 0): a FirstTarget bolt stops at its first valid hit and runs its Hit
-    // triggers, an AllTargets bolt hits each unit once when the unit enters its ray, an OverTime bolt hits every tick.
+    // Beam bolts (legacy MovingBeamController and RayCastCollider). A bolt is a projectile whose body touches nothing:
+    // stage 4 launches it when its ray has grown, stage 6 casts its ray on the poses at the start of the step, stage 8
+    // adds the contacts and stage 9 shortens the view of a ray that stopped at a hit. Its contacts are projectile
+    // contacts (BulletSweep, time 0): a FirstTarget bolt stops at its first valid hit and runs its Hit triggers, an
+    // AllTargets bolt hits each unit once when the unit enters its ray, an OverTime bolt hits every tick.
     internal sealed class BeamBolts
     {
         // Legacy MovingBeamController: the bolt starts with the parent velocity only (its Initial state cancels the

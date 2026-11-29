@@ -3,8 +3,8 @@ using CombatView.Effects;
 
 namespace CombatView.Views
 {
-    // Copied from legacy Combat.Component.View.RollingSpriteView (migration phase 5b, step 5): the spark and mine
-    // sprites turn, and the spark shrinks with its life.
+    // Copied from legacy Combat.Component.View.RollingSpriteView: the spark and mine sprites turn, and the spark
+    // shrinks with its life.
     public class RollingSpriteView : SpriteView
     {
         [SerializeField] private float _rotationSpeed = 1.0f;

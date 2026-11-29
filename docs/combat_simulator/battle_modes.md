@@ -42,7 +42,7 @@ The actions run at once, in call order, before the queued commands. They have no
 | `Respawn(UnitId)` | See "Respawn". |
 | `Retreat`, `Vanish`, `ChangeAllegiance` | As the unit and ship commands. |
 | `DestroyUnit(UnitId)` | Destroys the unit at stage 12, after surrender and kill-all, with reason `ForcedDestruction`. A `Ready` unit gets no entity. |
-| `RemoveUnit(UnitId)` | Removes the unit from the table at stage 12, after the mode's destructions (Frontier `TODO/common_level_mode.md`, decision 1). Its ship vanishes (`Removal`, `Vanish`), then the drone pass removes its drones and clones, and then the unit leaves with a `Removed` transition (status `Destroyed`). A ship that dies in the same tick dies first. A bullet in flight keeps the removed unit's credit, which no snapshot shows. A later tick may add the ID again. |
+| `RemoveUnit(UnitId)` | Removes the unit from the table at stage 12, after the mode's destructions. Its ship vanishes (`Removal`, `Vanish`), then the drone pass removes its drones and clones, and then the unit leaves with a `Removed` transition (status `Destroyed`). A ship that dies in the same tick dies first. A bullet in flight keeps the removed unit's credit, which no snapshot shows. A later tick may add the ID again. |
 | `SpawnAsteroid(AsteroidSetup)` | Adds an asteroid at once and returns its entity ID (decision 2). The ID is new in the battle: the setup's asteroids take the numbers 0 to n − 1, and each spawn takes the next. A free storage entry is reused with a new generation. |
 | `VanishAsteroid(EntityId)` | The asteroid leaves at stage 12 with an `AsteroidRemoval` event whose `RemovalReason` is `Vanish`: the view plays no explosion, and a mode gives no loot. |
 | `VanishBullet(EntityId)` | The bullet or beam leaves at stage 12 with a `Removal` event whose `RemovalReason` is `Disposal`, and runs no triggers: no detonation and no children. Frontier's preparation clears the enemy's bullets with it, as legacy does. |
@@ -52,7 +52,7 @@ The actions run at once, in call order, before the queued commands. They have no
 | `SetCollector(UnitId, PickupCollector)` | What the unit's ship does with pickups: `Collect`, `Attract`, both or `None`. The flags stay through respawns and `ChangeRules` until the mode clears them. |
 | `RestoreDrone(DroneBayKey)` | One drone back in the bay's hangar, when the bay has room. No build cycles: a drone that docks, not a rebuild. False for an unknown unit, a device that is not a drone bay, or a full bay. Frontier's salvage drones dock with it. |
 | `SetVelocity(EntityId, Vec2)` | Sets the ship's linear velocity at once. `BeginTick` runs before the engine and the physics, so the snapshot's velocity is the ship's velocity until this call. A body with a fixed position keeps its zero velocity. |
-| `Teleport(EntityId, Vec2, float)` | Moves the ship at once to the position (torus wrap) and the angle, with its satellites, as a teleporter jump. Its velocity and spin become 0. A `Teleport` event with device index −1 tells the view to snap the ship without a device effect. False for an unknown ship. Frontier's cheater (Frontier `TODO/captain_perks.md`, C11). Main does not call it. |
+| `Teleport(EntityId, Vec2, float)` | Moves the ship at once to the position (torus wrap) and the angle, with its satellites, as a teleporter jump. Its velocity and spin become 0. A `Teleport` event with device index −1 tells the view to snap the ship without a device effect. False for an unknown ship. Frontier's cheater uses it; Main does not call it. |
 | `Drain(UnitId, armorFraction, shieldFraction)` | At stage 10, after the damage: the unit's active ship of a local owner loses the fractions of its maximum armor and shield. No resistance; both delays restart. |
 | `SetNoDamage(UnitId, bool)` | Legacy `NoDamageSystem` (Frontier's preparation ships, the god mode cheat). The unit's ship gets its full armor back at stage 10 after the damage of each tick, so no hit kills it. The hit still counts in the performance and gives damage events; shield and energy change as without it. Drains, `DestroyUnit` and the unit's drones are not covered. The flag stays through respawns and `ChangeRules` until the mode clears it; `UnitState.NoDamage` shows it. |
 | `SetStartEnergy(UnitId, float)` | Each later deployment of the unit starts with this share of its maximum energy (Frontier's arena ships start with none: legacy `CombatantShipSpawner.Settings.NoEnergy`). The missing energy is a spend, so the recharge delay starts. The value stays through respawns and `ChangeRules` until the mode changes it; `UnitState.StartEnergy` shows it. A fraction outside 0 to 1 throws. Main does not call it. |
@@ -67,7 +67,7 @@ Rules:
 
 ## Pickups
 
-Frontier's loot (Frontier `TODO/loot.md`, F06). A pickup is a small object that moves, lives for a time, follows a collecting ship and is collected once. The core knows only an opaque `long` reward ID. The mode decides what drops and where; the application turns the reward ID into its item and grants it on the `Collected` removal.
+Frontier's loot. A pickup is a small object that moves, lives for a time, follows a collecting ship and is collected once. The core knows only an opaque `long` reward ID. The mode decides what drops and where; the application turns the reward ID into its item and grants it on the `Collected` removal.
 
 1. **Setup.** `PickupSetup` gives the position, velocity, angle, spin (radians per second), scale, reward ID and lifetime (`DefaultLifetimeTicks` 9000, legacy 180 s). The collection circle has radius scale / 2. The ID takes the next pickup number (`SpawnIdentity.CreatePickup`), so it never repeats in the battle.
 2. **Kinematic.** A pickup has no physics body and no contacts. Nothing pushes it, and it pushes nothing (legacy loot is a body of weight 0.1; owner, 2026-11-23).
@@ -82,7 +82,7 @@ Local battles only: the four actions throw with remote owners (D10). Main uses n
 
 ## Obstacles
 
-Frontier's island (Frontier `TODO/other_modes.md`, O8; legacy `AsteroidPlatform` and `StaticPlatform`). An obstacle is a static outline that blocks some bodies and ignores the rest. The core knows no island rule: the application makes the outline.
+Frontier's island (legacy `AsteroidPlatform` and `StaticPlatform`). An obstacle is a static outline that blocks some bodies and ignores the rest. The core knows no island rule: the application makes the outline.
 
 1. **Setup.** `ObstacleSetup` gives the outline in body units (3 or more points, concave allowed), the position, the angle, the allegiance, the mass, the ramming multiplier and an opaque tag. The constructor splits the outline with `ConvexDecomposition`, so an invalid outline throws. The ID takes the next obstacle number (`SpawnIdentity.CreateObstacle`).
 2. **Body.** One body with `FixedPosition | FixedRotation` and one shape for each convex part. It never moves and takes no damage, push or effect.
@@ -182,7 +182,7 @@ The change kept the scripted battle log and its SHA-256, and every engine-free t
 6. Only one unit is `Deciding` at a time. The mode answers with `AddLife` (the unit respawns in the next `BeginTick`) or `Decline` (`Out`). A unit with a life respawns while another one decides.
 7. The helper never ends the battle. The mode reads `Status` and sets its result.
 8. Events: the changed code with the unit ID (`Value0`) and the lives left (`Value1`), when they changed in the call; the decision code with the unit ID and the deaths.
-9. `Spare(unit)` before `EndTick`: the unit's death in this tick spends no life, counts no death and starts no delay. The unit stays `Alive`, and the mode deploys it again itself. `EndTick` clears the flag. Frontier's cheater uses it for the extra life (Frontier `TODO/captain_perks.md`, C14).
+9. `Spare(unit)` before `EndTick`: the unit's death in this tick spends no life, counts no death and starts no delay. The unit stays `Alive`, and the mode deploys it again itself. `EndTick` clears the flag. Frontier's cheater uses it for the extra life.
 
 The game computes `AskForMore` (in Frontier from `IAP_DISABLED`, the level loot and the tutorial), the prices and the windows. `LivesTests` covers it.
 

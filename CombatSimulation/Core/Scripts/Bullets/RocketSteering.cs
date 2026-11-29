@@ -3,9 +3,9 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // Legacy RocketController (phase 5, step 4a), at stage 4 of every tick after the spawn tick: thrust toward
-    // max(forward speed, Speed) along the heading. The thrust has full size until the velocity matches, so it also
-    // removes the sideways speed, and the forward speed can end up to one tick of thrust above Speed (legacy).
+    // Legacy RocketController, at stage 4 of every tick after the spawn tick: thrust toward max(forward speed, Speed)
+    // along the heading. The thrust has full size until the velocity matches, so it also removes the sideways speed,
+    // and the forward speed can end up to one tick of thrust above Speed (legacy).
     internal static class RocketSteering
     {
         // Unity's Vector2.normalized returns zero below this length.
@@ -29,7 +29,7 @@ namespace CombatSimulation.Core
 
         // A late spawn (a remote record): the projectile's position and velocity at the start of the present tick. A
         // late record applies at stage 1, so stage 4 of the present tick still thrusts the rocket or launches the beam
-        // bolt (phase 5, step 4e); stage 4 first acts in the tick after the spawn tick.
+        // bolt; stage 4 first acts in the tick after the spawn tick.
         public static void Advance(Torus torus, BulletDefinition definition, float speedScale, float angle,
             long spawnTick, long tick, ref Vec2 position, ref Vec2 velocity)
         {

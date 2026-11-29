@@ -9,8 +9,8 @@ using UnityEngine;
 
 namespace Combat.Integration.Core
 {
-    // The sounds and effects of a ship's weapons, devices and drone bays (migration phase 5b, step 7a), by the rules of
-    // legacy WeaponFactory, DeviceFactory and DroneBayFactory. Built once per ship definition with its look.
+    // The sounds and effects of a ship's weapons, devices and drone bays, by the rules of legacy WeaponFactory,
+    // DeviceFactory and DroneBayFactory. Built once per ship definition with its look.
     public sealed class CoreDeviceLooks
     {
         public CoreDeviceLooks(CoreVisualEffects effects, CoreSoundOutput sounds)
@@ -153,7 +153,7 @@ namespace Combat.Integration.Core
             Lifetime = MinFlashTime,
         };
 
-        // Legacy EffectFactory loads Combat/Effects/<name>; the new prefabs keep the names (owner question 1 (a)).
+        // Legacy EffectFactory loads Combat/Effects/<name>; the new prefabs keep the names.
         private static string EffectName(PrefabId id)
         {
             if (!id)

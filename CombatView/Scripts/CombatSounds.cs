@@ -4,9 +4,8 @@ using UnityEngine;
 
 namespace CombatView
 {
-    // The sound output of the combat scene (migration phase 5b, owner question 12 (a)): the adapter implements it on
-    // ISoundPlayer, so this module needs no database types. Sound ID 0 is an anonymous sound. Every sound plays at one
-    // volume, wherever it happens, as in legacy.
+    // The sound output of the combat scene: the adapter implements it on ISoundPlayer, so this module needs no database
+    // types. Sound ID 0 is an anonymous sound. Every sound plays at one volume, wherever it happens, as in legacy.
     public interface ISoundOutput
     {
         void Play(AudioClip clip, int soundId, bool loop);

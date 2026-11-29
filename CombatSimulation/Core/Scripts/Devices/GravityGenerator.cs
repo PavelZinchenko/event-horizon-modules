@@ -4,12 +4,12 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // Legacy GravityGenerator (DeviceClass.GravityGenerator; phase 5, step 11c). A held bit with the cooldown passed and
-    // the energy cost in store spends the cost and starts a gravity wave at the ship centre; the cooldown runs from the
-    // use. The wave is a device effect, not a bullet (owner decision 5): for WaveTicks ticks a circle of Range at the use
-    // point finds the units, each once per use. It destroys bullets and pushes the other units by Power x sqrt(mass) away
-    // from the use point. It skips the own ship, its shields and satellites, its tail, its repair bot and the bullets
-    // attached to it (owner decision 4).
+    // Legacy GravityGenerator (DeviceClass.GravityGenerator). A held bit with the cooldown passed and the energy cost
+    // in store spends the cost and starts a gravity wave at the ship centre; the cooldown runs from the use. The wave
+    // is a device effect, not a bullet: for WaveTicks ticks a circle of Range at the use point finds the units, each
+    // once per use. It destroys bullets and pushes the other units by Power x sqrt(mass) away from the use point. It
+    // skips the own ship, its shields and satellites, its tail, its repair bot and the bullets attached to it
+    // (docs/combat_simulator/behaviour_changes.md, "Gravity bomb targets").
     public sealed class GravityGeneratorDefinition : DeviceDefinition
     {
         // Legacy CreateGravityBomb: the bomb lives 0.5 s whatever the record says.

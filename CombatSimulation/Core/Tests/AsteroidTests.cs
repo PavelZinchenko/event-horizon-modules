@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 14 (H10): legacy asteroids as core bodies (TODO/battle_simulator_phase5_part2.md, "Asteroids (14, M4)",
+    // Phase 5, step 14 (H10): legacy asteroids as core bodies (docs/combat_simulator/core_devices.md, "Asteroids",
     // examples). Slot 1 waits at (50, 50) facing +x, slot 101 far away at (150, 150), unless a test moves them.
     public class AsteroidTests
     {

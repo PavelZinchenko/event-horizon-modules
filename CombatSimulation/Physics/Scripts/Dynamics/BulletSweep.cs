@@ -2,26 +2,26 @@ using System;
 
 namespace CombatSimulation.Physics
 {
-    // Swept bullets (P3, step 5 owner decision 5). After the solver has moved the bodies, each bullet is cast along its
-    // motion relative to each candidate target:
+    // Swept bullets. After the solver has moved the bodies, each bullet is cast along its motion relative to each
+    // candidate target:
     //
     // - against a body: the body keeps its start rotation and moves its centre on a line from the start to the end of
-    //   the step (owner decision 3). A hull tip that turns through the bullet within the step is missed; the bullet is
-    //   then inside the hull at the next step and hits it at fraction 0 there;
+    //   the step. A hull tip that turns through the bullet within the step is missed; the bullet is then inside the
+    //   hull at the next step and hits it at fraction 0 there;
     // - against a bullet: both move on their lines.
     //
     // An attached bullet moves on the line from its pose on the parent's start pose to its pose on the parent's end pose,
     // with the parent's start rotation, and never hits its parent.
     //
     // Targets are de-duplicated per unit: the shapes of one body with the same filter categories (the parts of one
-    // hull) are one target, a shield shape on the same body is another (contact ordering rule 4, investigation 1.5).
+    // hull) are one target, a shield shape on the same body is another (contact ordering).
     public sealed partial class PhysicsWorld
     {
         // Bullet ids in the sweep and query grids; shape ids stay below it.
         private const int BulletFlag = 1 << 30;
 
         // Cast tolerance: the largest gap left at a reported hit, plus the float resolution of the coordinates in the
-        // cast frame. Far below the P3 hit accuracy (point within 1% of a 0.2 radius). A tolerance relative to the
+        // cast frame. Far below the hit accuracy target (point within 1% of a 0.2 radius). A tolerance relative to the
         // bullet size let a large bullet graze a hull within the tolerance and report that graze as its hit, early.
         private const float CastTolerance = 1e-5f;
         private const float CastResolution = 1e-7f;

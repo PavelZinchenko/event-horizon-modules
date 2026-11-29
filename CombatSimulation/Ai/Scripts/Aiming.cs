@@ -154,10 +154,10 @@ namespace CombatSimulation.Ai
         public readonly float AutoAimingAngle;
         public readonly EntityId Target;
 
-        // Legacy FixedPlatform.ActiveTarget of an aiming satellite: the mount has a target but no arc (phase 5, step 12c).
+        // Legacy FixedPlatform.ActiveTarget of an aiming satellite: the mount has a target but no arc.
         public readonly bool HasTarget;
 
-        // The barrel turns with an aiming satellite; MuzzleAngle is its world heading (phase 5, 12c finding 4).
+        // The barrel turns with an aiming satellite; MuzzleAngle is its world heading.
         public readonly bool OnAimingSatellite;
         public readonly float MuzzleAngle;
 
@@ -179,14 +179,14 @@ namespace CombatSimulation.Ai
         }
 
         // Legacy Platform.Body.WorldPosition is the muzzle point, as the core barrel position is. A cooldown of 0 maps a
-        // fire rate of 0 (step 3a, row 3).
+        // fire rate of 0.
         public static WeaponMount Of(in ShipState ship, AiWeapon weapon, BattleSnapshot snapshot)
         {
             var definition = ship.Definition;
             switch (definition.Devices[weapon.DeviceIndex])
             {
                 case CannonDefinition cannon:
-                    // Legacy WeaponInfo.Firerate of a charging weapon: 1 / the charge time (phase 5, step 4f).
+                    // Legacy WeaponInfo.Firerate of a charging weapon: 1 / the charge time.
                     return Create(ship, cannon.BarrelIndex, cannon.Bullet.Speed,
                         cannon.Bullet.ParentVelocityEffect, cannon.EnergyCost,
                         FireRateOf(cannon.Mode == CannonMode.Charging ? cannon.ChargeTime : cannon.Cooldown), snapshot);
@@ -399,9 +399,9 @@ namespace CombatSimulation.Ai
             return context.Distance(context.Ship, enemy) > 5 + profile.ModelScale;
         }
 
-        // Legacy WeaponWrapperExtensions.IsReadyToFire on the device state (step 3b). A charging weapon needs a full
-        // charge (phase 5, step 4f). A harpoon with a hook out is maintained by HoldHarpoon. A weapon on a destroyed
-        // satellite is not ready (Frontier SatellitePlatform.IsActive).
+        // Legacy WeaponWrapperExtensions.IsReadyToFire on the device state. A charging weapon needs a full charge. A
+        // harpoon with a hook out is maintained by HoldHarpoon. A weapon on a destroyed satellite is not ready
+        // (Frontier SatellitePlatform.IsActive).
         public static bool IsReadyToFire(AiContext context, AiWeapon weapon)
         {
             var device = context.DeviceOf(weapon.DeviceIndex);
@@ -461,9 +461,9 @@ namespace CombatSimulation.Ai
                 aiming.ReadyToFire = false;
             else
             {
-                // Redesign (owner, 2026-11-07; 12c finding 4): an aiming satellite that holds this enemy fires when its
-                // muzzle points at the aim point. Legacy compares the ship heading, so the satellite fired only when the
-                // ship faced the enemy.
+                // Differs from legacy on purpose (docs/combat_simulator/behaviour_changes.md): an aiming satellite that
+                // holds this enemy fires when its muzzle points at the aim point. Legacy compares the ship heading, so
+                // the satellite fired only when the ship faced the enemy.
                 var delta = mount.OnAimingSatellite && mount.Target == enemy.Id
                     ? Math.Abs(LegacyMath.DeltaAngle(LegacyMath.Angle(aiming.Position - mount.Position), mount.MuzzleAngle))
                     : Math.Abs(LegacyMath.DeltaAngle(aiming.Angle.Value, context.Ship.Angle));

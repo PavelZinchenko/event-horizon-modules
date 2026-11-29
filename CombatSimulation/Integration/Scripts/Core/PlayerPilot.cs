@@ -4,10 +4,9 @@ using CombatSimulation.Runtime;
 
 namespace Combat.Integration.Core
 {
-    // The pilot of one player ship deployment (migration phase 3c, step 5). Input and the HUD write the sink;
-    // each tick the pilot submits the stored values. A new deployment gets a new pilot, so it starts with empty controls.
-    // In an online duel the session thread calls Think while the main thread writes the sink (phase 7, step 6), so the
-    // stored values sit behind a lock.
+    // The pilot of one player ship deployment. Input and the HUD write the sink; each tick the pilot submits the stored
+    // values. A new deployment gets a new pilot, so it starts with empty controls. In an online duel the session thread
+    // calls Think while the main thread writes the sink, so the stored values sit behind a lock.
     public sealed class PlayerPilot : IPilot, IShipCommandSink
     {
         public PlayerPilot(CoreAutoActivation autoActivation) => _autoActivation = autoActivation;

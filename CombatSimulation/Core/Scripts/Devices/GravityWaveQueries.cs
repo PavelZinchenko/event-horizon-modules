@@ -4,8 +4,8 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // Phase 5, step 11c. Stage 6: each running gravity wave finds the units in its circle, as the point-defense query does,
-    // and adds one contact per unit that it has not touched in this use. Stage 9 destroys a bullet and pushes the rest.
+    // Stage 6: each running gravity wave finds the units in its circle, as the point-defense query does, and adds one
+    // contact per unit that it has not touched in this use. Stage 9 destroys a bullet and pushes the rest.
     internal sealed class GravityWaveQueries
     {
         public void Run(Battle battle)
@@ -58,9 +58,9 @@ namespace CombatSimulation.Core
                     continue;
                 }
 
-                // Legacy shield units drop the push (10d finding 3). An energy shield takes the hull's contacts, so its
-                // ship is not pushed; a frontal shield leaves them, so its hull is. One contact per unit, also with
-                // several hull parts or torus images.
+                // Legacy shield units drop the push. An energy shield takes the hull's contacts, so its ship is not
+                // pushed; a frontal shield leaves them, so its hull is. One contact per unit, also with several hull
+                // parts or torus images.
                 if (!battle.Shapes.TryGet(target.Shape, out var shape) || shape.Priority == ShapeHitPriority.Shield ||
                     shape.OwnerId == ship.Id || device.HasTouched(shape.OwnerId) || _units.Contains(shape.OwnerId)) continue;
                 BodyId body;

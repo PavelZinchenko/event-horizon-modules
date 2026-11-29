@@ -3,10 +3,11 @@ using UnityEngine;
 
 namespace CombatView.Views
 {
-    // The core black hole (step 6f-e, TODO/black_hole.md): a quad with the procedural horizon shader replaces the
-    // particles of the legacy WormHole prefab. The growth is legacy ParticleSystemView's: the hole grows in after its
-    // spawn and shrinks with its life. The ring takes the look's colour through a property block, so the instances share
-    // the prefab material. The renderer bends the background around it by LensRadius and LensStrength.
+    // The core black hole (docs/combat_simulator/core_weapons.md, "Black hole pull"): a quad with the procedural
+    // horizon shader replaces the particles of the legacy WormHole prefab. The growth is legacy ParticleSystemView's:
+    // the hole grows in after its spawn and shrinks with its life. The ring takes the look's colour through a property
+    // block, so the instances share the prefab material. The renderer bends the background around it by LensRadius and
+    // LensStrength.
     // The BulletPrefab record replaces the defaults: Size the lens radius, Deformation the lens strength, Margins the
     // horizon radius (the mapper's collider radius). A Size at the database minimum (0.01, an unset field) or a
     // Deformation of 0 keeps the prefab's value.
@@ -25,8 +26,8 @@ namespace CombatView.Views
         [SerializeField] private float _lensRadius = 1f;
         [Range(0f, 1f)][SerializeField] private float _lensStrength = 0.4f;
 
-        // Step 6f-f: the seconds in which what the hole sucks in shrinks into it (DevourEffects), and the seconds of the
-        // collapse after its removal.
+        // The seconds in which what the hole sucks in shrinks into it (DevourEffects), and the seconds of the collapse
+        // after its removal.
         [SerializeField] private float _devourTime = 0.4f;
         [SerializeField] private float _collapseTime = 0.5f;
 
@@ -38,8 +39,8 @@ namespace CombatView.Views
         public float LensStrength => _lensStrength;
         public float DevourTime => _devourTime;
 
-        // Step 6f-f: after the hole's removal the renderer keeps the view at its last pose. It waits while something still
-        // shrinks into the hole, then starts the collapse: the growth falls from its value to 0, slowly at first.
+        // After the hole's removal the renderer keeps the view at its last pose. It waits while something still shrinks
+        // into the hole, then starts the collapse: the growth falls from its value to 0, slowly at first.
         public void StartCollapse()
         {
             if (_collapse >= 0f)

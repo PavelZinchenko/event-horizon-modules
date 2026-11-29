@@ -19,12 +19,12 @@ using PlayerInputSignal = Combat.Ai.PlayerInputSignal;
 
 namespace Combat.Integration.Core
 {
-    // The mode-neutral part of a scene on the shared combat core (Main's exploration plan, E1): the frame loop, the
-    // renderer, entity IDs, ship views, controls, sounds, broadcasts, camera and asteroids. A mode adapter on top of it
-    // owns the units and the rules: it builds the battle, then calls Initialize.
-    // Phase 9, step 2 (S4): moved from Main, so both games share it. Four seams carry the game's own types: the mapper's
-    // looks (ICoreLookSource), the player pilots (IPlayerPilots), the snapshots (IBattleSource) and the camera rule
-    // (ICameraFraming). Main keeps the planet and the effect preview, through RenderMode and DisposeMode.
+    // The mode-neutral part of a scene on the shared combat core: the frame loop, the renderer, entity IDs, ship views,
+    // controls, sounds, broadcasts, camera and asteroids. A mode adapter on top of it owns the units and the rules: it
+    // builds the battle, then calls Initialize.
+    // Both games share it. Four seams carry the game's own types: the mapper's looks (ICoreLookSource), the player
+    // pilots (IPlayerPilots), the snapshots (IBattleSource) and the camera rule (ICameraFraming). Main keeps the planet
+    // and the effect preview, through RenderMode and DisposeMode.
     // A local battle (LocalBattleSource) steps here, and the BattleRunner is the authority: commands go to it, and the
     // projection only copies its snapshots. A remote battle (Main's online duel) hands over the copies of another thread
     // through the same handling, oldest first.
@@ -61,7 +61,7 @@ namespace Combat.Integration.Core
 
             var resourceLocator = _resourceLocator;
             var bulletSprite = resourceLocator.GetSprite(new SpriteId(BulletSpriteName, SpriteId.Type.Ammunition));
-            // Only the font of the legacy text effect prefab is used; the text view is built in code (step 7f).
+            // Only the font of the legacy text effect prefab is used; the text view is built in code.
             var textFont = Resources.Load<TextMesh>(TextEffectPrefab)?.font;
             var sounds = new CoreSoundOutput(_soundPlayer, resourceLocator);
             Sounds = sounds;
@@ -69,8 +69,8 @@ namespace Combat.Integration.Core
             {
                 ViewerSide = source.LocalSide,
                 SmoothCorrections = source.IsRemote,
-                // Phase 5b, step 4: the legacy combat Settings clips (a loop, as legacy SoundLoopEffect plays it) and the
-                // satellite's hard-coded explosion. Step 8: the asteroid's.
+                // The legacy combat Settings clips (a loop, as legacy SoundLoopEffect plays it), and the hard-coded
+                // explosions of the satellite and the asteroid.
                 RetreatSound = new SoundClip(resourceLocator.GetAudioClip(new AudioClipId(RetreatSoundName)), true),
                 WarpSound = sounds.Resolve(new AudioClipId(WarpSoundName)),
                 DroneExplosionSound = sounds.Resolve(new AudioClipId(DroneExplosionSoundName)),
@@ -93,8 +93,8 @@ namespace Combat.Integration.Core
 
         #region IShipViews
 
-        // Exploration plan, E2: each new ship view, in the tick's event handling. A view that vanishes and returns is a
-        // new view with a new ID.
+        // Each new ship view, in the tick's event handling. A view that vanishes and returns is a new view with a new
+        // ID.
         public event Action<EntityId, CombatSide> ShipAdded;
 
         public bool TryGetShip(EntityId id, out IShipView ship)
@@ -105,8 +105,8 @@ namespace Combat.Integration.Core
         }
 
         // Camera framing by the game's rule (ICameraFraming). Drawn positions are continuous across the wrap, so the
-        // camera never jumps at the map edge. Phase 5b, step 3: the effects' camera shake moves the rect, as legacy
-        // Scene.ViewRect. Empty before Initialize: Frontier's level host starts its battle at the first rules.
+        // camera never jumps at the map edge. The effects' camera shake moves the rect, as legacy Scene.ViewRect. Empty
+        // before Initialize: Frontier's level host starts its battle at the first rules.
         public Rect CameraRect
         {
             get
@@ -162,7 +162,7 @@ namespace Combat.Integration.Core
                 OnCompleted(snapshot.Result);
         }
 
-        // Phase 7, step 8: the battle freezes, then exits as after a result.
+        // The battle freezes, then exits as after a result.
         void IBattleSink.EndWithoutResult()
         {
             if (_exitDelay < 0f)
@@ -262,8 +262,8 @@ namespace Combat.Integration.Core
         // False after the result and after disposal: no deployment, mode command or timer.
         protected bool IsRunning => _source != null && _source.IsRunning;
 
-        // The battle steps and the player flies. A local battle also steps after its result (phase 2b, D12); a remote one
-        // stops at its result.
+        // The battle steps and the player flies. A local battle also steps after its result; a remote one stops at its
+        // result.
         protected bool IsStepping => _source != null && _source.IsStepping;
 
         // The tick that the next command targets.
@@ -288,7 +288,7 @@ namespace Combat.Integration.Core
         // One local tick out of the frame loop (a surrender's result in the same frame). Nothing with a remote source.
         protected void Step() => (_source as LocalBattleSource)?.Step(this, _playerInput);
 
-        // M1 check: the console lists the inert devices (D1) once per battle, by mapped ship or drone.
+        // The console lists the inert devices once per battle, by mapped ship or drone.
         protected void LogInertDevices(ICoreLookSource mapper)
         {
             var report = new System.Text.StringBuilder();
@@ -305,7 +305,7 @@ namespace Combat.Integration.Core
             }
 
             if (count > 0)
-                Debug.Log($"{GetType().Name}: {count} inert devices (phase 5 or step 4).\n{report}");
+                Debug.Log($"{GetType().Name}: {count} inert devices.\n{report}");
         }
 
         // Also after the stepping stops (a remote result, disposal), so the last frame stays on screen.
@@ -415,9 +415,9 @@ namespace Combat.Integration.Core
             ShipAdded?.Invoke(id, side);
         }
 
-        // The looks of the mapper's worm tails and repair bots. Main's exploration plan, step 8: the exploration content
-        // maps a ship when it first spawns, so each ship spawn registers the looks that the mapper added since. The
-        // mapper's dictionaries only grow.
+        // The looks of the mapper's worm tails and repair bots. The exploration content maps a ship when it first
+        // spawns, so each ship spawn registers the looks that the mapper added since. The mapper's dictionaries only
+        // grow.
         private void RegisterMappedLooks()
         {
             if (_mapper.SegmentSources.Count != _segmentLookCount)
@@ -437,7 +437,7 @@ namespace Combat.Integration.Core
             }
         }
 
-        // The view of every ship of one definition (phase 5b, step 4), built on first use.
+        // The view of every ship of one definition, built on first use.
         private ShipLook GetLook(CoreShipMapping mapping)
         {
             if (_looks.TryGetValue(mapping.Definition, out var look))
@@ -466,15 +466,15 @@ namespace Combat.Integration.Core
                 look.HasShadow = source.HasShadow;
             }
 
-            // Phase 5b, step 7a: the sounds and effects of the weapons, devices and drone bays.
+            // The sounds and effects of the weapons, devices and drone bays.
             look.Devices = _deviceLooks.Create(mapping);
 
             _looks.Add(mapping.Definition, look);
             return look;
         }
 
-        // Phase 5b, step 7a (owner question 8 (b)): a bullet of a weapon's own definition is its shot. A charged copy has
-        // the weapon's definition as its uncharged one; child bullets have definitions of their own.
+        // A bullet of a weapon's own definition is its shot. A charged copy has the weapon's definition as its
+        // uncharged one; child bullets have definitions of their own.
         private void OnBulletSpawned(in BattleEvent item)
         {
             Renderer.AddBullet(item, _bulletVisuals.Get(item));
@@ -483,8 +483,8 @@ namespace Combat.Integration.Core
                 Renderer.AddShot(item.ParentId, device, item.Tick);
         }
 
-        // Legacy Decoy prefab at the body scale, in the device colour (phase 5, step 10c; phase 5b, step 7b). Step 7a:
-        // legacy CreateDecoy's flash at 4 x the decoy size, and the device sound.
+        // Legacy Decoy prefab at the body scale, in the device colour, with legacy CreateDecoy's flash at 4 x the decoy
+        // size and the device sound.
         private void OnDecoySpawned(in BattleEvent item)
         {
             var color = _mapper.DecoyColors.TryGetValue(item.Definition, out var data) ? data.ToUnity() : Color.white;
@@ -492,8 +492,8 @@ namespace Combat.Integration.Core
             Renderer.AddDecoy(item.EntityId, DecoyDefinition.Size, color, sound, 4f * DecoyDefinition.Size, item.Tick);
         }
 
-        // Phase 5b, step 8: legacy AsteroidExplosionAction. Frontier's phase 9: a mode's refill vanishes the extra
-        // asteroids at a stage switch, without an explosion (legacy Vanish).
+        // Legacy AsteroidExplosionAction. A mode's refill (Frontier) vanishes the extra asteroids at a stage switch,
+        // without an explosion (legacy Vanish).
         private void OnAsteroidRemoved(in BattleEvent item)
         {
             if (_asteroids != null && _asteroids.Remove(item.EntityId, out var size) &&
@@ -501,8 +501,8 @@ namespace Combat.Integration.Core
                 Renderer.AddAsteroidExplosion(item.Point, size);
         }
 
-        // Step 6f-f: a black hole's hit always kills an asteroid (step 6f-b), so the asteroid's own view shrinks into the
-        // hole; its removal then finds no view.
+        // A black hole's hit always kills an asteroid, so the asteroid's own view shrinks into the hole; its removal
+        // then finds no view.
         private void OnAsteroidHit(in BattleEvent item)
         {
             if (_asteroids != null && Renderer.IsBlackHole(item.AttackerId) &&
@@ -510,7 +510,7 @@ namespace Combat.Integration.Core
                 Renderer.AddDevoured(root, position, degrees, item.AttackerId);
         }
 
-        // Phase 5b, step 7a: the launch of a drone bay or a clonning center.
+        // The launch of a drone bay or a clonning center.
         private void OnDroneSpawned(in BattleEvent item)
         {
             var mapping = _mapper.Mappings[item.Definition];
@@ -520,7 +520,7 @@ namespace Combat.Integration.Core
                 Renderer.AddLaunch(item.ParentId, item.BayKey.Value.DeviceIndex, item.EntityId);
         }
 
-        // Satellites first: a turret on a satellite rides its view (phase 5, step 12c).
+        // Satellites first: a turret on a satellite rides its view.
         private void AddTurrets(CoreEntityId id, CoreShipMapping mapping)
         {
             foreach (var satellite in mapping.Satellites)
@@ -532,16 +532,16 @@ namespace Combat.Integration.Core
                     _resourceLocator.GetSprite(turret.Image), turret.Size, turret.Color.ToUnity(), turretColor.Hue,
                     turretColor.Saturation);
 
-            // Energy and frontal shields (phase 5, step 10d).
+            // Energy and frontal shields.
             var devices = mapping.Definition.Devices;
             for (var i = 0; i < devices.Count; ++i)
                 if (devices[i] is ShieldDefinition shield)
                     Renderer.AddShield(id, i, GetShieldLook(shield));
         }
 
-        // Phase 5b, step 7b, legacy CustomPrefabLoader: a CircularSpriteObject record sets the EnergyShield prefab's sprite,
-        // a CircularOutlineObject record builds the EnergyShieldOutline ring. Step 7c: a ColliderSpriteObject record sets
-        // the FrontalShield prefab's sprite.
+        // Legacy CustomPrefabLoader: a CircularSpriteObject record sets the EnergyShield prefab's sprite, a
+        // CircularOutlineObject record builds the EnergyShieldOutline ring, and a ColliderSpriteObject record sets the
+        // FrontalShield prefab's sprite.
         private ShieldLook GetShieldLook(ShieldDefinition shield)
         {
             if (_shieldLooks.TryGetValue(shield, out var look) || !_mapper.ShieldLooks.TryGetValue(shield, out var source))
@@ -576,8 +576,7 @@ namespace Combat.Integration.Core
             return look;
         }
 
-        // Phase 5b, step 7b, legacy WormTailSegmentInitializer: a database record sets the WormSegment prefab's sprites and
-        // its joint.
+        // Legacy WormTailSegmentInitializer: a database record sets the WormSegment prefab's sprites and its joint.
         private static SegmentLook SegmentLook(in CoreSegmentSource source, IResourceLocator resourceLocator)
         {
             var record = source.Record;
@@ -592,9 +591,8 @@ namespace Combat.Integration.Core
             };
         }
 
-        // Phase 5b, step 7c: the first Laser element of the repair bot's record. A device without a record (a mod) gets
-        // the legacy Laser effect prefab: its texture, 1 wide, in the device colour; a record without a Laser element
-        // draws no beam.
+        // The first Laser element of the repair bot's record. A device without a record (a mod) gets the legacy Laser
+        // effect prefab: its texture, 1 wide, in the device colour; a record without a Laser element draws no beam.
         private CombatView.Effects.EffectElement RepairBeam(VisualEffect effect)
         {
             if (effect == null)
@@ -672,11 +670,11 @@ namespace Combat.Integration.Core
             _exit();
         }
 
-        // Legacy PlayerInputSignal: the keyboard driver and the HUD fire it in every frame with player input (step 7f).
-        // The flag holds until the end of the frame's steps.
+        // Legacy PlayerInputSignal: the keyboard driver and the HUD fire it in every frame with player input. The flag
+        // holds until the end of the frame's steps.
         private void OnPlayerInput() => _playerInput = true;
 
-        // ShowMessage (step 7e): called inside the step, while the pilots think. Local only (D6).
+        // ShowMessage: called inside the step, while the pilots think. Local only.
         protected void OnBroadcast(CoreEntityId ship, string text, ColorData color) =>
             _broadcasts.Add(new Broadcast(ship, text, color));
 

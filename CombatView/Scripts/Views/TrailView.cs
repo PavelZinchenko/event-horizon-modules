@@ -3,9 +3,9 @@ using CombatView.Effects;
 
 namespace CombatView.Views
 {
-    // Copied from legacy Combat.Component.View.TrailView (migration phase 5b, step 5): the rocket trail. Changes: the
-    // creator sets Pool, as for TrailEffect (legacy injected it); without a pool it draws no trail. The colour goes to
-    // the trail's vertex colours, as in TrailEffect, not to a new material per trail.
+    // Copied from legacy Combat.Component.View.TrailView: the rocket trail. Changes: the creator sets Pool, as for
+    // TrailEffect (legacy injected it); without a pool it draws no trail. The colour goes to the trail's vertex
+    // colours, as in TrailEffect, not to a new material per trail.
     public class TrailView : BaseView
     {
         [SerializeField] private float _duration = 1.0f;

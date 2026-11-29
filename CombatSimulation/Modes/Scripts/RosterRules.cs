@@ -4,8 +4,8 @@ using CombatSimulation.Core;
 
 namespace CombatSimulation.Modes
 {
-    // What the timer does (phase 4, step 8). Draw is the symmetric rule; the others copy legacy TimeOutMode
-    // with its player and enemy reset rules ("Result and timer" in docs/combat_simulator/core.md).
+    // What the timer does. Draw is the symmetric rule; the others copy legacy TimeOutMode with its player and enemy
+    // reset rules ("Result and timer" in docs/combat_simulator/core.md).
     public enum TimerMode : byte
     {
         // Any deployment or removal resets; the limit is a draw.
@@ -90,11 +90,11 @@ namespace CombatSimulation.Modes
 
         // Ticks between the death of a side's last ship and the Elimination result; the alive counts at the end decide,
         // so a winner that dies meanwhile gives a draw. An online duel's last explosion plays before the battle stops
-        // (Frontier TODO/online_duel.md, step 6a). Zero: the result comes in the tick of the death.
+        // (Frontier: 150 ticks). Zero: the result comes in the tick of the death.
         public long EliminationDelayTicks { get; }
 
         // The sides the legacy player rules (the DrainPlayerHp drain, OnlyOneShip) apply to: PlayerSide alone, or
-        // both sides with remote owners (phase 7, Q1). Single-player battles are unchanged.
+        // both sides with remote owners. Single-player battles are unchanged.
         public bool HasPlayerRules(BattleSetup setup, int side) => side == PlayerSide || setup.HasRemoteOwners;
 
         // Each side starts with a unit: the battle ends when a side has none left.

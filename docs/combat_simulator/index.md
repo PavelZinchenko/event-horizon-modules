@@ -4,16 +4,16 @@
 
 ## Status
 
-Status on 2026-11-19:
+Status on 2026-11-29:
 
 | Game | Status |
 | --- | --- |
 | Event Horizon | Quick combat, campaign battles and planet exploration run on the core when `CombatSettings.UseNewCombatSimulator` is true. The flag also shows the online duel, which runs only on the core. The legacy `BattleSimulator` stays the default. |
-| Frontier | The core is present and compiles, and `EngineFree.Tests` passes. The application does not use it: every battle runs on `BattleSimulator`, and Frontier's `CombatSettings` has no `UseNewCombatSimulator` field. The migration plan is in Frontier's `TODO/new_combat_simulator.md`. |
+| Frontier | Every battle mode runs on the core when `CombatSettings.UseNewCombatSimulator` is true or the Editor override is on. The built-in data sets the flag to false. The online duel runs only on the core. The legacy `BattleSimulator` stays the default. |
 
-[Unity integration](unity_integration.md) describes Event Horizon's code. Frontier has no Unity integration for the core yet.
+[Unity integration](unity_integration.md) describes Event Horizon's code. Frontier has its own adapters, modes and ship mapper; the views and the game-neutral integration code are shared.
 
-History in Event Horizon: physics and the phase 2 core (steps 1–11) exist; phase 2 is complete: a scripted battle runs on the core rules without Unity. Migration phase 3c is complete: quick combat runs on the core in a debug scene ([Unity integration](unity_integration.md)). Migration phase 4 is complete (2026-11-01): original ships, ammunition, hulls and behaviour trees run on the core, and campaign battles reach the new scene when `CombatSettings.UseNewCombatSimulator` is true. Core provides the fixed tick loop, spawn identity, the core-owned roster, roster commands, the battle result, the timer, ships with an engine, resources and control frames, the published snapshot and event batch, the contact pipeline with damage and ramming, the bullet store with the cannon, homing missile and beam, point defense, drone bays with persistent inventory, and the per-tick target grid; Runtime runs pilots in locked mode, including drone self-destruct requests. Stage P1 is closed (2026-10-17, with the known limits in [Physics library](physics.md)). It has the stage P1 features: torus broad phase, circles, convex polygons, a soft-step contact solver with speculative contacts, and a free-position query. Stage P2 is closed (2026-10-18, with its known limits): capsules, convex decomposition, compound bodies, whole-body depenetration, inner-edge contacts and the time-of-impact check of speculative contacts. Stage P3 is closed (2026-10-19, with its known limits): collision filters, bullets with swept hits and pass-through, ray casts and circle overlaps. Stage P4 is closed (2026-10-19, with its known limits): hinges, ropes, bullets attached to bodies, group teleport, and contact and joint impulses. The plan and its progress are in `TODO/battle_simulator_implementation.md`; stage results in `TODO/battle_simulator_physics.md`. The findings and decisions are in `TODO/battle_simulator_investigation.md`. The `TODO/` folder is local and is not part of this repository.
+History in Event Horizon: physics and the phase 2 core (steps 1–11) exist; phase 2 is complete: a scripted battle runs on the core rules without Unity. Migration phase 3c is complete: quick combat runs on the core in a debug scene ([Unity integration](unity_integration.md)). Migration phase 4 is complete (2026-11-01): original ships, ammunition, hulls and behaviour trees run on the core, and campaign battles reach the new scene when `CombatSettings.UseNewCombatSimulator` is true. Core provides the fixed tick loop, spawn identity, the core-owned roster, roster commands, the battle result, the timer, ships with an engine, resources and control frames, the published snapshot and event batch, the contact pipeline with damage and ramming, the bullet store with the cannon, homing missile and beam, point defense, drone bays with persistent inventory, and the per-tick target grid; Runtime runs pilots in locked mode, including drone self-destruct requests. Stage P1 is closed (2026-10-17, with the known limits in [Physics library](physics.md)). It has the stage P1 features: torus broad phase, circles, convex polygons, a soft-step contact solver with speculative contacts, and a free-position query. Stage P2 is closed (2026-10-18, with its known limits): capsules, convex decomposition, compound bodies, whole-body depenetration, inner-edge contacts and the time-of-impact check of speculative contacts. Stage P3 is closed (2026-10-19, with its known limits): collision filters, bullets with swept hits and pass-through, ray casts and circle overlaps. Stage P4 is closed (2026-10-19, with its known limits): hinges, ropes, bullets attached to bodies, group teleport, and contact and joint impulses.
 
 ## Parts
 
@@ -27,6 +27,8 @@ History in Event Horizon: physics and the phase 2 core (steps 1–11) exist; pha
 | [Core weapons and bullets](core_weapons.md) | Bullets, missiles, triggers, impacts, damage effects, harpoons, satellites, weapon classes, beams. |
 | [Core devices](core_devices.md) | Point defense, drone bays, repair bots, decoys, shields, teleporter, gravity generator, asteroids, device statuses. |
 | [Unity integration](unity_integration.md) | Scene selection, adapter, ship and pilot mapping, views, known limits. |
+| [Behaviour changes](behaviour_changes.md) | Every approved difference from the legacy simulator, and the proposals kept as legacy. |
+| [Known issues](../issues/combat_simulator.md) | Open defects of the simulator and its views. |
 | [Physics library](physics.md) | Physics world, contacts, shapes, depenetration, queries, joints. |
 | [Gate harness](gate_harness.md) | Physics and network gate harness, relay, gate matrix and results. |
 

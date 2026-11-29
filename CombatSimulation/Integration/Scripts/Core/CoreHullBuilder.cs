@@ -10,9 +10,9 @@ using UnityEngine;
 
 namespace Combat.Integration.Core
 {
-    // Builds a core hull from Ship.Collider, scaled by ModelScale (phase 4, D5). A ship whose field has no valid
-    // shape falls back to the legacy rule of ShipFactory.CreateShipObject: SizeClass.Undefined gives a circle fitted
-    // to the sprite; any other size class gives the sprite's physics shape, reduced with ColliderTolerance.
+    // Builds a core hull from Ship.Collider, scaled by ModelScale. A ship whose field has no valid shape falls back to
+    // the legacy rule of ShipFactory.CreateShipObject: SizeClass.Undefined gives a circle fitted to the sprite; any
+    // other size class gives the sprite's physics shape, reduced with ColliderTolerance.
     // Main thread only: the fallback reads the sprite. The core receives shapes only.
     public sealed class CoreHullBuilder
     {
@@ -80,10 +80,10 @@ namespace Combat.Integration.Core
             return shapes;
         }
 
-        // The collider of a destructible satellite (satellite plan, phase 7): Frontier SatelliteFactory gives a satellite
-        // without its own prefab a PolygonCollider2D from the sprite, reduced with tolerance 0.2. Main's satellite prefabs
-        // have no collider, so every satellite takes this rule. The core takes one outline, the path with the largest
-        // area; a sprite without a usable path gets a circle around its bounds.
+        // The collider of a destructible satellite: Frontier SatelliteFactory gives a satellite without its own prefab
+        // a PolygonCollider2D from the sprite, reduced with tolerance 0.2. Main's satellite prefabs have no collider,
+        // so every satellite takes this rule. The core takes one outline, the path with the largest area; a sprite
+        // without a usable path gets a circle around its bounds.
         public HullShape SatelliteShape(Satellite satellite)
         {
             var scale = satellite.ModelScale;

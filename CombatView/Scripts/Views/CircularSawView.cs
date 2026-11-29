@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace CombatView.Views
 {
-    // Copied from legacy Combat.Component.View.CircularSawView (migration phase 5b, step 5): the saw sprite spins in
-    // world space. Changes: the local ColorMode; BulletViewSetup initializes it (legacy did it itself); the renderer
-    // owns the root pose, so UpdatePosition does not move the root.
+    // Copied from legacy Combat.Component.View.CircularSawView: the saw sprite spins in world space. Changes: the local
+    // ColorMode; BulletViewSetup initializes it (legacy did it itself); the renderer owns the root pose, so
+    // UpdatePosition does not move the root.
     public class CircularSawView : BaseView
     {
         [SerializeField] private SpriteRenderer _spriteRenderer;

@@ -3,11 +3,11 @@ using System.Collections.Generic;
 
 namespace CombatSimulation.Core
 {
-    // Q3: an attached ray. Costs and damage are absolute, without database modifiers. A continuous beam (legacy
-    // ContinuousCannon) lives while its device holds it. Phase 5, step 4d: a shot beam (legacy CommonCannon with a beam
-    // controller) lives for its lifetime, and the device does not hold it; both forms take the per-tick spread and the
-    // tracking of the legacy beam controllers. Step 4f: a charged beam (legacy ChargeableCannon with a beam controller)
-    // is a shot beam that fires its charge.
+    // An attached ray. Costs and damage are absolute, without database modifiers. A continuous beam (legacy
+    // ContinuousCannon) lives while its device holds it. A shot beam (legacy CommonCannon with a beam controller) lives
+    // for its lifetime, and the device does not hold it; both forms take the per-tick spread and the tracking of the
+    // legacy beam controllers. A charged beam (legacy ChargeableCannon with a beam controller) is a shot beam that
+    // fires its charge.
     public sealed class BeamDefinition : DeviceDefinition
     {
         public BeamDefinition(int barrelIndex, float cooldown, float activationCost, float energyPerSecond,
@@ -83,8 +83,8 @@ namespace CombatSimulation.Core
                 trackingAngle, lifetime, 0f, effects, null, 1f, friendlyFire, triggers, impact);
         }
 
-        // Legacy ChargeableCannon with a beam controller (phase 5, step 4f): a full charge takes chargeTime seconds
-        // (1 / FireRate) and energyCost energy. The beam lives Lifetime seconds at a full charge.
+        // Legacy ChargeableCannon with a beam controller: a full charge takes chargeTime seconds (1 / FireRate) and
+        // energyCost energy. The beam lives Lifetime seconds at a full charge.
         public static BeamDefinition Charged(int barrelIndex, float chargeTime, float energyCost, float range,
             float damagePerSecond, float lifetime, int damageType = 0, float spread = 0f, float trackingAngle = 0f,
             ImpactEffects effects = default, bool friendlyFire = false)
@@ -108,7 +108,7 @@ namespace CombatSimulation.Core
         // Per second for OverTime; per new target for AllTargets.
         public float DamagePerSecond { get; }
 
-        // An index into the battle's damage type table (D4).
+        // An index into the battle's damage type table.
         public int DamageType { get; }
 
         // Legacy weapon Spread in radians: the full angle. Each tick the ray turns from the barrel by a random angle within
@@ -120,8 +120,7 @@ namespace CombatSimulation.Core
         // it touched in the previous tick, at most this angle from the barrel.
         public float TrackingAngle { get; }
 
-        // Drains and siphon per second on a ship or drone target (phase 5, step 5a); the siphon heals from
-        // DamagePerSecond.
+        // Drains and siphon per second on a ship or drone target; the siphon heals from DamagePerSecond.
         public ImpactEffects Effects { get; }
         public bool FriendlyFire { get; }
         public IReadOnlyList<BulletTriggerDefinition> Triggers { get; }
@@ -141,9 +140,10 @@ namespace CombatSimulation.Core
         public BeamDefinition Uncharged { get; }
         public float Charge { get; }
 
-        // Legacy BulletStats with PowerLevel c: damage and effect powers x c, range x c (0 at c <= 0.1), and G9 (owner, 2026-11-03): the
-        // lifetime x (0.5 + 0.5c), as legacy scales the flash of a continuous controller. A full charge is the
-        // uncharged definition.
+        // Legacy BulletStats with PowerLevel c: damage and effect powers x c, range x c (0 at c <= 0.1). The lifetime x
+        // (0.5 + 0.5c), as legacy scales the flash of a continuous controller
+        // (docs/combat_simulator/behaviour_changes.md, "Charged beam lifetime"). A full charge is the uncharged
+        // definition.
         internal BeamDefinition WithCharge(float charge)
         {
             var beam = Uncharged;

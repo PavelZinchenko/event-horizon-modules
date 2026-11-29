@@ -50,7 +50,7 @@ Phase 5, step 10c. `DecoyDefinition` and `DecoyDevice` port legacy `DecoyDevice`
 
 1. **Activation.** A held bit with the cooldown passed and `EnergyConsumption` in store spends it once and launches round(`Power`) decoys. The cooldown runs from the use. A use ends stealth.
 2. **Entity.** A decoy is a `ShipEntity` of its own kind (`IsDecoy`, owner question 2a) in the drone list, after the roster ships in entity ID order. Its definition (`DecoyDefinition.Ship`) has a circle of radius 0.25, scale 0.5, mass 0.1, no engine, no devices, no resistances, ramming multiplier 0, target priority `High`, and is teleport immune. Armor holds the hit points, `ArmorMultiplier × 10` of the ship. It takes the side, owner and allegiance of its ship and the drone collision filter. It has no slot, bay or pilot, does not keep its side alive, gives no kill, and stays when its ship leaves.
-3. **Launch.** Stage 5 creates decoy i at the ship centre plus the unit vector at (90 + 180 i) / count degrees (integer division) + heading + 90, at rotation 0, with the ship velocity plus that vector × `Range`. Its identity is the ship, tick, device index, slot i and sequence 0. Counter-based draws (purposes `DecoySpin`, `DecoyLifetime`; behaviour changes row "Decoy and repair bot random") give a spin of −90..89 whole degrees per second and a lifetime of `Lifetime` × (0.75 + 0.5 r), rounded up to ticks.
+3. **Launch.** Stage 5 creates decoy i at the ship centre plus the unit vector at (90 + 180 i) / count degrees (integer division) + heading + 90, at rotation 0, with the ship velocity plus that vector × `Range`. Its identity is the ship, tick, device index, slot i and sequence 0. Counter-based draws (purposes `DecoySpin`, `DecoyLifetime`; [behaviour changes](behaviour_changes.md) row "Decoy and repair bot random") give a spin of −90..89 whole degrees per second and a lifetime of `Lifetime` × (0.75 + 0.5 r), rounded up to ticks.
 4. **Motion and life.** From the tick after the launch, stage 4 lowers the velocity by itself × 0.02 and the spin by 10% of itself × 0.02 per tick. Stage 11 marks the death at spawn tick + lifetime ticks. `ShipState.Life` falls from 1 at the spawn to 0 at the expiry.
 5. **Damage.** Stage 10 sums the pending damage of every type, without resistances or shield. A total above the hit points kills the decoy; exactly zero hit points survives (legacy strict check). Repair, recharge and drains do nothing; a siphon heals nothing from a decoy. Slow-down and roll apply as on ships. Point defense ignores decoys (it reads drones only); sticky mines and harpoons attach to them.
 6. **Searches.** The missile grid, the barrel and satellite searches take a decoy as any ship, so its priority `High` wins. The AI ship search (`EnemyOptions.ForShip`) skips decoys. The drone search draws its 30% take chance in the legacy order; when it hits, the first decoy replaces any enemy that is not a decoy, whatever its score. Additional targets (`TargetLists.UpdateEnemies`), `FindDamagedAlly` and `HoldHarpoon` skip decoys. `AiContext.ProfileOf` gives every decoy `AiShipProfile.Decoy` (scale 0.5, no weapons). The threat list reads bullets and asteroids, never a decoy.
@@ -63,7 +63,7 @@ Phase 5, step 10d. `ShieldDefinition` and `ShieldDevice` (`Devices/Shield.cs`) p
 
 1. **Activation.** Energy shield: a held bit with the cooldown passed and `EnergyConsumption` in store spends it once; the use lasts while the bit is held. Frontal shield: a held bit with `EnergyConsumption` in store pays it per second, the start tick included; a failed payment ends the use. Both end on release, retreat or blocked controls, and their cooldown runs from the end. An energy shield keeps stealth; a frontal shield ends it. Only the owner starts and ends a use.
 2. **Shape.** Each shield is one shape on the ship body, registered with shield priority and the shape order hull part count + device index. It is massless (`ShapeDef.Massless`), so the ship's mass centre and inertia stay as they are. Off, it keeps its ship category and ignores every category. Energy shield: a circle of radius `0.5 / ImageScale` of its `CircularSpriteObject` prefab record (0.5 for the default prefab) × `Size` × model scale. Frontal shield: the first collider outline (3 or more points) of its `ColliderSpriteObject` prefab record, else the 7-point `FrontalShield` prefab polygon (phase 5b, step 7c; built-in record 4 holds that polygon), × `Size` × model scale, moved by `Offset` × model scale. A running energy shield sets `NoContacts` on the hull; the shield shape itself never reads `NoContacts`, so InfinityStone does not turn it off.
-3. **Contacts.** Hostile bullets, beams, areas and ships touch the shape; its ship's own bullets do not. A contact on the shape names the ship. The shield takes no push, slow-down, roll, capture, siphon or lifetime restore (legacy shield units are not ships). Teleport moves its ship. Energy drains and recharges through a shield lose 75%. A shield contact is not a stealth contact and not a ship touch. D16 still counts one over-time or all-targets hit per attacker and ship per step, so an area that covers a frontal shield and its hull hits only the shield (behaviour changes row "Area hit on a frontal shield and its hull").
+3. **Contacts.** Hostile bullets, beams, areas and ships touch the shape; its ship's own bullets do not. A contact on the shape names the ship. The shield takes no push, slow-down, roll, capture, siphon or lifetime restore (legacy shield units are not ships). Teleport moves its ship. Energy drains and recharges through a shield lose 75%. A shield contact is not a stealth contact and not a ship touch. D16 still counts one over-time or all-targets hit per attacker and ship per step, so an area that covers a frontal shield and its hull hits only the shield ([behaviour changes](behaviour_changes.md) row "Area hit on a frontal shield and its hull").
 4. **Ramming.** A ship that touches with its shield deals no ramming damage. A rammer's damage on a shield pays the shield's energy (owner question 6).
 5. **Shield rule (stage 10).** Before the ship's shield points, each shield sums its contacts of the tick: the damage of each type less its shield resistance, plus the shield drain less the shield recharge. That total / (`Power` × `ShieldMultiplier`) is the energy cost. Paid, the damage goes; the shield drain still reaches the ship's shield points. Not paid, all energy goes: the absorbed amount removes the shield drain first, then the damage group by group in shield order (corrosive first), and the shield turns off. The rest joins the ship's pending impact. An `IgnoreShield` contact is lost and turns the shield off. A turned-off energy shield gives the hull its contacts from the next tick.
 6. **Network (H8).** The owner sends device-use start and end records. A remote attacker sends its shield contacts as ship hits on the shield shape order, without a push; over-time and ramp records keep that shape. The receiver applies the shield rule. A hit on a shield that is off by now reaches the hull (hits in flight count). An `IgnoreShield` contact travels as `DamageIgnoringShield` on the shield shape. A copy never starts a shield from its own controls and never pays the start cost; corrections reconcile its energy. No codec change.
@@ -76,7 +76,7 @@ Phase 5, step 11a. `DeathSpawnDefinition` and `DeathSpawnDevice` (`Devices/Death
 
 1. **Trigger.** The device has no control bit and never activates. When its ship leaves with reason `Death`, `Battle.RemoveShip` calls `ShipDevice.OnDeath` on the owner, before it releases the ship. Kills, self-destruction, surrender and kill-all count. A retreat, a vanish and a drone's return do not. An InfinityStone that saves the ship prevents the death.
 2. **Spawn.** `SpawnSystem.SpawnAtDeath` creates one bullet at once, at stage 12. It starts at the ship centre and heading after the physics of the tick (`SpawnRequest.ShipHeading`), with the ship velocity × the bullet's `ParentVelocityEffect`. Its spawn tick is the death tick, and its identity is the ship, that tick, the device index, slot 0 and sequence 0. The bullet first moves in the next tick, so it lives one tick less than its lifetime. Its `Created` triggers run at once.
-3. **Owner.** The bullet takes the dying ship's ID, side, allegiance and owner, also for a drone (legacy: the drone's mothership; behaviour changes row "Drone toxic cloud owner").
+3. **Owner.** The bullet takes the dying ship's ID, side, allegiance and owner, also for a drone (legacy: the drone's mothership; [behaviour changes](behaviour_changes.md) row "Drone toxic cloud owner").
 4. **Mapping.** `CoreShipMapper.MapDeathSpawn` maps the device's `AmmunitionId` with `CoreWeaponMapper.MapDeviceBullet`: legacy `BulletFactory` at power level 1, with `DamageMultiplier` = `Power` × the ship damage multiplier. `ToxicWaste` also sets `AoeRadiusMultiplier` = model scale × `Size` + 1 (decision 2), so ammunition 186 (`ToxicCloud`, radius 1) gives the legacy radius. `Retribution` keeps multiplier 1 (decision 6). A `ToxicWaste` record without `AmmunitionId` (mods, until E5) gets ammunition 186. A beam, a harpoon or a bullet attached to its ship is inert.
 5. **Network (H8).** The owner sends one bullet-spawn record with the launch pose, before the ship's removal record. The record's tick is the death tick, so a receiver applies it while its copy of the ship still exists, also in a late batch. The copy takes the velocity from its own copy of the ship. A record later than the bullet's life adds no bullet but keeps the parent for its children (the wraith missiles).
 6. **Presentation.** The cloud draws through its ammunition's own `Created` trigger effects (phase 5b, step 6). A carrier without a prefab (the wraith packs, also `AntiMatterBomb` ammunition 3 and 4) has no look; its trigger sounds and effects play (phase 5b, step 6), as legacy draws only its trigger effects. No smoke, flash or sounds (H11).
@@ -94,7 +94,7 @@ Phase 5, step 11b. `TeleporterDefinition` and `TeleporterDevice` (`Devices/Telep
 
 ## Gravity generator
 
-Phase 5, step 11c. `GravityGeneratorDefinition` and `GravityGeneratorDevice` (`Devices/GravityGenerator.cs`) and `GravityWaveQueries` (`Devices/GravityWaveQueries.cs`) port legacy `GravityGenerator` as a device effect, not a bullet. Only `Boss02` (build 3, component 68) has it. Differences from legacy are rows in the behaviour changes table of `TODO/battle_simulator_implementation.md`. Tests: `Core/Tests/GravityGeneratorTests.cs`.
+Phase 5, step 11c. `GravityGeneratorDefinition` and `GravityGeneratorDevice` (`Devices/GravityGenerator.cs`) and `GravityWaveQueries` (`Devices/GravityWaveQueries.cs`) port legacy `GravityGenerator` as a device effect, not a bullet. Only `Boss02` (build 3, component 68) has it. Differences from legacy are the "Gravity bomb" rows of [Behaviour changes](behaviour_changes.md). Tests: `Core/Tests/GravityGeneratorTests.cs`.
 
 1. **Activation.** A held bit with the cooldown passed and `EnergyConsumption` in store spends it once. The cooldown runs from the use, so a held bit fires again at each cooldown. A use ends stealth. Each use adds a `GravityWave` event: the ship, the device index and the wave centre (`Point`).
 2. **Wave.** From the use tick, for 25 ticks (legacy 0.5 s, fixed), stage 6 queries a circle of `Range` at the use point (`CollisionFilters.GravityWave`: a query category no shape has, so only a shape that ignores everything ignores it). Each unit counts once per use.
@@ -106,7 +106,7 @@ Phase 5, step 11c. `GravityGeneratorDefinition` and `GravityGeneratorDevice` (`D
 
 ## Asteroids
 
-Phase 5, step 14 (H10; legacy `Asteroid`, `CombatManager`). `AsteroidSetup`, `Asteroid` and `Asteroids` (`Asteroids/Asteroids.cs`); adapter and view `CoreAsteroids`. Rules and examples: `TODO/battle_simulator_phase5_part2.md`, "Asteroids (14, M4)". Tests: `Core/Tests/AsteroidTests.cs`.
+Phase 5, step 14 (H10; legacy `Asteroid`, `CombatManager`). `AsteroidSetup`, `Asteroid` and `Asteroids` (`Asteroids/Asteroids.cs`); adapter and view `CoreAsteroids`. Tests: `Core/Tests/AsteroidTests.cs`.
 
 1. **Setup.** `BattleSetup.Asteroids` lists them: position, velocity, size (the circle diameter), mass, hit points, ramming multiplier and an opaque tag (exploration objects; `AsteroidState.Tag`, `BattleEvent.Tag`), all finite; size, mass and hit points positive. The adapter draws them from the battle seed; the core holds no asteroid rule (owner question 3). A battle with a remote owner takes none (owner question 2): nobody owns an asteroid, so the setup throws.
 2. **Creation.** The `Battle` constructor creates them in setup order, before tick 0, so the tick âˆ’1 snapshot lists them. Each is a body with one circle (`EntityKind.Asteroid`), angular damping 0.02 (legacy angular drag) and no linear damping. Its owner is the first roster owner, a local one.
@@ -117,13 +117,37 @@ Phase 5, step 14 (H10; legacy `Asteroid`, `CombatManager`). `AsteroidSetup`, `As
 7. **Placement.** `TryFindFreePosition` counts asteroid shapes, so a deployment or a launch moves clear of an asteroid. Legacy `FindFreePlace` checks ships only; the core keeps its rule (owner question 6, 2026-11-09).
 8. **AI threats** (step 14b). `TargetLists.UpdateThreats` reads asteroids after bullets, with the legacy rule: within 20 units, a path that passes the ship within 5 s, the asteroid size as its scale. `AiContext.TryGetThreat` gives `AvoidThreats` and `DefendWithFrontalShield` the position and velocity of either.
 9. **Obstacles** (step 14c). At stage 8 `BodyContactMemory` sets each ship's last body contact and whether it still touches it (legacy `Collider.LastCollision` and `ActiveCollision`); `ShipState` carries both. Only hull contacts with a ship hull, a tail segment, a repair bot or an asteroid count. A touch that began in the step wins, smallest entity ID first; else the last contact stays while it touches; else the touching body with the smallest ID replaces it. `TargetLists.IsObstacle` ports legacy `ThreatAnalyzer.IsObstacle`, and `BypassObstaclesNode` ports the legacy node (no longer a stub).
-10. **Mode spawn and vanish** (Frontier `TODO/common_level_mode.md`, decision 2). `ModeContext.SpawnAsteroid` adds one at stage 1 with the next asteroid number, in the first free storage entry with a new generation, so the snapshot lists the live asteroids in storage order. `ModeContext.VanishAsteroid` removes one at stage 12 with `RemovalReason.Vanish`; a death has `Death`.
+10. **Mode spawn and vanish.** `ModeContext.SpawnAsteroid` adds one at stage 1 with the next asteroid number, in the first free storage entry with a new generation, so the snapshot lists the live asteroids in storage order. `ModeContext.VanishAsteroid` removes one at stage 12 with `RemovalReason.Vanish`; a death has `Death`.
 11. **Adapter** (step 14d). `CoreAsteroids.Layout` (`Assets/Scripts/Combat/Integration/Core/CoreAsteroids.cs`) draws 10 asteroids unless `DisableAsteroids`, from a `System.Random` seeded from the battle seed, in the legacy order per asteroid: size (uniform 2-5), position (whole numbers, uniform over the torus), velocity (a uniform point of the unit disc × 10 / size). Mass is size² × 5, hit points size² × 100 × p, and the ramming multiplier p, where p = `Experience.LevelToPowerMultiplier(GalaxySettings.EnemyLevel(StarLevel))`. The adapter has only local owners. *Check Ship Battles* adds the same layout with p = 1, from the build seed.
 12. **View** (step 14d, H11). `CoreAsteroids` instantiates the `CombatView/Objects/Asteroid` prefab per asteroid at scale = size (phase 5b, step 8: the legacy prefab without its rigidbody, collider and physics components); its `AsteroidView` builds the rock mesh and spins it, presentation only. The root takes the interpolated core pose. On `AsteroidRemoval` the adapter removes the view, and the renderer plays legacy `AsteroidExplosionAction`: grey `Smoke` at 2 × size and `SmokeAdditive` at 1.5 × size for 2 s, and `explosion_08`. No disturbance. A `Vanish` removal plays nothing; Main's modes never vanish an asteroid, so Main's adapter does not check the reason yet.
 
+Examples (`AsteroidTests`). p = 1 (level 0) unless the row says otherwise.
+
+| # | Situation | Result |
+| --- | --- | --- |
+| 1 | Quick combat, same seed twice | The same 10 asteroids, sizes, positions and velocities |
+| 2 | `Arena` | No asteroids |
+| 3 | A duel (remote owner) | No asteroids |
+| 4 | Asteroid size 4 (hit points 1,600, mass 80); a bolt of 100 hits it | 1,500 hit points; it moves by the bolt's impulse; the bolt is gone |
+| 5 | The same asteroid then takes 1,500 more | 0 left: alive (strict). The next hit above 0 kills it at stage 11; it is removed at stage 12 |
+| 6 | Asteroid of mass 80 hits a ship of mass 200 at a relative speed of 5 | 0.1 × 5 × 80 × 1 = 40 impact damage to the ship; the ship deals 40 × its ramming multiplier to the asteroid |
+| 7 | The same contact at level 100 (p = 11) | The ship takes 440 |
+| 8 | Two asteroids touch | They bounce; no damage |
+| 9 | A black hole (`Devour`) touches it | The asteroid dies; the black hole flies on ([Black hole pull](core_weapons.md#black-hole-pull)) |
+| 10 | Gravity generator in range | The asteroid is pushed by `Power` × √80; no damage |
+| 11 | A drain, siphon, slow-down, teleport or capture bullet hits it | Only its damage and push apply |
+| 12 | Point defense near an asteroid | It ignores the asteroid |
+| 13 | An asteroid on a course to pass the AI ship within 3 s, 15 units away | It is in the threat list; time to hit 3 s; evasion and shield nodes react as for a bullet |
+| 14 | An AI ship of mass 50 touches an asteroid of mass 80 | `BypassObstacles` runs for 0.5 s after the last touch: course 60° off the asteroid, wider while touching |
+| 15 | An AI ship of mass 200 touches the same asteroid | Not an obstacle (lighter); the node fails |
+| 16 | An AI drone touches any asteroid | Obstacle |
+| 17 | An AI ship touches a heavier allied ship | Obstacle |
+| 18 | A ship deploys on top of an asteroid | `TryFindFreePosition` counts every shape, so the ship moves clear (up to 40 units). Legacy ignores asteroids |
+| 19 | A beam crosses an asteroid | The ray stops at the asteroid and damages it |
+
 ## Damage zones
 
-Exploration objects (Frontier `TODO/exploration_objects.md`; legacy `CreatePlanetaryGasCloud`). `ZoneSetup` and `Zones` (`Bullets/Zones.cs`). Tests: `Core/Tests/ZoneTests.cs`.
+Exploration objects (legacy `CreatePlanetaryGasCloud`). `ZoneSetup` and `Zones` (`Bullets/Zones.cs`). Tests: `Core/Tests/ZoneTests.cs`.
 
 1. **Setup.** `BattleSetup.Zones` lists them: an opaque tag, position, radius, damage type, damage per second and allegiance (default `Enemy`). The damage type must exist in the battle's table. A battle with a remote owner takes none: nobody owns a zone, so the setup throws. `SetupHash` does not hash zones, as it does not hash asteroids.
 2. **Creation.** The `Battle` constructor creates them in setup order after the asteroids, before tick 0, so the tick -1 snapshot lists them. Each is a bullet without a ship: no parent, no unit credit, device -1, and the asteroids' local owner. `BulletDefinition.Zone` builds an `OverTime` circle with speed 0 and an infinite lifetime. The expiry is `long.MaxValue`, so stage 11 never removes it. The body never moves and has angle 0; only the view turns it.
@@ -133,8 +157,8 @@ Exploration objects (Frontier `TODO/exploration_objects.md`; legacy `CreatePlane
 
 ## Device statuses
 
-Phase 5, steps 7a to 7d (data-model gate, H2) and step 9 (statuses). Examples: `TODO/battle_simulator_phase5.md`,
-"Data-model gate (7)" and "Statuses (9)"; tests: `Core/Tests/GateDeviceTests.cs`, `Core/Tests/WormTailTests.cs`,
+Phase 5, steps 7a to 7d (data-model gate, H2) and step 9 (statuses). Examples: [Device examples](#device-examples);
+tests: `Core/Tests/GateDeviceTests.cs`, `Core/Tests/WormTailTests.cs`,
 `Core/Tests/StealthTests.cs`, `Core/Tests/EngineDeviceTests.cs` and `Core/Tests/GhostFortificationTests.cs`. Each device stays a small `ShipDevice` class that composes these parts:
 
 1. **Activation policy.** `ActivationPolicy` is data in the device definition: energy cost, cooldown, when the cooldown starts
@@ -306,3 +330,86 @@ Devices:
     - *AI.* The `Ram` node with `UseSystems` (legacy `RamNode`) holds the first fortification from a second before the hit,
       and the first accelerator at full throttle while the course is within 15°, the target is 10 u or more away, and the
       accelerator is active or the energy is at least 50%.
+
+### Device examples
+
+Built-in records; times in ticks of 0.02 s. `GateDeviceTests`, `WormTailTests`, `StealthTests`, `EngineDeviceTests` and `GhostFortificationTests` check these rows.
+
+**InfinityStone** (record 23: cooldown 60 s, lifetime 2 s, manual key). Ship: armor 100, shield 50, energy 100.
+
+| # | Situation | Result |
+| --- | --- | --- |
+| 1 | Ready; the hits of one tick bring armor to −30 | End of stage 10: armor 100, shield 50, energy 100. `NoContacts` for 100 ticks: no hits, no ramming, bullets pass through. The cooldown starts. The ship does not die |
+| 2 | Ready; three hits in one tick: 80, 40, 30 (no shield) | Armor 100. Legacy restores after the second hit and then takes the third: 70 |
+| 3 | Cooldown 30 s left; lethal hits | The ship dies (`Killed`) |
+| 4 | Ready; the key is held; armor 50 | Restore and `NoContacts` at once; the cooldown starts. A key use needs no damage |
+| 5 | `NoContacts` active; lethal damage without a contact (the `DrainPlayerHp` drain) | Restore again; the cooldown does not restart |
+| 6 | Ready; a Detonator on the same ship explodes | The ship dies; the stone stays ready. Legacy: the self-destruction is lethal damage, so the ship survives |
+
+**WarpDrive** (record 32: energy 10, cooldown 3 s, speed 100 u/s, range 44 u, so 22 ticks at most; minimum 0.1 s).
+
+| # | Situation | Result |
+| --- | --- | --- |
+| 1 | Ready, energy 30, key pressed at tick T | Energy 20. Velocity = heading × 100; spin 0. `NoContacts`, `EngineOff`, `Faded` |
+| 2 | The key stays held | At T + 22 the warp ends: velocity 0; the 3 s cooldown starts at the end; 44 u travelled |
+| 3 | The key is released at T + 2 | The warp ends at the first tick after 0.1 s (T + 6): about 12 u |
+| 4 | During the warp | Blocked: cannons and other non-beam, non-charging weapons; `EnergyShield`. Allowed: beams, charging weapons, drone bays, other devices |
+| 5 | Energy 9 | No warp; nothing is spent |
+| 6 | The ship starts a retreat during the warp | The warp ends as on a key release |
+| 7 | The warp ends inside another ship | Physics separates them (legacy) |
+
+Legacy jumps at once when the ship has a `WormTail` (V1) device. V1 has no record (mods only), so the core always uses the timed warp.
+
+**Detonator** (record 5: energy 1, cooldown 20 s, lifetime 1 s, power 3, range 10). Ship: 60 cells, damage multiplier 1, scale 4, mass 100.
+
+| # | Situation | Result |
+| --- | --- | --- |
+| 1 | Key pressed, energy ≥ 1 | Energy −1. Lock for 50 ticks: no thrust, no turn (the ship drifts), every other device blocked. The ship colour moves to the device colour (view) |
+| 2 | End of the lock | An area spawns at the ship centre: radius 10 × √4 = 20; heat 3 × 60 = 180 at the centre, with falloff; push 20 × √100 = 200, with falloff; lifetime 0.3 s; the ship's side (allies are not hit). In the same tick the ship dies (`Killed`); a repair in that tick does not save it |
+| 3 | A target of scale 2 at 12 u | Share (20 + 2 − 12) / 20 = 0.5: heat 90, push 100 |
+| 4 | The ship dies during the lock | No explosion |
+| 5 | InfinityStone ready on the same ship | The ship dies. Legacy: it survives its own explosion |
+| 6 | The ship starts a retreat during the lock | The explosion still comes at the end of the lock (legacy: the lock runs without the key) |
+
+**Clonning center** (records 22, 26, 25 for S, M, L: cooldown 30, 45, 60 s; no energy cost; activation type `Mixed`). Mothership: armor 1,000, shield 200.
+
+| # | Situation | Result |
+| --- | --- | --- |
+| 1 | Deployment | The timer starts 80% elapsed: the first clone is ready after 6, 9, 12 s |
+| 2 | Activation | A clone spawns at the mothership centre + its scale in a counter-based direction, with that direction as rotation and the mothership velocity |
+| 3 | Clone stats | Armor 900, shield 180; shield recharge, armor repair, weapon damage and ramming damage multiplier × 0.9. The same weapons and devices; no drone bays, no clonning centers, no replicator. Side of the mothership; pilot from `CustomAI ?? CloneAI` |
+| 4 | Clone alive | The device is not ready; HUD cooldown 1 |
+| 5 | Clone dies | The full cooldown starts |
+| 6 | Mothership dies or retreats | The clone stays, as a drone does; its tree decides |
+| 7 | Battle result | A clone is not a roster slot: it does not keep its side alive |
+
+Legacy keeps a size factor 0.9 that it never uses, and scales resistance values that combat does not read (combat reads the percentages). The clone keeps the mothership's size and resistances.
+
+**Worm tail** (`WormTailV2` record 20: power 0.3, size 10 segments, cooldown 5 s, offset (0.45, 0.35)). Ship: armor 1,000, kinetic resistance 0.2. Segment hit points 0.3 × 1,000 = 300. Segment 1 is the head, next to the ship.
+
+| # | Situation | Result |
+| --- | --- | --- |
+| 1 | Deployment | Segment 1 spawns behind the ship: scale 0.95 × ship, mass ship / 10, hinge ±75°. Each segment adds the next 0.05 s after its own spawn, scale and mass × 0.95, hinge ±40°: 10 segments in 0.5 s |
+| 2 | Ship resistance | Share p = attached segments / 10; each resistance r becomes p + (1 − p) × r. Full tail: 1, the ship takes no damage. 6 segments: 0.68 |
+| 3 | Hit 200 on segment 4, tail full | The damage goes to the tip first: segment 10 keeps 100 |
+| 4 | Hit 350 on segment 4 | More than 300 in a short time: segment 4 tears off (its recent damage falls by 5 × 300 per second). Segments 5-10 detach and self-destruct after 5 s; until then they still take hits. p = 0.3 |
+| 5 | Regrowth | 5 s after the loss, segment 3 grows a new segment 4, then one more every 0.5 s. A hit that a segment absorbs restarts its 5 s wait |
+| 6 | Hit on segment 1 or 2 | These segments never break while attached. A hit smaller than their hit points lowers them. A larger hit passes the excess to the ship as impact damage, and their hit points do not change (legacy) |
+| 7 | Ship retreats or dies | Retreat: the segments vanish with it. Death: segment 1 dies with it; segments 2-10 detach, float and destroy themselves after 5 s (legacy) |
+| 8 | A segment is far from its parent (squared distance ≥ 5 × scale) or turned by 90° or more | It moves back behind its parent (legacy safety rule) |
+| 9 | Free space | A spawn or a regrowth waits while its place overlaps another body |
+
+Two legacy defects stay, because boss worms are balanced on them: the regeneration timer of segments 1 and 2 is never set, so they never regenerate; with row 6 they never reach 0 either.
+
+**Statuses** (built-in records).
+
+| Device | Activation | Effect while on | Ends |
+| --- | --- | --- | --- |
+| `Accelerator` | Hold. Energy per second max(1, `EnergyConsumption` × ship `EngineEnergyConsumption`). Cooldown 1 s from the end | Throttle 1; propulsion and `MaxVelocity` × `Power`, capped at 40 | Bit released, or energy out |
+| `Brake` | Passive | While the throttle is 0.001 or less: deceleration `Power` / √weight against the velocity, down to zero speed | — |
+| `Stealth` | A press starts it for one cost (5); it stays on after release. Cooldown 5 s from the end | `TargetPriority.None`; 40% opacity for the viewer's side, 5% for the others | Another device becomes active, or the ship takes a contact |
+| `SuperStealth` | As `Stealth`; cooldown 3 s | As `Stealth` | Another device becomes active; contacts do not end it |
+| `Ghost` | Hold. Needs 6 to start and spends it, then 6 per second, for at most `Lifetime` (60 s). Cooldown 5 s from the end | `NoContacts`; every other device except the stealth devices is blocked; tint | Bit released, lifetime over, or energy out |
+| `Fortification` | Hold. Needs `EnergyConsumption` (1) to start, spends it per second. Cooldown 4 s from the end | Energy, heat and kinetic resistance r becomes p + r(1 − p), p = `Power` / 100 (0.5 when 0); tint | Bit released, or energy out |
+| `Jammer` (`ecm_drone`) | Passive | `TargetPriority.High`; a stealth device's `None` wins in any device order | — |
+| `DroneCamouflage`, `MissileCamouflage` (`ship2` has both) | Passive | `ChanceToAvoidDrone` = `Power` (0.97), `ChanceToAvoidMissile` = `Power` (0.9) | — |

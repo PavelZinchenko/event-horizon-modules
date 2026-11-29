@@ -7,8 +7,8 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 7d: the WormTailV2 examples (TODO/battle_simulator_phase5.md, "WormTailV2"), the tail's contacts and
-    // the owner records of its segments (H8).
+    // Phase 5, step 7d: the WormTailV2 examples (docs/combat_simulator/core_devices.md, "Device examples"), the tail's
+    // contacts and the owner records of its segments (H8).
     public class WormTailTests
     {
         private const float Tolerance = 1e-3f;

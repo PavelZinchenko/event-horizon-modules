@@ -15,7 +15,7 @@ namespace CombatSimulation.Runtime
         Protocol = 1,
         GameVersion = 2,
         Database = 3,
-        // No longer sent (phase 7, step 9): a different setup hash is a warning, MatchHandshake.SetupHashDiffers.
+        // No longer sent: a different setup hash is a warning, MatchHandshake.SetupHashDiffers.
         SetupMismatch = 4,
         SetupFailed = 5,
         InvalidMessage = 6,
@@ -35,8 +35,8 @@ namespace CombatSimulation.Runtime
 
         public string GameVersion { get; }
         public byte[] DatabaseHash { get; }
-        // A hash of the combat source code (phase 7, step 9): builds of one game version with different combat code
-        // refuse each other. Opaque here; empty when the caller has none.
+        // A hash of the combat source code: builds of one game version with different combat code refuse each other.
+        // Opaque here; empty when the caller has none.
         public byte[] SourceHash { get; }
         // The serialized fleet; opaque here.
         public byte[] Fleet { get; }
@@ -82,9 +82,9 @@ namespace CombatSimulation.Runtime
         }
     }
 
-    // The match handshake (phase 7, step 4) on the connection that the battle then uses. Single thread.
+    // The match handshake on the connection that the battle then uses. Single thread.
     // 1. Each player waits for ClockSamples round trips, then sends Hello: protocol and game version, database hash,
-    //    source hash, its input delay D (N1) and its fleet. A mismatch sends Reject.
+    //    source hash, its input delay D and its fleet. A mismatch sends Reject.
     // 2. The host builds the setup and sends Setup: battle ID, seed and the setup hash.
     // 3. The guest builds the setup and sends Accept with its own setup hash; a different hash is only a warning.
     // 4. The host sends Start with the clock epoch, StartDelaySeconds ahead. Then each player calls CreateSession.
@@ -93,14 +93,14 @@ namespace CombatSimulation.Runtime
     // in a buffer.
     public sealed class MatchHandshake : IPeerReceiver
     {
-        // 2: Hello carries the source hash (phase 7, step 9).
+        // 2: Hello carries the source hash.
         public const ushort ProtocolVersion = 2;
         public const int ClockSamples = 8;
         public const double StartDelaySeconds = 1;
         public const int MaxInputDelay = 5;
         // Session datagrams that may wait for CreateSession; later ones are dropped like network loss.
         public const int MaxBufferedMessages = 256;
-        // Q4: a peer without any datagram for this long is gone. The session thread uses the same limit.
+        // A peer without any datagram for this long is gone. The session thread uses the same limit.
         public const double LinkTimeoutSeconds = 10;
 
         public static MatchHandshake Host(ITransport transport, MatchIdentity identity, Func<MatchPlan, BattleSetup> buildSetup,
@@ -144,7 +144,7 @@ namespace CombatSimulation.Runtime
         public int PendingReliablePackets => _peer.PendingReliablePackets;
         public NetworkSession Session => _session;
 
-        // N1: the sender's one-way latency from the round trip, rounded up to ticks, at most MaxInputDelay.
+        // Input delay D: the sender's one-way latency from the round trip, rounded up to ticks, at most MaxInputDelay.
         public static int InputDelay(double roundTripSeconds)
         {
             if (!(roundTripSeconds > 0)) return 0;
@@ -339,9 +339,9 @@ namespace CombatSimulation.Runtime
             State = HandshakeState.Ready;
         }
 
-        // Phase 7, step 9 (owner, 2026-11-14): a different setup hash warns, it does not reject. Equal source data (versions,
-        // database, fleets) can still give values that differ in the last bits: the editor's Mono and Mono builds (macOS)
-        // round floats differently from IL2CPP. Owner corrections repair the drift, and refusing such players is worse.
+        // A different setup hash warns, it does not reject. Equal source data (versions, database, fleets) can still
+        // give values that differ in the last bits: the editor's Mono and Mono builds (macOS) round floats differently
+        // from IL2CPP. Owner corrections repair the drift, and refusing such players is worse.
         private void NoteSetupHash(ulong remote)
         {
             RemoteSetupHash = remote;

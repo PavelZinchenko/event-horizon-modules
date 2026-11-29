@@ -169,8 +169,8 @@ namespace CombatSimulation.Physics
             return UnwindAngle(RelativeAngle(_bodies[joint.BodyB].Q, _bodies[joint.BodyA].Q) - joint.ReferenceAngle);
         }
 
-        // Teleport of a body with every body joined to it by hinges (P4 owner decision 4): each body keeps its offset
-        // to the teleported body. Rotations and velocities are not written, so they stay exact.
+        // Teleport of a body with every body joined to it by hinges: each body keeps its offset to the teleported body.
+        // Rotations and velocities are not written, so they stay exact.
         public void TeleportGroup(BodyId id, Vec2 position)
         {
             var root = Resolve(id);

@@ -126,8 +126,8 @@ from the original 168. `--network-gate --tag T` writes `Results/N-<date>-T.md`.
 
 ## Network gate result
 
-Migration phase 3b is done (2026-10-28). Every limit has a verdict; the full table, the changes that made limits pass and the
-accepted defects are in `TODO/battle_simulator_network.md`, "Gate result".
+Migration phase 3b is done (2026-10-28). Every limit has a verdict; the items below give the result, the
+accepted defects and the limit rules.
 
 1. Desktop (`Results/N-2026-10-27-9e.md`): 187 of 201 runs pass (192 matrix runs and 9 D=0 baselines). Roster 34/34.
    Outcome agreement, exactly once, bullet sets, drift, ramming, homing, recovery, point defense, beams and bandwidth pass in
@@ -140,3 +140,16 @@ accepted defects are in `TODO/battle_simulator_network.md`, "Gate result".
    is replayed on the desktop: 0 differing tick hashes in 19 phone runs, so the full core is bit-identical on IL2CPP ARM64.
 5. A coarse session loop raises shooter advantage and tick offset (R1 D1). A session driven by Unity frames needs its own thread
    with short loop gaps: [Session thread](runtime_session.md#session-thread) (phase 7, step 5).
+6. Accepted visible defects (owner):
+   - A homing copy that orbits a drone can explode about 1 s before the real hit.
+   - A device can take a hit from a bullet that it removed at a bullet contact.
+   - A zap made only by a copy costs the real ship nothing until the next correction.
+   - A press and a release that are both overdue are lost on the copy.
+   - The player's own ship reacts D ticks late (N1).
+7. Protocol changes with a visible effect: network sessions send change-only input, with the course on a 1° grid and the
+   throttle in 7 bits, so remote controls are coarser. Remote armor, shield and energy are 8-bit, and remote energy gates
+   predicted fire. A bullet-bullet or point-defense contact counts if either device sees it.
+8. Limit rules: the bandwidth limit counts the 38-byte Relay header per datagram. Shooter advantage matches within ±1 tick;
+   homing orbit hits are outside the limit. Blackout recovery must finish within 3 corrections; an episode whose entity
+   leaves before its first correction is skipped. Homing compares at the earlier contact tick; missile-contact races up to
+   50 ticks go to an info row.

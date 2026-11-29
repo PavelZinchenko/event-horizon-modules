@@ -3,9 +3,9 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // A resource at the end of the batch tick on an 8-bit grid (network plan, G1). Full: the maximum, and no delay.
-    // Otherwise Level / 256 of the maximum, and whether the recharge delay runs. Armor rounds up, so a living ship
-    // never reads as empty; shield and energy round to the nearest step.
+    // A resource at the end of the batch tick on an 8-bit grid. Full: the maximum, and no delay. Otherwise Level / 256
+    // of the maximum, and whether the recharge delay runs. Armor rounds up, so a living ship never reads as empty;
+    // shield and energy round to the nearest step.
     public readonly struct ResourceLevel : IEquatable<ResourceLevel>
     {
         public const int Steps = 256;
@@ -66,7 +66,7 @@ namespace CombatSimulation.Core
         public override int GetHashCode() => StopAge * 397 ^ QueryAge;
     }
 
-    // The owner's state of one ship or drone at the end of the batch tick (network plan, step 5 and G1).
+    // The owner's state of one ship or drone at the end of the batch tick.
     // Motion is additive on the receiver. Point-defense timers are a range of the batch array, in device order.
     // Retreat is a reliable owner operation, not part of a correction.
     public readonly struct BodyCorrection
@@ -92,9 +92,9 @@ namespace CombatSimulation.Core
         }
     }
 
-    // The owner's state of one homing projectile or repair bot at the end of the batch tick (network plan, P3). Velocity is
-    // omitted at full speed along the heading; the receiver then uses Speed along the angle. Priority orders the
-    // owner's batch (highest first) and does not travel.
+    // The owner's state of one homing projectile or repair bot at the end of the batch tick. Velocity is omitted at
+    // full speed along the heading; the receiver then uses Speed along the angle. Priority orders the owner's batch
+    // (highest first) and does not travel.
     public readonly struct MissileCorrection
     {
         public readonly EntityId EntityId;

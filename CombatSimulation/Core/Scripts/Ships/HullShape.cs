@@ -4,9 +4,9 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // One hull shape in body units (D5): 1 point is a circle, 2 points a capsule, both rounded by Radius; 3 or more
-    // points are an outline without a radius, concave allowed. The constructor splits the shape into physics parts,
-    // so a shape that exists is valid. Allocates; for setup, not for the step.
+    // One hull shape in body units: 1 point is a circle, 2 points a capsule, both rounded by Radius; 3 or more points
+    // are an outline without a radius, concave allowed. The constructor splits the shape into physics parts, so a shape
+    // that exists is valid. Allocates; for setup, not for the step.
     public sealed class HullShape
     {
         public HullShape(IReadOnlyList<Vec2> points, float radius)
@@ -35,7 +35,7 @@ namespace CombatSimulation.Core
                     parts.Add(new HullPart(new Capsule(copy[0], copy[1], radius)));
                     break;
                 default:
-                    // The physics library rounds only capsule cores; rounded outlines are untested (D5).
+                    // The physics library rounds only capsule cores; rounded outlines are untested.
                     if (radius != 0f) throw new ArgumentOutOfRangeException(nameof(radius), "An outline has no radius.");
                     var polygons = ConvexDecomposition.Decompose(copy);
                     foreach (var polygon in polygons)

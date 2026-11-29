@@ -3,12 +3,12 @@ using UnityEngine;
 
 namespace CombatView.Effects
 {
-    // The visual effect record player (migration phase 5b, step 3), a rewrite of legacy Combat.Effects.CompositeEffect
-    // on plain element data. Each element makes Quantity effects under one root. Life runs from 1 to 0 over the record
-    // lifetime; each element is visible from its start time for its lifetime, or from its start time on if it loops.
-    // Growth makes an element grow by GrowthRate x its size over its life; TurnRate turns it the same way. UseRealTime
-    // elements count the time since the start instead of the life, so they keep going when Run sets a shorter lifetime.
-    // The pool ticks the record; the record ticks its elements, so they follow it in the same frame.
+    // The visual effect record player, a rewrite of legacy Combat.Effects.CompositeEffect on plain element data. Each
+    // element makes Quantity effects under one root. Life runs from 1 to 0 over the record lifetime; each element is
+    // visible from its start time for its lifetime, or from its start time on if it loops. Growth makes an element grow
+    // by GrowthRate x its size over its life; TurnRate turns it the same way. UseRealTime elements count the time since
+    // the start instead of the life, so they keep going when Run sets a shorter lifetime. The pool ticks the record;
+    // the record ticks its elements, so they follow it in the same frame.
     public sealed class CompositeEffect : IEffect
     {
         internal CompositeEffect(EffectRecord record, Transform root, EffectPool pool)

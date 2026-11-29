@@ -4,8 +4,8 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // Legacy Satellite with SatelliteController or AutoAimingSatelliteController (phase 5, step 12c), and Frontier
-    // DestructibleSatellite. The mapper gives the slot and the arc limits, so the core never derives a left or right slot.
+    // Legacy Satellite with SatelliteController or AutoAimingSatelliteController, and Frontier DestructibleSatellite.
+    // The mapper gives the slot and the arc limits, so the core never derives a left or right slot.
     public sealed class SatelliteDefinition
     {
         // Legacy SatelliteController: the velocity and angular velocity factors of UnitExtensions.MoveTowards.
@@ -64,11 +64,11 @@ namespace CombatSimulation.Core
         public float VelocityFactor { get; }
         public float AngularFactor { get; }
 
-        // The collider. Used only by a destructible satellite: every built-in satellite takes no contacts (owner decision 7).
+        // The collider. Used only by a destructible satellite: every built-in satellite takes no contacts.
         public HullShape Shape { get; }
 
-        // Frontier DestructibleSatellite (satellite plan, phase 6). The mapper scales the hit points by the ship's
-        // HitPointsMultiplier. Below MinHitPoints, or without a shape, the satellite takes no contacts and never dies.
+        // Frontier DestructibleSatellite. The mapper scales the hit points by the ship's HitPointsMultiplier. Below
+        // MinHitPoints, or without a shape, the satellite takes no contacts and never dies.
         public float HitPoints { get; }
 
         // In seconds; 0: a destroyed satellite stays destroyed until its ship leaves.
@@ -345,9 +345,9 @@ namespace CombatSimulation.Core
         }
     }
 
-    // The destructible satellites as contact targets (satellite plan, phase 6). Repair bots are the model: the owner
-    // keeps the hit points, a remote attacker's contact travels as a hit record, and the owner's death record destroys
-    // the remote copy. The respawn tick follows from the death tick on every device, so it needs no record.
+    // The destructible satellites as contact targets. Repair bots are the model: the owner keeps the hit points, a
+    // remote attacker's contact travels as a hit record, and the owner's death record destroys the remote copy. The
+    // respawn tick follows from the death tick on every device, so it needs no record.
     internal sealed class SatelliteStore
     {
         public SatelliteStore(BattleWorld world, Battle battle) { _world = world; _battle = battle; }

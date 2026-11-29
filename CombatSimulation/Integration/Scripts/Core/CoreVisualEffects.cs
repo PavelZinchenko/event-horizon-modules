@@ -7,8 +7,8 @@ using EffectColorMode = CombatView.Effects.ColorMode;
 
 namespace Combat.Integration.Core
 {
-    // Database VisualEffect records as the combat view's plain EffectRecord (migration phase 5b, step 3). One record per
-    // database record, built on first use; the images resolve here, as the sprites of the other views do.
+    // Database VisualEffect records as the combat view's plain EffectRecord. One record per database record, built on
+    // first use; the images resolve here, as the sprites of the other views do.
     public sealed class CoreVisualEffects
     {
         public CoreVisualEffects(IResourceLocator resourceLocator)

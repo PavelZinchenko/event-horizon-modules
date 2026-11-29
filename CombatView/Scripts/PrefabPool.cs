@@ -5,10 +5,9 @@ using Object = UnityEngine.Object;
 
 namespace CombatView
 {
-    // Instances of the new combat prefabs (migration phase 5b, step 2), under the renderer root, so the combat scene
-    // unload destroys them. Replaces the legacy GameObjectHolder and IObjectPool. Prefabs load from
-    // Resources/CombatView/<path> with the legacy names (owner question 1; CombatViewAssets); legacy prefabs are never
-    // loaded.
+    // Instances of the new combat prefabs, under the renderer root, so the combat scene unload destroys them. Replaces
+    // the legacy GameObjectHolder and IObjectPool. Prefabs load from Resources/CombatView/<path> with the legacy names
+    // (CombatViewAssets); legacy prefabs are never loaded.
     public sealed class PrefabPool : IDisposable
     {
         public PrefabPool(Transform root)
@@ -32,8 +31,8 @@ namespace CombatView
             return prefab;
         }
 
-        // An inactive copy of the prefab in the storage, to configure and then pass to Get as a prefab (step 3). The
-        // renderer root destroys it.
+        // An inactive copy of the prefab in the storage, to configure and then pass to Get as a prefab. The renderer
+        // root destroys it.
         public GameObject CreateTemplate(GameObject prefab)
         {
             var template = Object.Instantiate(prefab, _storage, false);

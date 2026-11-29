@@ -49,7 +49,7 @@ namespace CombatSimulation.Ai
             return false;
         }
 
-        // Legacy also counts clonning centers; they are inert in phase 4 (D6).
+        // Legacy counts drone bays and clonning centers; so does DroneBays.
         public bool Create(BehaviorNodeRequirement_HasDrones content) => _profile.HasDroneBays;
 
         public bool Create(BehaviorNodeRequirement_HasHighRecoilWeapon content)

@@ -6,8 +6,8 @@ using UnityEngine;
 namespace CombatView
 {
     // Loads every fixed prefab of CombatViewAssets and the ship HSV material, and reports the missing ones, missing
-    // scripts and missing references (Frontier's TODO/shared_views.md, V1). Each game supplies these assets, so run it in
-    // each game. Effect names from the database are not checked.
+    // scripts and missing references (docs/combat_simulator/unity_integration.md, "Views"). Each game supplies these
+    // assets, so run it in each game. Effect names from the database are not checked.
     public static class CheckViewPrefabs
     {
         [MenuItem("Tools/Combat/Check View Prefabs")]

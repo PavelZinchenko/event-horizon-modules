@@ -13,7 +13,7 @@ namespace CombatSimulation.Core
     internal enum ContactSource : byte
     {
         // Point-defense overlap and beam ray: queried on the poses at the start of the step (time 0). A stuck sticky
-        // bullet's damage over time is an overlap too (phase 5, step 4b).
+        // bullet's damage over time is an overlap too.
         Overlap,
         Ray,
 
@@ -34,7 +34,7 @@ namespace CombatSimulation.Core
         public EntityId Attacker;
         // Devices share a ship attacker. Other contact sources keep the neutral index.
         public PointDefenseDevice PointDefense;
-        // Phase 5, step 11c: a gravity wave destroys a target bullet and pushes any other target by Impulse.
+        // A gravity wave destroys a target bullet and pushes any other target by Impulse.
         public GravityGeneratorDevice GravityWave;
         public int AttackerDeviceIndex => PointDefense?.Index ?? GravityWave?.Index ?? -1;
         // Distance fraction within a ray. Zero for other sources; never used as ordering time.
@@ -54,7 +54,7 @@ namespace CombatSimulation.Core
         // and the bullet stays a valid attacker and target.
         public bool TargetKeepsFlying;
 
-        // Damage over time counts once per attacker and target entity per step (D16).
+        // Damage over time counts once per attacker and target entity per step.
         public bool OncePerTargetEntity;
 
         // The hit points of a target bullet at the start of the step; zero when hits do not consume the target.
@@ -63,11 +63,11 @@ namespace CombatSimulation.Core
 
         public float Damage;
 
-        // The area falloff of a bullet attacker with falloff effects, at the poses after the physics step (E6). Stage 9
+        // The area falloff of a bullet attacker with falloff effects, at the poses after the physics step. Stage 9
         // reads it only when the definition has falloff.
         public float Falloff;
 
-        // An index into the battle's damage type table (D4). Ship targets only; bullet targets take damage as is.
+        // An index into the battle's damage type table. Ship targets only; bullet targets take damage as is.
         public int DamageType;
 
         // Contact point in canonical torus coordinates. Zero for a body contact: physics reports none.
@@ -101,7 +101,8 @@ namespace CombatSimulation.Core
             $"{Kind} t={Time} {Attacker} -> {Target} ({TargetPriority} {TargetShapeOrder}, {Source})";
     }
 
-    // An ordered pair of entities. Directional for D16 (attacker, target); ramming orders the IDs first.
+    // An ordered pair of entities. Directional for one hit per target entity (attacker, target); ramming orders the IDs
+    // first.
     internal readonly struct EntityPair : IEquatable<EntityPair>
     {
         public readonly EntityId First;

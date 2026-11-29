@@ -37,7 +37,7 @@ namespace CombatSimulation.Network
         // Queued and unacknowledged reliable stream bytes. A blackout grows it; the owner of the match sets the limit.
         public long PendingReliableBytes => _reliable.PendingBytes;
         // The update time of the last well-formed datagram; before the first, the time of the first Update. The disconnect
-        // timeout (phase 7, Q4) measures the silence from here.
+        // timeout measures the silence from here.
         public double LastReceiveTime { get; private set; } = double.NaN;
         // Malformed datagrams, and sections with invalid contents.
         public long InvalidPackets { get; private set; }

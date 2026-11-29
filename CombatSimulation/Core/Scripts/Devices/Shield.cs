@@ -3,8 +3,8 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // Phase 5, step 10d: legacy EnergyShieldDevice and FrontalShieldDevice with their EnergyShield unit. The shield is
-    // one massless shape on the ship body; a hit on it pays energy instead of damage (legacy EnergyShieldDamageHandler).
+    // Legacy EnergyShieldDevice and FrontalShieldDevice with their EnergyShield unit. The shield is one massless shape
+    // on the ship body; a hit on it pays energy instead of damage (legacy EnergyShieldDamageHandler).
     public sealed class ShieldDefinition : DeviceDefinition
     {
         private ShieldDefinition(bool coversHull, float energyCost, float cooldown, float power, in HullPart shape)
@@ -49,8 +49,8 @@ namespace CombatSimulation.Core
         internal override ShipDevice CreateDevice(int index) => new ShieldDevice(this, index);
     }
 
-    // Only the owner starts and ends a use; a remote copy follows the owner's records (H8). A frontal shield copy pays
-    // the energy of its held bit as the owner does; a failed payment ends nothing.
+    // Only the owner starts and ends a use; a remote copy follows the owner's records. A frontal shield copy pays the
+    // energy of its held bit as the owner does; a failed payment ends nothing.
     internal sealed class ShieldDevice : ShipDevice
     {
         public const long NoHit = long.MinValue;
@@ -65,7 +65,7 @@ namespace CombatSimulation.Core
         // Legacy EnergyShield._timeFromLastHit: the last tick with a contact on the shield, for the view.
         internal long LastHitTick = NoHit;
 
-        // Phase 5, step 9b, finding 3: an energy shield keeps stealth; a frontal shield ends it.
+        // An energy shield keeps stealth; a frontal shield ends it.
         internal override bool KeepsStealth => Definition.CoversHull;
 
         public override void Reset(long tick)
@@ -353,7 +353,7 @@ namespace CombatSimulation.Core
         }
     }
 
-    // One shield device of a ship in the snapshot (phase 5, step 10d), for the view.
+    // One shield device of a ship in the snapshot, for the view.
     public readonly struct ShieldState
     {
         public readonly EntityId ShipId;

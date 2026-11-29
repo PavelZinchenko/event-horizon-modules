@@ -13,7 +13,7 @@ namespace CombatSimulation.Physics
         public float CellSize = 2f;
 
         // Substeps, contact hertz and push speed are tuned for drone crowds at the database thrust caps
-        // (owner decision 2026-10-17, crowd sweep of 40 start positions). Box2D v3 defaults: 4, 30, 3.
+        // (crowd sweep of 40 start positions, 2026-10-17). Box2D v3 defaults: 4, 30, 3.
 
         // Solver substeps per step.
         public int Substeps = 8;

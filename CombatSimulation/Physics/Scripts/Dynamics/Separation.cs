@@ -32,7 +32,7 @@ namespace CombatSimulation.Physics
         // along the shortest way out, until they no longer overlap. For capture, spawn and teleport cases where the
         // caller knows about the overlap. A deep contact also starts it on its own (WorldSettings.SeparationDepth),
         // but only when one of the bodies is compound: a pair of single convex shapes always has one consistent
-        // normal, so its contacts cannot wedge it (P1 crowd: drones pressed together by the crowd stay with contacts).
+        // normal, so its contacts cannot wedge it (crowd test: drones pressed together by the crowd keep contacts).
         // Returns false when the bodies do not overlap, or when neither can move.
         public bool Separate(BodyId a, BodyId b)
         {
@@ -107,7 +107,7 @@ namespace CombatSimulation.Physics
                 Moving = aIsReference ? indexB : indexA,
             };
 
-            // 5% of the smaller body's radius: the P1 resting limit, so a pair pressed together by other bodies ends.
+            // 5% of the smaller body's radius: the resting limit, so a pair pressed together by other bodies ends.
             separation.EndClearance = Math.Max(Settings.LinearSlop, EndFraction * Math.Min(bodyA.Extent, bodyB.Extent));
             if (!ChooseDirection(ref separation)) return false;
 

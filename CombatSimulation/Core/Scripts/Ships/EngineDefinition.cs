@@ -2,7 +2,7 @@ using System;
 
 namespace CombatSimulation.Core
 {
-    // Derived engine stats, in core units (radians). Phase 4 computes them from engine power and weight.
+    // Derived engine stats, in core units (radians). The game's mapper computes them from engine power and weight.
     public sealed class EngineDefinition
     {
         public EngineDefinition(float propulsion, float maxVelocity, float turnRate, float maxAngularVelocity,
@@ -24,7 +24,7 @@ namespace CombatSimulation.Core
         public float MaxVelocity { get; }
 
         // Legacy EngineStats.VelocityLimit (ShipSettings.MaxVelocity): the cap of MaxVelocity after an engine status
-        // scales it (phase 5, step 9c).
+        // scales it.
         public float VelocityLimit { get; }
 
         // Angular acceleration, in radians per second squared.
@@ -33,8 +33,8 @@ namespace CombatSimulation.Core
         // Angular speed of the turn controller, in radians per second.
         public float MaxAngularVelocity { get; }
 
-        // Legacy StarbaseEngine (exploration plan, E15): the engine ignores the course and the throttle, the velocity decays,
-        // and the spin moves toward this rate, in radians per second. Null for every other engine.
+        // Legacy StarbaseEngine: the engine ignores the course and the throttle, the velocity decays, and the spin
+        // moves toward this rate, in radians per second. Null for every other engine.
         public float? HoldSpin { get; private set; }
 
         // Legacy StarbaseEngine: no thrust or turn control, and a constant spin, in radians per second.

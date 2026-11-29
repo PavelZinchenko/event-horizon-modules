@@ -3,8 +3,8 @@ using UnityEngine;
 
 namespace CombatView.Views
 {
-    // Copied from legacy Combat.Component.View.AsteroidView (migration phase 5b, step 8): the rock or planet sphere,
-    // built once per instance with Perlin noise on its radius.
+    // Copied from legacy Combat.Component.View.AsteroidView: the rock or planet sphere, built once per instance with
+    // Perlin noise on its radius.
     public class AsteroidView : MeshView
     {
         [SerializeField] private int _detailLevel = 6;

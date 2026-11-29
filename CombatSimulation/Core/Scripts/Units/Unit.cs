@@ -31,7 +31,7 @@ namespace CombatSimulation.Core
         internal DroneBayInventory GetBay(int index) => _bays[index];
         private readonly DroneBayInventory[] _bays;
 
-        // The first drone replicator of the ship (phase 5, step 10a), or -1.
+        // The first drone replicator of the ship, or -1.
         internal int ReplicatorIndex { get; }
 
         public UnitSetup Setup { get; }
@@ -49,7 +49,7 @@ namespace CombatSimulation.Core
 
         public ShipEntity ActiveShip { get; private set; }
 
-        // Absolute armor and shield deficits kept from the last retreat (B4). Energy and cooldowns start fresh.
+        // Absolute armor and shield deficits kept from the last retreat. Energy and cooldowns start fresh.
         public float ArmorDeficit { get; private set; }
         public float ShieldDeficit { get; private set; }
 
@@ -122,8 +122,8 @@ namespace CombatSimulation.Core
         // CombatantShipSpawner.Settings.NoEnergy). It stays through respawns and ChangeRules until the mode changes it.
         internal float StartEnergy { get; set; } = 1f;
 
-        // ModeContext.SetCollector (loot plan, L5): what the unit's ship does with pickups. It stays through respawns and
-        // ChangeRules until the mode clears it.
+        // ModeContext.SetCollector: what the unit's ship does with pickups. It stays through respawns and ChangeRules
+        // until the mode clears it.
         internal PickupCollector Collector { get; set; }
     }
 }

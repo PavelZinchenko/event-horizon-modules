@@ -7,10 +7,11 @@ using Object = UnityEngine.Object;
 
 namespace CombatView.Views
 {
-    // Step 6f-f (TODO/black_hole.md): what a black hole sucks in shrinks into it. A ship, drone or decoy leaves a copy of
-    // its sprites at the hit, dead or alive: a survivor teleports, a dead one disappears without death effects. An
-    // asteroid always dies, so its own root shrinks. Each item moves to the hole's current centre (the last one after
-    // the hole is gone), shrinks to 0 and spins faster over the hole's BlackHoleView.DevourTime.
+    // What a black hole sucks in shrinks into it (docs/combat_simulator/core_weapons.md, "Black hole pull"). A ship,
+    // drone or decoy leaves a copy of its sprites at the hit, dead or alive: a survivor teleports, a dead one
+    // disappears without death effects. An asteroid always dies, so its own root shrinks. Each item moves to the hole's
+    // current centre (the last one after the hole is gone), shrinks to 0 and spins faster over the hole's
+    // BlackHoleView.DevourTime.
     public sealed class DevourEffects : IDisposable
     {
         public delegate bool HoleCentre(EntityId hole, out Vec2 centre);

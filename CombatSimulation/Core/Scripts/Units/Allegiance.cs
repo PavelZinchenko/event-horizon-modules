@@ -1,8 +1,8 @@
 namespace CombatSimulation.Core
 {
-    // Who hits whom (phase 4, D13): the legacy UnitSide. The side stays the team (result, timer, surrender); the
-    // allegiance of each ship and bullet decides hostility and collision. Side 0 starts as Player, side 1 as Enemy.
-    // Undefined: a drone without its owner (legacy GoBerserk) attacks everybody. Neutral: friendly fire (phase 5).
+    // Who hits whom: the legacy UnitSide. The side stays the team (result, timer, surrender); the allegiance of each
+    // ship and bullet decides hostility and collision. Side 0 starts as Player, side 1 as Enemy. Undefined: a drone
+    // without its owner (legacy GoBerserk) attacks everybody. Neutral: friendly fire.
     // Ally: Frontier merchants later; Event Horizon battles create none.
     public enum Allegiance : byte
     {

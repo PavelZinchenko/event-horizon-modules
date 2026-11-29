@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace CombatView.Effects
 {
-    // Copied from legacy Combat.Effects.EffectBase (migration phase 5b, step 2). Changes: the pool replaces the
-    // GameObjectHolder, and Tick with the frame's time replaces Unity's Update.
+    // Copied from legacy Combat.Effects.EffectBase. Changes: the pool replaces the GameObjectHolder, and Tick with the
+    // frame's time replaces Unity's Update.
     public abstract class EffectBase : MonoBehaviour, IEffectComponent
     {
         [SerializeField] private float _alphaScale = 1.0f;

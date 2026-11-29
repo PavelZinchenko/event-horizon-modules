@@ -245,7 +245,7 @@ namespace CombatSimulation.Physics
         //    its own point, measured against the face plane. This is conservative: it can stop early, never late.
         //    Box2D v3 does not widen; with a speculative distance that grows with the motion, both points of a
         //    corner hit near the end of a face would then sit at the face end, and the one-sided push spins the
-        //    body (P2 run: a drone hitting an octagon vertex at 40 u/s spun at 134 rad/s and sank in 123%).
+        //    body (measured: a drone hitting an octagon vertex at 40 u/s spun at 134 rad/s and sank in 123%).
         // 2. The incident edge lies wholly beside the face (corner past corner): one point between the closest
         //    features of the two edges, with the true gap (Box2D v3).
         public static void Polygons(Polygon a, in Pose xfA, Polygon b, in Pose xfB, float maxDistance, out Manifold manifold)
@@ -319,7 +319,7 @@ namespace CombatSimulation.Physics
         //    true closest points, when their direction is an outline direction of both polygons; else no points (the
         //    neighbour part across the cut is at least as near). An outline axis is no speculative normal here: when
         //    the other polygon lies beyond the cut, its gap along a sideways outer face is small, and a point on it
-        //    stops a fast body sideways (P2-3: f6s1 into the mothership at 140 u/s spun and sank in 154%).
+        //    stops a fast body sideways (measured: f6s1 into the mothership at 140 u/s spun and sank in 154%).
         private static void OutlinePolygons(in LocalPolygon polyA, in LocalPolygon polyB, int edgeA, int edgeB, bool flip, float separation,
             float maxDistance, ref Manifold manifold)
         {

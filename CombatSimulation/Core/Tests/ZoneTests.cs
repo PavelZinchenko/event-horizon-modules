@@ -8,8 +8,8 @@ using NUnit.Framework;
 namespace CombatSimulation.Core.Tests
 {
     // Exploration objects: a damage zone is a shipless OverTime bullet that the setup creates before tick 0
-    // (TODO/exploration_objects.md, "Damage zone"). Slots 1 (player) and 2 (ally) are on side 0, slot 101 on side 1.
-    // The ships start far from the zone at (50, 50); a test moves them in.
+    // (docs/combat_simulator/core_devices.md, "Damage zones"). Slots 1 (player) and 2 (ally) are on side 0, slot 101 on
+    // side 1. The ships start far from the zone at (50, 50); a test moves them in.
     public class ZoneTests
     {
         private const float Tolerance = 1e-3f;

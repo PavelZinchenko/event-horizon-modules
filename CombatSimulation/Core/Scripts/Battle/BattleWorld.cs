@@ -9,7 +9,7 @@ namespace CombatSimulation.Core
     // The state that every battle system shares: the tick, physics, the roster, the ship, drone, bullet, segment and
     // asteroid stores, the entity registry, the shape table and the event batch of the tick. Its changes touch only this
     // state. A change that other systems react to (a ship or bullet removal, an operation record) stays with Battle, which
-    // calls them in stage order (phase 5, step 8b, H13).
+    // calls them in stage order.
     internal sealed class BattleWorld
     {
         public BattleWorld(BattleSetup setup)
@@ -37,7 +37,7 @@ namespace CombatSimulation.Core
         public UnitTable Units { get; }
         public ShipStore Ships { get; } = new ShipStore();
 
-        // Live drones and decoys (phase 5, step 10c) in entity ID order.
+        // Live drones and decoys in entity ID order.
         public List<ShipEntity> Drones { get; } = new List<ShipEntity>();
 
         public BulletStore Bullets { get; } = new BulletStore();
@@ -53,8 +53,8 @@ namespace CombatSimulation.Core
         public BattleEventBuffer Events { get; } = new BattleEventBuffer();
         public PerformanceLedger Performance { get; } = new PerformanceLedger();
 
-        // Phase 5b, step 7b: the removal events of repair bots and tail segments wait for stage 14 and go last in the
-        // batch, after the result, so the other events keep their sequence numbers.
+        // The removal events of repair bots and tail segments wait for stage 14 and go last in the batch, after the
+        // result, so the other events keep their sequence numbers.
         public void AddAuxiliaryRemoval(EntityId id, int owner, EntityId shipId, Vec2 position, RemovalReason reason,
             DeathEffect effect = DeathEffect.Normal) =>
             _auxiliaryRemovals.Add(new AuxiliaryRemoval(id, owner, shipId, position, reason, effect));
@@ -159,7 +159,7 @@ namespace CombatSimulation.Core
             Satellites.SetFilters(this, ship);
         }
 
-        // The body that carries a barrel: the hull, or the barrel's satellite (phase 5, step 12c). barrelIndex may be
+        // The body that carries a barrel: the hull, or the barrel's satellite. barrelIndex may be
         // SpawnRequest.ShipCentre or ShipHeading.
         public BodyId CarrierBody(ShipEntity ship, int barrelIndex)
         {
@@ -175,9 +175,9 @@ namespace CombatSimulation.Core
                 Physics.GetRotation(body), Physics.GetAngle(body), Physics.GetLinearVelocity(body));
         }
 
-        // D13: the ship, its hull filters, its attached tail segments and its live bullets and beams take the new
-        // allegiance. Legacy bullets read their owner's side, so they change with it. Phase 5 friendly fire must keep
-        // its own allegiance here.
+        // The ship, its hull filters, its attached tail segments and its live bullets and beams take the new
+        // allegiance. Legacy bullets read their owner's side, so they change with it. A friendly-fire bullet still hits
+        // every side: its filter reads the definition (CollisionFilters.Bullet).
         public void SetAllegiance(ShipEntity ship, Allegiance allegiance)
         {
             ship.Allegiance = allegiance;
@@ -204,7 +204,7 @@ namespace CombatSimulation.Core
 
         // Legacy BulletFactory.ConfigureBody at the muzzle of the sample. A spawn tick before the present advances the
         // bullet on a line, step by step as physics moves it, without hit tests. Returns -1 on an ID collision.
-        // With an owner launch pose (P1), the muzzle and angle come from it; the inherited velocity stays the carrier's.
+        // With an owner launch pose, the muzzle and angle come from it; the inherited velocity stays the carrier's.
         // barrelIndex may be SpawnRequest.ShipCentre or ShipHeading.
         public int CreateBullet(ShipEntity ship, int deviceIndex, int barrelIndex, uint sequence,
             BulletDefinition definition, float spread, float randomFactor, long spawnTick, in SpawnSample sample,
@@ -243,7 +243,7 @@ namespace CombatSimulation.Core
                 : Physics.CreateBullet(bodyDef, definition.IsAura ? Auras.Circle(definition, auraTicks)
                     : new Circle(definition.CircleCenter, definition.Radius));
 
-            // Legacy BulletFactory.ConfigureBody: an attached bullet rides on the barrel, at its pose (phase 5, step 3).
+            // Legacy BulletFactory.ConfigureBody: an attached bullet rides on the barrel, at its pose.
             // Each device attaches it to its own copy of the ship.
             if (definition.AttachedToParent)
             {
@@ -276,8 +276,8 @@ namespace CombatSimulation.Core
             Bullets.SetBody(index, body);
             Waves.Resize(Physics, ref bullet, Tick);
 
-            // A manageable or continuous cannon holds its bullet (phase 5, steps 4b and 4g), as a beam device holds its
-            // beam; a charging cannon shows it (step 4f).
+            // A manageable or continuous cannon holds its bullet, as a beam device holds its beam; a charging cannon
+            // shows it.
             if (barrelIndex >= 0 && ship.GetDevice(deviceIndex) is CannonDevice cannon)
                 cannon.OnBulletCreated(Bullets.GetHandle(index));
             return index;
@@ -328,13 +328,13 @@ namespace CombatSimulation.Core
             }
         }
 
-        // Legacy BulletStats.GetBulletSpeed and GetBulletLifetime with the weapon's RandomFactor (phase 5, step 4a): each
-        // varies by (r - 0.5) x factor. The draws come from the shot's identity, so both devices get the same values.
+        // Legacy BulletStats.GetBulletSpeed and GetBulletLifetime with the weapon's RandomFactor: each varies by (r -
+        // 0.5) x factor. The draws come from the shot's identity, so both devices get the same values.
         public void DrawShot(EntityId id, long spawnTick, BulletDefinition definition, float randomFactor,
             out float speedScale, out int lifetimeTicks) =>
             DrawShot(id, spawnTick, definition, randomFactor, out speedScale, out lifetimeTicks, out _);
 
-        // capTicks: the full lifetime, without the loss of a restoring bullet (phase 5, step 5d).
+        // capTicks: the full lifetime, without the loss of a restoring bullet.
         public void DrawShot(EntityId id, long spawnTick, BulletDefinition definition, float randomFactor,
             out float speedScale, out int lifetimeTicks, out int capTicks)
             => DrawShot(id, spawnTick, definition, randomFactor, out speedScale, out lifetimeTicks, out capTicks, out _);
@@ -357,7 +357,7 @@ namespace CombatSimulation.Core
             flightLifetime = lifetime;
         }
 
-        // Returns -1 on an ID collision. The definition is the device's, or its charged copy (phase 5, step 4f).
+        // Returns -1 on an ID collision. The definition is the device's, or its charged copy.
         public int CreateBeam(ShipEntity ship, BeamDevice device, BeamDefinition definition, uint sequence, long spawnTick)
         {
             var id = SpawnIdentity.CreateChild(ship.Id, spawnTick, (uint)device.Index,
@@ -384,7 +384,7 @@ namespace CombatSimulation.Core
             beam.Confirmed = Setup.IsLocalOwner(ship.Owner);
             if (definition.IsShot)
             {
-                // Phase 5, step 4d: a shot beam expires after its lifetime, as a projectile does.
+                // A shot beam expires after its lifetime, as a projectile does.
                 beam.ExpiryTick = spawnTick + definition.LifetimeTicks - 1;
                 device.OnShotCreated(handle);
                 return index;

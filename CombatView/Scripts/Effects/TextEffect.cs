@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace CombatView.Effects
 {
-    // Copied from legacy Combat.Effects.TextEffect (migration phase 5b, step 4): a text that keeps its screen size while
-    // the camera zooms. Text replaces the legacy GameObjectHolder name as the source of the text.
+    // Copied from legacy Combat.Effects.TextEffect: a text that keeps its screen size while the camera zooms. Text
+    // replaces the legacy GameObjectHolder name as the source of the text.
     [RequireComponent(typeof(TextMesh))]
     public class TextEffect : EffectBase
     {

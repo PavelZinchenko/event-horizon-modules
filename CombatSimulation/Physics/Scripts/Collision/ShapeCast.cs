@@ -14,8 +14,8 @@ namespace CombatSimulation.Physics
         Hit,
     }
 
-    // Linear shape cast (P3 owner decision 2): shape B moves by a translation without rotation, shape A stays still.
-    // Gives the first time the surfaces touch. Rays are a point proxy with radius 0.
+    // Linear shape cast: shape B moves by a translation without rotation, shape A stays still. Gives the first time the
+    // surfaces touch. Rays are a point proxy with radius 0.
     //
     // Newton steps on the distance d(t) between the cores. For a pure translation d(t) is convex, so its tangent at t
     // reaches the target no later than d(t) does: each step lands at or before the first contact and never jumps

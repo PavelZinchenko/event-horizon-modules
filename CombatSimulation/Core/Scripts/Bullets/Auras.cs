@@ -3,9 +3,9 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // Legacy AuraController (phase 5, step 4g). At the end of stage 5, after the spawns and before the physics, each aura
-    // grows by one tick of its growth time, up to its full radius. Its size never exceeds the share of its lifetime that
-    // is left before this tick's step (legacy Lifetime.Value before Lifetime.Take), so it shrinks when its weapon stops
+    // Legacy AuraController. At the end of stage 5, after the spawns and before the physics, each aura grows by one
+    // tick of its growth time, up to its full radius. Its size never exceeds the share of its lifetime that is left
+    // before this tick's step (legacy Lifetime.Value before Lifetime.Take), so it shrinks when its weapon stops
     // renewing the lifetime. Physics takes the new radius; at size 0, in the last tick of its lifetime, it touches nothing.
     internal static class Auras
     {

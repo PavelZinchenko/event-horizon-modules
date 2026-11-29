@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace CombatView.Views
 {
-    // Copied from legacy Combat.Component.View.LaserView (migration phase 5b, step 5): a beam along local x, Size long
-    // in world units. The texture's end thirds keep the border length and the middle third stretches. A beam shorter
-    // than two borders is hidden. Changes: the local ColorMode.
+    // Copied from legacy Combat.Component.View.LaserView: a beam along local x, Size long in world units. The texture's
+    // end thirds keep the border length and the middle third stretches. A beam shorter than two borders is hidden.
+    // Changes: the local ColorMode.
     [RequireComponent(typeof(LineRenderer))]
     public class LaserView : BaseView
     {

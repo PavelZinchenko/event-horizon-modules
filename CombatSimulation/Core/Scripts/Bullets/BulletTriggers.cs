@@ -5,11 +5,11 @@ using Utilites;
 
 namespace CombatSimulation.Core
 {
-    // Bullet triggers (phase 5, step 2): child bullets and detonation. Only the owner of a bullet runs its triggers
-    // (H8). It sends one spawn record per child, with the parent named as a bullet, the trigger index as the spawn
+    // Bullet triggers: child bullets and detonation. Only the owner of a bullet runs its triggers
+    //. It sends one spawn record per child, with the parent named as a bullet, the trigger index as the spawn
     // source and the child's launch pose. A receiver never derives children; it adds each child from its record.
     //
-    // The spawn records and the due removals stay with Battle until the network part moves (phase 5, step 8b, item 5).
+    // The spawn records and the due removals stay with Battle.
     internal sealed class BulletTriggers
     {
         public BulletTriggers(BattleWorld world, Battle battle)
@@ -34,8 +34,8 @@ namespace CombatSimulation.Core
         // Stage 12, before the bullet leaves: one Hit run per pending contact, then the conditions of its removal
         // (legacy Bullet.OnCollision, Detonate, Destroy, Expire and Disarm). Children of stage 12 start to move in the
         // next tick, so that tick is their spawn tick.
-        // Phase 5b, step 6: returns the conditions of the removal for the view, also for a bullet without gameplay
-        // triggers; None when the bullet stays.
+        // Returns the conditions of the removal for the view, also for a bullet without gameplay triggers; None when
+        // the bullet stays.
         public BulletTriggerConditions RunStructureTriggers(int index)
         {
             ref var bullet = ref _world.Bullets[index];
@@ -83,11 +83,11 @@ namespace CombatSimulation.Core
             }
         }
 
-        // Phase 5b, step 6 (owner question 7 (a)): the conditions of a removal that this device did not run, from its
-        // reason and definition. It is exact for a bullet without gameplay triggers on its owner. Elsewhere it misses a
-        // manageable or sticky detonation (the owner's Detonates flag) and the cooldown of an Expired Detonate trigger. A
-        // beam has no Disarmed condition: a stopped beam counts as expired, as the legacy beam ran out its lifetime after
-        // the release. A bullet that leaves with its ship, or an unconfirmed prediction, has none.
+        // The conditions of a removal that this device did not run, from its reason and definition. It is exact for a
+        // bullet without gameplay triggers on its owner. Elsewhere it misses a manageable or sticky detonation (the
+        // owner's Detonates flag) and the cooldown of an Expired Detonate trigger. A beam has no Disarmed condition: a
+        // stopped beam counts as expired, as the legacy beam ran out its lifetime after the release. A bullet that
+        // leaves with its ship, or an unconfirmed prediction, has none.
         internal static BulletTriggerConditions RemovalConditions(in BulletEntity bullet)
         {
             if (bullet.SkipTriggers)

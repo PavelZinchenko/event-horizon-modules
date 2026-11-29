@@ -1,6 +1,6 @@
 namespace CombatSimulation.Core
 {
-    // One device at the end of a completed tick t, for the HUD and the AI (phase 4, AI data gap 1). A value copy.
+    // One device at the end of a completed tick t, for the HUD and the AI. A value copy.
     public readonly struct DeviceState
     {
         public static readonly DeviceState Inert = new DeviceState(false, false, 1f);
@@ -19,12 +19,11 @@ namespace CombatSimulation.Core
         public readonly int InHangar;
         public readonly int ActiveDrones;
 
-        // Legacy IWeapon.ActiveBullet: a beam's attached beam, a manageable cannon's bullet in flight (phase 5, step 4b),
-        // or a charging weapon's last bullet while it lives (step 4f); null otherwise.
+        // Legacy IWeapon.ActiveBullet: a beam's attached beam, a manageable cannon's bullet in flight, or a charging
+        // weapon's last bullet while it lives; null otherwise.
         public readonly EntityId ActiveBullet;
 
-        // Legacy IWeapon.PowerLevel of a charging weapon (phase 5, step 4f, H7): its charge from 0 to 1; 0 for other
-        // devices.
+        // Legacy IWeapon.PowerLevel of a charging weapon: its charge from 0 to 1; 0 for other devices.
         public readonly float Charge;
 
         internal DeviceState(bool ready, bool active, float cooldown, int inHangar = 0, int activeDrones = 0,

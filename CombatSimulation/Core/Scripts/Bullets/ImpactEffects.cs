@@ -2,12 +2,12 @@ using System;
 
 namespace CombatSimulation.Core
 {
-    // Effects of a bullet or beam on a ship or drone target besides damage and push (phase 5, step 5). A hit applies
-    // each once, at full power (legacy actions have no falloff); damage over time and a beam apply each per second,
-    // except Roll and Teleport, which run on contact entry only.
+    // Effects of a bullet or beam on a ship or drone target besides damage and push. A hit applies each once, at full
+    // power (legacy actions have no falloff); damage over time and a beam apply each per second, except Roll and
+    // Teleport, which run on contact entry only.
     // Missiles and tail segments take the progressive ramp and repair's hostile branch as damage. Teleport destroys
     // a destroyable tail segment instead of moving it; fixed segments and missiles ignore it.
-    // The restore (step 5d) acts on the bullet itself.
+    // The restore acts on the bullet itself.
     public readonly struct ImpactEffects
     {
         public ImpactEffects(float energyDrain = 0f, float shieldDrain = 0f, float siphon = 0f,
@@ -70,20 +70,20 @@ namespace CombatSimulation.Core
         // Ships and drones move with their hinge group; destroyable tail segments die instead.
         public float Teleport { get; }
 
-        // Once per new contact, on drones and missiles only. Disabled when the setup has remote owners (H9).
+        // Once per new contact, on drones and missiles only. Disabled when the setup has remote owners.
         public bool CaptureDrones { get; }
         public bool DriveDronesCrazy { get; }
         public bool ChangesDroneOwner => CaptureDrones || DriveDronesCrazy;
 
-        // Black hole (TODO/black_hole.md, step 6f-b), once per new contact, bullets only: a drone, decoy, bullet or asteroid
-        // dies; a ship and a shield take the damage and the teleport; the parts of a ship (tail segments, repair bots,
-        // satellites) take the damage only, without the teleport's destruction of a segment; a starbase or Special ship
-        // takes the damage, and then the bullet stops (collapses).
+        // Black hole (docs/combat_simulator/core_weapons.md, "Black hole pull"), once per new contact, bullets only: a
+        // drone, decoy, bullet or asteroid dies; a ship and a shield take the damage and the teleport; the parts of a
+        // ship (tail segments, repair bots, satellites) take the damage only, without the teleport's destruction of a
+        // segment; a starbase or Special ship takes the damage, and then the bullet stops (collapses).
         public bool Devour { get; }
 
         // Legacy SiphonHitPointsAction Factor, on the first damage effect: the attacker's ship regains that damage x
-        // (1 - the target's armor resistance of its type) x Siphon, also while the target's shield absorbs it
-        // (finding 7a). Ship and drone targets only.
+        // (1 - the target's armor resistance of its type) x Siphon, also while the target's shield absorbs it. Ship and
+        // drone targets only.
         public float Siphon { get; }
 
         // Legacy SlowDownAction: scale velocity and spin by 1 - clamp01(power / sqrt(weight)).
@@ -92,15 +92,15 @@ namespace CombatSimulation.Core
         // Legacy RollAction: add power / sqrt(weight) x 180 degrees/s in the target's spin direction.
         public float Roll { get; }
 
-        // Legacy ProgressiveDamageAction on a beam (phase 5, step 5c): damage per second of the beam's type, x
-        // min(1, t / RampTime), t = the time since the contact with the first body on the ray started. The first contact
-        // tick deals none; any target takes it.
+        // Legacy ProgressiveDamageAction on a beam: damage per second of the beam's type, x min(1, t / RampTime), t =
+        // the time since the contact with the first body on the ray started. The first contact tick deals none; any
+        // target takes it.
         public float Ramp { get; }
         public float RampTime { get; }
 
-        // Legacy RestoreLifetime on a bullet (phase 5, step 5d): it starts with LifetimeLoss x its lifetime spent
-        // (Lifetime.Take(Max x Factor)), and each contact with a ship or drone gives back Restore seconds of it (over
-        // time: per second), up to its full lifetime (Lifetime.Restore).
+        // Legacy RestoreLifetime on a bullet: it starts with LifetimeLoss x its lifetime spent (Lifetime.Take(Max x
+        // Factor)), and each contact with a ship or drone gives back Restore seconds of it (over time: per second), up
+        // to its full lifetime (Lifetime.Restore).
         public float Restore { get; }
         public float LifetimeLoss { get; }
 

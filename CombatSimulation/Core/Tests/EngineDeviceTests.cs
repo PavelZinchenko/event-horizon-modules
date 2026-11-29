@@ -4,8 +4,8 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 9c: legacy AcceleratorDevice and BrakeDevice, the brake rule of owner question 6 and the accelerator's
-    // owner records (H8). Rows: TODO/battle_simulator_phase5.md, "Statuses (9)".
+    // Phase 5, step 9c: legacy AcceleratorDevice and BrakeDevice, the brake rule of owner question 6 and the
+    // accelerator's owner records (H8). Rows: docs/combat_simulator/core_devices.md, "Device examples".
     public class EngineDeviceTests
     {
         private const float Tolerance = 1e-3f;

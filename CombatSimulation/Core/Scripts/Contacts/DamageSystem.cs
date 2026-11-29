@@ -3,8 +3,8 @@ using System.Collections.Generic;
 
 namespace CombatSimulation.Core
 {
-    // Damage (phase 5, step 8b, item 7). Stage 10: tail segment hits, the pending damage of each ship, the overtime
-    // drain, the reactions to lethal damage, then bullet damage. Stage 11: deaths and bullet expiry.
+    // Damage. Stage 10: tail segment hits, the pending damage of each ship, the overtime drain, the reactions to lethal
+    // damage, then bullet damage. Stage 11: deaths and bullet expiry.
     internal sealed class DamageSystem
     {
         public DamageSystem(BattleWorld world, Battle battle, WormTails tails)
@@ -18,15 +18,15 @@ namespace CombatSimulation.Core
         private long Tick => _world.Tick;
 
         // Requests a death at stage 11 of the current tick. The damage stage adds its deaths to the same list.
-        // A request with DeathEffect.None (step 6f-f) makes the death silent, whatever the other requests.
+        // A request with DeathEffect.None makes the death silent, whatever the other requests.
         public void QueueDeath(EntityId id, DeathEffect effect = DeathEffect.Normal) =>
             _deathRequests.Add(new DeathRequest(id, effect));
 
-        // Stage 10. Tail segments first: the damage a tail cannot take passes to its ship (phase 5, step 7d). Then one
-        // pass: the shield devices' energy (phase 5, step 10d), the shield, then armor (legacy Impact.ApplyShield and
-        // ShipStats.ApplyDamage). Then the mode's drains (RosterMode: the DrainPlayerHp overtime).
+        // Stage 10. Tail segments first: the damage a tail cannot take passes to its ship. Then one pass: the shield
+        // devices' energy, the shield, then armor (legacy Impact.ApplyShield and ShipStats.ApplyDamage). Then the
+        // mode's drains (RosterMode: the DrainPlayerHp overtime).
         // Received hits add to a local target's pending damage. A remote target's pending damage is only the damage
-        // this device sent it (N3): a prediction that corrections replace.
+        // this device sent it: a prediction that corrections replace.
         public void Apply()
         {
             _tails.ApplySegmentHits();
@@ -71,8 +71,8 @@ namespace CombatSimulation.Core
             AddDamageEvents(ship, shieldBefore - ship.Shield.Value);
         }
 
-        // Stage 14, before the batch is written: the damage events of the tick (phase 5b, step 4) go last, after the
-        // result, so the other events keep their sequence numbers.
+        // Stage 14, before the batch is written: the damage events of the tick go last, after the result, so the other
+        // events keep their sequence numbers.
         public void PublishDamageEvents()
         {
             foreach (var item in _damageEvents)
@@ -81,9 +81,9 @@ namespace CombatSimulation.Core
             _damageEvents.Clear();
         }
 
-        // Phase 5b, step 4 (owner, 2026-11-09): the damage text's numbers, as legacy DamageIndicator.ApplyDamage got
-        // them: the shield loss, then each type's armor damage after its resistance. ApplyShieldFirst left what passed
-        // the shield in PendingDamage. Presentation only; the network replay calls ApplyShieldFirst without events.
+        // The damage text's numbers, as legacy DamageIndicator.ApplyDamage got them: the shield loss, then each type's
+        // armor damage after its resistance. ApplyShieldFirst left what passed the shield in PendingDamage.
+        // Presentation only; the network replay calls ApplyShieldFirst without events.
         private void AddDamageEvents(ShipEntity ship, float shieldLoss)
         {
             if (shieldLoss > 0f)
@@ -132,12 +132,12 @@ namespace CombatSimulation.Core
             public readonly float Amount;
         }
 
-        // Legacy Impact.ApplyShield and ShipStats.ApplyDamage, by damage type (D4). A shield drain takes the shield
-        // first (phase 5, step 5a). The shield left meets the types group by group in shield order; each type's load is
-        // its damage less its shield resistance. A group larger than the shield left keeps the same share of each type.
-        // Armor then takes what passed, less its armor resistance and the repair, and energy gains its share of what
-        // passed before the energy drain. damage holds raw amounts by type; this changes it to what passed, plus
-        // damageIgnoringShield. Bypass damage joins only after shield absorption, so other hits still meet the shield.
+        // Legacy Impact.ApplyShield and ShipStats.ApplyDamage, by damage type. A shield drain takes the shield first.
+        // The shield left meets the types group by group in shield order; each type's load is its damage less its
+        // shield resistance. A group larger than the shield left keeps the same share of each type. Armor then takes
+        // what passed, less its armor resistance and the repair, and energy gains its share of what passed before the
+        // energy drain. damage holds raw amounts by type; this changes it to what passed, plus damageIgnoringShield.
+        // Bypass damage joins only after shield absorption, so other hits still meet the shield.
         public void ApplyShieldFirst(ref ResourcePool shield, ref ResourcePool armor, ref ResourcePool energy,
             float[] damage, in PendingEffects effects, ShipDefinition definition, float resistanceShare,
             float[] damageIgnoringShield)
@@ -187,7 +187,7 @@ namespace CombatSimulation.Core
                 energyGain += damage[type] * definition.Resistance(type).EnergyGain;
             }
             // Legacy applies each impact alone, so armor damage restarts the repair delay even when a larger repair
-            // in the same tick nets it out (phase 5, step 13, question 2).
+            // in the same tick nets it out.
             armor.RestartDelay(armorDamage);
             armor.Consume(armorDamage - effects.Repair);
             // A gain does not restart the energy delay (legacy Energy.Get with a negative amount).
@@ -204,8 +204,8 @@ namespace CombatSimulation.Core
             return resistanceShare > 0f ? armor + resistanceShare * (types[type].ResistanceCeiling - armor) : armor;
         }
 
-        // End of stage 10 (phase 5, step 7, H3): every hit of the tick counts first. A device may save a local ship
-        // that has no armor left; stage 11 then finds none to mark. A remote copy follows its owner's record.
+        // End of stage 10: every hit of the tick counts first. A device may save a local ship that has no armor left;
+        // stage 11 then finds none to mark. A remote copy follows its owner's record.
         private void ReactToLethalDamage()
         {
             for (var i = 0; i < _world.ShipEntryCount; ++i)
@@ -218,7 +218,7 @@ namespace CombatSimulation.Core
         }
 
         // Stage 11. Marks deaths and bullet expiry; stage 12 applies them. Armor 0 is a death; so are missile hit points 0.
-        // A decoy dies at its expiry tick; its damage death is marked at stage 10 (phase 5, step 10c).
+        // A decoy dies at its expiry tick; its damage death is marked at stage 10.
         public void MarkDeaths()
         {
             _world.Bullets.MarkDeaths(Tick, Setup);
@@ -239,7 +239,7 @@ namespace CombatSimulation.Core
                 var ship = _world.GetShipEntry(i);
                 if (ship != null && Setup.IsLocalOwner(ship.Owner) &&
                     (ship.IsDecoy ? Tick >= ship.Decoy.ExpiryTick : ship.Armor.Value <= 0f)) ship.PendingDeath = true;
-                // Step 6f-f: a ship that a black hole damaged in this tick dies in the hole, without death effects.
+                // A ship that a black hole damaged in this tick dies in the hole, without death effects.
                 if (ship != null && ship.PendingDeath && ship.DevourDamageTick == Tick)
                     ship.PendingDeathEffect = DeathEffect.None;
             }

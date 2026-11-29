@@ -8,8 +8,8 @@ using CoreEntityId = CombatSimulation.Core.EntityId;
 
 namespace Combat.Integration.Core
 {
-    // A battle that steps on the main thread at the core's fixed rate (phase 9, step 2, S4). Each tick's events are handled
-    // right after its step, so no event is lost. A local battle counts game time: a pause stops it.
+    // A battle that steps on the main thread at the core's fixed rate. Each tick's events are handled right after its
+    // step, so no event is lost. A local battle counts game time: a pause stops it.
     public sealed class LocalBattleSource : IBattleSource
     {
         public LocalBattleSource(BattleRunner runner, BehaviorTreeFactory trees, int localSide)
@@ -23,7 +23,7 @@ namespace Combat.Integration.Core
         public int LocalSide { get; }
         public bool IsRunning => !Runner.IsCompleted;
 
-        // A local battle also steps after its result (phase 2b, D12).
+        // A local battle also steps after its result.
         public bool IsStepping => !Runner.IsStopped;
 
         public long CommandTick => Runner.Tick;

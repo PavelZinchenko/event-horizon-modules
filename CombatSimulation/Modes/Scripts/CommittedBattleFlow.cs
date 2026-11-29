@@ -118,7 +118,7 @@ namespace CombatSimulation.Modes
                 state.Alive0 == state.Alive1 || state.Alive0 > 0 ? 0 : 1, BattleEndReason.Elimination, tick);
 
         // OnlyOneShip: the first death sets the deadline. With remote owners either side can lose, and first deaths
-        // of both sides in one tick are a draw (phase 7, Q1).
+        // of both sides in one tick are a draw.
         private static void MarkLoss(ref State state, long tick, int side)
         {
             if (state.LossDeadline == long.MaxValue)
@@ -163,7 +163,7 @@ namespace CombatSimulation.Modes
         }
 
         // Legacy CombatTimer, read after every transition of the tick. Draw: any deployment or removal resets.
-        // With remote owners a removal on either side resets (phase 7, Q1).
+        // With remote owners a removal on either side resets.
         private bool ShouldReset(Resets resets, in State state)
         {
             if (resets == Resets.None) return false;

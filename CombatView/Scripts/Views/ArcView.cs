@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace CombatView.Views
 {
-    // Copied from legacy Combat.Component.View.ArcView (migration phase 5b, step 5): the wave arc. Changes: the local
-    // ColorMode; no collider. The renderer sets Size from the core's wave scale, which the collider shares, so the
-    // life sets only the opacity (legacy also grew the size by the growth rate here).
+    // Copied from legacy Combat.Component.View.ArcView: the wave arc. Changes: the local ColorMode; no collider. The
+    // renderer sets Size from the core's wave scale, which the collider shares, so the life sets only the opacity
+    // (legacy also grew the size by the growth rate here).
     public class ArcView : BaseView
     {
         [SerializeField] private LineRenderer _lineRenderer;

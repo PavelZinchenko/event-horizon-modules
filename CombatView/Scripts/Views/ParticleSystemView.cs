@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace CombatView.Views
 {
-    // Copied from legacy Combat.Component.View.ParticleSystemView (migration phase 5b, step 5): the black hole grows in
-    // after its spawn and shrinks with its life. The colour stays the prefab's, as in legacy. Changes: Dispose also
-    // resets the growth, so a reused instance grows in again.
+    // Copied from legacy Combat.Component.View.ParticleSystemView: the black hole grows in after its spawn and shrinks
+    // with its life. The colour stays the prefab's, as in legacy. Changes: Dispose also resets the growth, so a reused
+    // instance grows in again.
     public class ParticleSystemView : BaseView
     {
         [SerializeField] private Transform _view;

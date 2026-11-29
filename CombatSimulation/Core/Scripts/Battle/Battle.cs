@@ -73,7 +73,7 @@ namespace CombatSimulation.Core
         // Ticks counted toward the time limit since the last reset.
         internal long TimerElapsedTicks { get; private set; }
 
-        // Commands rejected at Submit or at stage 1. Phase 2 has no rejection events.
+        // Commands rejected at Submit or at stage 1. No event reports a rejection.
         internal int RejectedCommandCount { get; private set; }
 
         internal bool ThrowOnDefect
@@ -180,7 +180,7 @@ namespace CombatSimulation.Core
 
         internal TargetGrid Targets => _targets;
 
-        // Contact and damage members for tails, the network part and tests (8b, decision 1).
+        // Contact and damage members for tails, the network part and tests.
         internal void QueueDeath(EntityId id, DeathEffect effect = DeathEffect.Normal) => _damage.QueueDeath(id, effect);
         internal ContactResolver Contacts => _contacts.Resolver;
         internal RammingTracker Ramming => _contacts.Ramming;
@@ -195,7 +195,7 @@ namespace CombatSimulation.Core
                 damageIgnoringShield);
         internal void ForgetContacts(EntityId id) => _contacts.Forget(id);
 
-        // World members for the bullet and point-defense queries, the snapshot and tests (8b, decision 1).
+        // World members for the bullet and point-defense queries, the snapshot and tests.
         internal BulletStore Bullets => _world.Bullets;
         internal ShapeTable Shapes => _world.Shapes;
         internal TailSegmentStore Segments => _world.Segments;
@@ -212,7 +212,7 @@ namespace CombatSimulation.Core
         internal bool TryRegister(EntityId id, EntityHandle handle) => _world.TryRegister(id, handle);
         internal BattleEventAuthority Authority(int owner) => _world.Authority(owner);
 
-        // Tail and trigger members for beam queries and tests (8b, decision 1).
+        // Tail and trigger members for beam queries and tests.
         internal RepairBots RepairBots => _world.RepairBots;
         internal Decoys Decoys => _world.Decoys;
         internal RepairBot FindRepairBot(EntityId id) => RepairBots.Find(id);
@@ -227,9 +227,8 @@ namespace CombatSimulation.Core
             _tails.QueueSegmentHit(segment, damage, impulse);
         internal int TriggerParentCount => _triggers.TriggerParentCount;
 
-        // Network members for tails, triggers, homing, the snapshot, Runtime and tests (8b, decision 1). Without remote
-        // owners there is no network part (decision 3b): each member gives the value of a network part that received
-        // and sent nothing.
+        // Network members for tails, triggers, homing, the snapshot, Runtime and tests. Without remote owners there is
+        // no network part: each member gives the value of a network part that received and sent nothing.
         internal List<OwnerOperation> OutgoingOperations => _network?.OutgoingOperations ?? NoOperations;
         internal List<OwnerOperation> AppliedOperations => _network?.AppliedOperations ?? NoOperations;
         internal List<ResolvedHit> OutgoingHits => _network?.OutgoingHits.Records ?? NoHits;
@@ -254,7 +253,7 @@ namespace CombatSimulation.Core
             _network?.CaptureDecoySpawn(ship, deviceIndex, number, id, position, angle);
 
         // A missile, sticky bullet or harpoon target that the stream names by its entity ID: a tail segment, a repair
-        // bot or a decoy (phase 5, step 10c). Other ships have stream names.
+        // bot or a decoy. Other ships have stream names.
         internal bool IsAuxiliaryTarget(EntityId id)
         {
             var ship = _world.FindShip(id);
@@ -339,7 +338,7 @@ namespace CombatSimulation.Core
             foreach (var frame in _dueFrames)
             {
                 // A frame for a removed or unknown entity is dropped (commands, rule 4). A pilot's frame applies at its think
-                // tick + delay, so a ship that dies in between leaves one: counted, not logged (owner, 2026-11-12).
+                // tick + delay, so a ship that dies in between leaves one: counted, not logged.
                 var ship = _world.FindShip(frame.EntityId);
                 if (ship == null) ++RejectedCommandCount;
                 else ship.ApplyControls(frame, Ceasefire);
@@ -381,8 +380,8 @@ namespace CombatSimulation.Core
             _tails.UpdateDetachedSegments();
         }
 
-        // Legacy StealthDevice.OnSystemActivated (phase 5, step 9b): in device order, so a stealth device after the active
-        // one has not updated in this tick yet.
+        // Legacy StealthDevice.OnSystemActivated: in device order, so a stealth device after the active one has not
+        // updated in this tick yet.
         private void EndStealth(ShipEntity ship, int active)
         {
             for (var d = 0; d < ship.DeviceCount; ++d)
@@ -390,9 +389,8 @@ namespace CombatSimulation.Core
                     ((StealthDevice)ship.GetDevice(d)).OnDeviceActivated(DeviceContext, ship, d < active);
         }
 
-        // Stage 3 (phase 5, step 7). Collects the status of each ship's running device uses, over the definition's
-        // permanent status (loot plan, L9). A change of NoContacts changes the hull filters; physics follows at this tick's
-        // step.
+        // Stage 3. Collects the status of each ship's running device uses, over the definition's permanent status. A
+        // change of NoContacts changes the hull filters; physics follows at this tick's step.
         private void EvaluateModifiers()
         {
             for (var i = 0; i < _world.ShipEntryCount; ++i)
@@ -449,8 +447,8 @@ namespace CombatSimulation.Core
             _world.Pickups.Move();
 
             // Each missile reads only its own state and the grid, so the storage order has no effect. Owner target
-            // records of this tick apply first (P3). A rocket and a beam bolt read only their own state (phase 5, steps
-            // 4a and 4e); a sticky bullet its own state and its target (step 4b).
+            // records of this tick apply first. A rocket and a beam bolt read only their own state; a sticky bullet its
+            // own state and its target.
             _network?.ApplyRemoteOperations(4);
             for (var i = 0; i < _world.Bullets.Capacity; ++i)
             {
@@ -467,7 +465,7 @@ namespace CombatSimulation.Core
         }
 
         // Stage 5. The spawn system creates the requested spawns. Fire confirmations of this tick follow the local
-        // spawns (operation stage 6), then unconfirmed bullets leave. Then auras grow (phase 5, step 4g).
+        // spawns (operation stage 6), then unconfirmed bullets leave. Then auras grow.
         private void ApplySpawnRequests()
         {
             _network?.RecordSpawnSamples();
@@ -508,7 +506,7 @@ namespace CombatSimulation.Core
                     slot.Destroy();
                     AddTransition(slot, UnitStatus.Active, UnitTransitionReason.Killed, id, effect);
                 }
-                // A vanished ship retreats at once (D12) and keeps its damage for a redeployment.
+                // A vanished ship retreats at once and keeps its damage for a redeployment.
                 else if (ship.PendingVanish || ship.RetreatCompletionTick == Tick)
                 {
                     var armorDeficit = ship.Armor.Deficit;
@@ -692,11 +690,11 @@ namespace CombatSimulation.Core
             _network?.CaptureRetreat(ship);
         }
 
-        // Step 6f-f: the death effect goes to the view's removal events and to the owner's removal records.
+        // The death effect goes to the view's removal events and to the owner's removal records.
         internal void RemoveShip(ShipEntity ship, RemovalReason reason, DeathEffect effect = DeathEffect.Normal)
         {
-            // Phase 5, step 11a: the owner's death devices spawn first, while the ship is alive. Their spawn records
-            // precede the ship's removal record.
+            // The owner's death devices spawn first, while the ship is alive. Their spawn records precede the ship's
+            // removal record.
             if (reason == RemovalReason.Death && Setup.IsLocalOwner(ship.Owner))
                 for (var i = 0; i < ship.DeviceCount; ++i) ship.GetDevice(i).OnDeath(DeviceContext, ship);
 
@@ -725,9 +723,10 @@ namespace CombatSimulation.Core
             _world.Ships.Release(ship);
         }
 
-        // A bullet attached to the ship leaves with it, as a beam does, without triggers (owner, 2026-11-02). Its copies
-        // on other devices leave with their ship copy too. A continuous beam left when its device stopped; a shot beam
-        // that has not expired leaves here (legacy BulletCompositeDisposable, phase 5, step 4d).
+        // A bullet attached to the ship leaves with it, as a beam does, without triggers
+        // (docs/combat_simulator/behaviour_changes.md, "Attached bullet after its ship"). Its copies on other devices
+        // leave with their ship copy too. A continuous beam left when its device stopped; a shot beam that has not
+        // expired leaves here (legacy BulletCompositeDisposable).
         private void RemoveAttachedBullets(ShipEntity ship)
         {
             for (var i = 0; i < _world.Bullets.Capacity; ++i)
@@ -741,8 +740,9 @@ namespace CombatSimulation.Core
             }
         }
 
-        // D13: the ship, its hull filters and its live bullets and beams take the new allegiance. Legacy bullets read
-        // their owner's side, so they change with it. Phase 5 friendly fire must keep its own allegiance here.
+        // The ship, its hull filters and its live bullets and beams take the new allegiance. Legacy bullets read their
+        // owner's side, so they change with it. A friendly-fire bullet still hits every side: its filter reads the
+        // definition (CollisionFilters.Bullet).
         private void ChangeAllegiance(ShipEntity ship, Allegiance allegiance)
         {
             if (ship.Allegiance == allegiance) return;
@@ -795,7 +795,7 @@ namespace CombatSimulation.Core
         private readonly List<ShipCommand> _dueShipCommands = new List<ShipCommand>();
         private readonly List<ControlFrame> _dueFrames = new List<ControlFrame>();
         private readonly List<int> _bulletRemovals = new List<int>();
-        // Null without remote owners (decision 3b).
+        // Null without remote owners.
         private readonly BattleNetwork _network;
         private readonly WormTails _tails;
         private readonly BulletTriggers _triggers;

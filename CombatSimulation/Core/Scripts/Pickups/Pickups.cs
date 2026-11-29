@@ -4,8 +4,8 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // One pickup that a mode spawns (loot plan, L1; legacy SpaceObjectFactory.CreateLoot). The core knows only the reward
-    // ID: the application maps it to its item and grants it on the Collected removal.
+    // One pickup that a mode spawns (legacy SpaceObjectFactory.CreateLoot). The core knows only the reward ID: the
+    // application maps it to its item and grants it on the Collected removal.
     public readonly struct PickupSetup
     {
         // Legacy Loot: 180 s.
@@ -53,7 +53,7 @@ namespace CombatSimulation.Core
         }
     }
 
-    // What a unit's ship does with pickups (ModeContext.SetCollector; loot plan, L5).
+    // What a unit's ship does with pickups (ModeContext.SetCollector).
     [Flags]
     public enum PickupCollector : byte
     {
@@ -119,10 +119,10 @@ namespace CombatSimulation.Core
         }
     }
 
-    // Loot plan (L1, L4, L6). A pickup is kinematic: no physics body, no contacts. Stage 4 moves it at a constant velocity
-    // with the torus wrap, except that the legacy magnet pulls it toward an attracting ship. After stage 9 a collecting
-    // ship within reach takes it. Stage 12 removes the collected, expired and vanished pickups. Local battles only:
-    // only a mode spawns pickups, and a battle with remote owners has no mode actions (D10).
+    // Pickups. A pickup is kinematic: no physics body, no contacts. Stage 4 moves it at a constant velocity with the
+    // torus wrap, except that the legacy magnet pulls it toward an attracting ship. After stage 9 a collecting ship
+    // within reach takes it. Stage 12 removes the collected, expired and vanished pickups. Local battles only: only a
+    // mode spawns pickups, and a battle with remote owners has no mode actions.
     internal sealed class Pickups
     {
         // Legacy Loot.UpdatePhysics: the magnet acts within 4 + the ship scale / 2 + the pickup scale / 2, and the

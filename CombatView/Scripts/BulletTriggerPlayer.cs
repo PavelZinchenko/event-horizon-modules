@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace CombatView
 {
-    // The sound and effect triggers of one live bullet (migration phase 5b, step 6), as legacy BulletFactory built them.
+    // The sound and effect triggers of one live bullet, as legacy BulletFactory built them.
     // Bullet actions: PlaySoundAction, PlayEffectAction, AttachEffectAction, SpawnEffectAction and the sound of
     // SpawnBulletsAction, each with its own cooldown. Collision actions on the bullet's own hits: PlayHitSoundAction,
     // ShowHitEffectAction, ShowMultipleHitEffectsAction and SpawnHitEffectAction. Times are battle seconds (tick x tick

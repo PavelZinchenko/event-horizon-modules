@@ -4,9 +4,8 @@ using UnityEngine;
 
 namespace CombatView
 {
-    // One template per bullet look (migration phase 5b, step 5), as legacy PrefabCache.GetBulletPrefab: a configured
-    // copy of the shape's prefab, kept inactive in the pool storage. The instances come from the template, so the
-    // prefab itself never changes.
+    // One template per bullet look, as legacy PrefabCache.GetBulletPrefab: a configured copy of the shape's prefab,
+    // kept inactive in the pool storage. The instances come from the template, so the prefab itself never changes.
     internal sealed class BulletTemplates
     {
         public BulletTemplates(PrefabPool prefabs)

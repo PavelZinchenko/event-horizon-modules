@@ -1,7 +1,7 @@
 namespace CombatSimulation.Core
 {
     // A ship resource: legacy Energy (IResourcePoints.cs), stored as an absolute value.
-    // Armor repairs only with a positive rate (phase 5, step 13); at rate 0 a spend never starts a delay.
+    // Armor repairs only with a positive rate; at rate 0 a spend never starts a delay.
     internal struct ResourcePool
     {
         public float Value;
@@ -39,7 +39,7 @@ namespace CombatSimulation.Core
         }
 
         // True when TryConsume would succeed. A cost of 0 or less always passes, even with an empty or zero-capacity
-        // pool. Legacy Energy.TryGet(0) fails there and only some weapons bypass it; owner, 2026-11-06: a legacy bug.
+        // pool. Legacy Energy.TryGet(0) fails there and only some weapons bypass it: a legacy bug.
         public readonly bool CanConsume(float amount) => amount <= 0f || Value > 0f && Value >= amount && Max > 0f;
 
         // Spends the amount only if it is available. A failed attempt does not touch the delay; a free one changes nothing.

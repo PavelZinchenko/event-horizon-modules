@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace Combat.Integration.Core
 {
-    // The camera rule of a game (phase 9, step 2, S4): Main frames the player and the target with legacy ViewRect,
-    // Frontier with legacy ArcadeModeView, which also reads the player's heading, velocity and size.
+    // The camera rule of a game: Main frames the player and the target with legacy ViewRect, Frontier with legacy
+    // ArcadeModeView, which also reads the player's heading, velocity and size.
     public interface ICameraFraming
     {
         // The area the camera must show, and its centre, in Unity units.

@@ -1,9 +1,9 @@
 namespace CombatSimulation.Core
 {
-    // Legacy InfinityStone (DeviceClass.TimeMachine; phase 5, step 7). A use restores armor, shield and energy and gives
-    // NoContacts for Lifetime; the cooldown starts with it. It starts while the bit is held and the device is ready, or
-    // when the damage of a tick leaves no armor (H3); then NoContacts runs from the next tick. Lethal damage during
-    // NoContacts restores again without a cooldown.
+    // Legacy InfinityStone (DeviceClass.TimeMachine). A use restores armor, shield and energy and gives NoContacts for
+    // Lifetime; the cooldown starts with it. It starts while the bit is held and the device is ready, or when the
+    // damage of a tick leaves no armor; then NoContacts runs from the next tick. Lethal damage during NoContacts
+    // restores again without a cooldown.
     public sealed class InfinityStoneDefinition : DeviceDefinition
     {
         public InfinityStoneDefinition(float cooldown, float lifetime) =>
@@ -15,7 +15,7 @@ namespace CombatSimulation.Core
         internal override ShipDevice CreateDevice(int index) => new InfinityStoneDevice(this, index);
     }
 
-    // Only the owner starts a use; a remote copy follows the owner's record (H8).
+    // Only the owner starts a use; a remote copy follows the owner's record.
     internal sealed class InfinityStoneDevice : ShipDevice
     {
         public InfinityStoneDevice(InfinityStoneDefinition definition, int index) : base(index) =>

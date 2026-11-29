@@ -38,21 +38,21 @@ namespace CombatSimulation.Core
         // use goes on as with a released bit.
         internal virtual void UpdateRetreating(DeviceContext context, ShipEntity ship) => Stop(context);
 
-        // Stage 3 (phase 5, step 7): adds the modifiers of a running use.
+        // Stage 3: adds the modifiers of a running use.
         internal virtual void AddStatus(DeviceContext context, ShipEntity ship, ref ShipStatus status) { }
 
         // End of stage 10, on the owner only: the damage of this tick left no armor. True when the device saved the
         // ship; the next devices are not asked.
         internal virtual bool OnLethalDamage(DeviceContext context, ShipEntity ship) => false;
 
-        // Stage 12, on the owner only (phase 5, step 11a): the ship leaves with reason Death. It is still alive, so its
-        // pose, velocity and allegiance can be read.
+        // Stage 12, on the owner only: the ship leaves with reason Death. It is still alive, so its pose, velocity and
+        // allegiance can be read.
         internal virtual void OnDeath(DeviceContext context, ShipEntity ship) { }
 
-        // A remote copy follows its owner's record of a use that started or ended at the tick (H8).
+        // A remote copy follows its owner's record of a use that started or ended at the tick.
         internal virtual void ApplyRemoteUse(DeviceContext context, ShipEntity ship, long tick, bool started) { }
 
-        // Phase 5, step 7c: this device launched the child ship at the tick, locally or by its owner's record.
+        // This device launched the child ship at the tick, locally or by its owner's record.
         internal virtual void OnShipLaunched(DeviceContext context, ShipEntity ship, EntityId child, long tick) { }
 
         // A ship that this device index of the slot launched left the battle at the tick. The device of the slot's
@@ -62,20 +62,19 @@ namespace CombatSimulation.Core
         // Legacy WeaponType other than Continuous and RequiredCharging: a warp blocks it.
         internal virtual bool IsShotWeapon => false;
 
-        // Legacy StealthDevice.OnSystemActivated keeps stealth on for point defense and drone bays (phase 5, step 9b),
-        // ghosts and fortifications (step 9d); any other active device ends it.
+        // Legacy StealthDevice.OnSystemActivated keeps stealth on for point defense and drone bays, ghosts and
+        // fortifications; any other active device ends it.
         internal virtual bool KeepsStealth => false;
 
         // Stage 14, at the end of the tick.
         internal virtual DeviceState GetState(DeviceContext context, ShipEntity ship, long tick) => DeviceState.Inert;
     }
 
-    // Legacy CommonCannon on a FixedPlatform (Q1). A shot needs the held bit, the weapon cooldown, the barrel
-    // cooldown and the energy cost, in that order; a failed check spends nothing. Phase 5, step 4a: legacy
-    // MultishotCannon fires its whole magazine in one shot; legacy MachineGun fires its magazine at the barrel cooldown,
-    // and its weapon cooldown starts in the tick after the last shot. Step 4b: legacy ManageableCannon holds one bullet
-    // until its loss. Step 4f: legacy ChargeableCannon fires its charge at the release. Step 4g: legacy ContinuousCannon
-    // holds one bullet and renews its lifetime while the key is held.
+    // Legacy CommonCannon on a FixedPlatform. A shot needs the held bit, the weapon cooldown, the barrel cooldown and
+    // the energy cost, in that order; a failed check spends nothing. Legacy MultishotCannon fires its whole magazine in
+    // one shot; legacy MachineGun fires its magazine at the barrel cooldown, and its weapon cooldown starts in the tick
+    // after the last shot. Legacy ManageableCannon holds one bullet until its loss. Legacy ChargeableCannon fires its
+    // charge at the release. Legacy ContinuousCannon holds one bullet and renews its lifetime while the key is held.
     internal sealed class CannonDevice : ShipDevice
     {
         // Legacy TimeFromLastUse starts at 3600 s: the weapon is ready at once.
@@ -112,9 +111,9 @@ namespace CombatSimulation.Core
             _charge?.Reset();
         }
 
-        // A confirmed shot at tick T re-syncs the copy's cooldown phase (network plan, G1), unless the copy already
-        // fired a later predicted shot at or after T + cooldown. A machine gun's cooldown follows its bursts, and a
-        // manageable cannon's the loss of its bullet, not their shots; the barrel record re-syncs a machine gun's shots.
+        // A confirmed shot at tick T re-syncs the copy's cooldown phase, unless the copy already fired a later
+        // predicted shot at or after T + cooldown. A machine gun's cooldown follows its bursts, and a manageable
+        // cannon's the loss of its bullet, not their shots; the barrel record re-syncs a machine gun's shots.
         internal void ConfirmShot(long tick)
         {
             _charge?.EndAt(tick);
@@ -244,9 +243,10 @@ namespace CombatSimulation.Core
         }
 
         // Legacy ManageableCannon.OnUpdatePhysics. While the bullet flies, Active needs only the key; a released key
-        // detonates the bullet, on its owner only (H8). Legacy also needs a ready barrel, so another weapon's shot on the
-        // barrel detonated the bullet: a defect, fixed (owner, 2026-11-03). The
-        // update that sees the bullet gone records the barrel shot and starts the weapon cooldown; it fires nothing.
+        // detonates the bullet, on its owner only. Legacy also needs a ready barrel, so another weapon's shot on the
+        // barrel detonated the bullet: a defect, fixed (docs/combat_simulator/behaviour_changes.md, "Manageable bomb
+        // and its barrel"). The update that sees the bullet gone records the barrel shot and starts the weapon
+        // cooldown; it fires nothing.
         private void UpdateManageable(DeviceContext context, ShipEntity ship, long tick, bool controlOn)
         {
             if (_holdsBullet)
@@ -358,7 +358,7 @@ namespace CombatSimulation.Core
         private bool _holdsBullet;
         private long _lossTick = NoLoss;
 
-        // Charging only (phase 5, step 4f): the charge, and the bullet of each charge that fired.
+        // Charging only: the charge, and the bullet of each charge that fired.
         private readonly WeaponCharge _charge;
         private readonly Dictionary<int, BulletDefinition> _charged = new Dictionary<int, BulletDefinition>();
     }
@@ -374,10 +374,10 @@ namespace CombatSimulation.Core
     // or bay pose, or at the ship centre.
     internal readonly struct SpawnRequest
     {
-        // A bullet at the ship centre, without a barrel (phase 5, step 7b); its spawn slot is 0.
+        // A bullet at the ship centre, without a barrel; its spawn slot is 0.
         public const int ShipCentre = -1;
 
-        // A bullet at the ship centre and heading, without a barrel (phase 5, step 11a); its spawn slot is 0.
+        // A bullet at the ship centre and heading, without a barrel; its spawn slot is 0.
         public const int ShipHeading = -2;
 
         public readonly ShipEntity Ship;
@@ -385,7 +385,7 @@ namespace CombatSimulation.Core
         // Weapon barrel, the bay's lifetime launch slot for a launched ship, the decoy's number, or ShipCentre.
         public readonly int BarrelIndex;
         public readonly float Spread;
-        // Legacy BulletStats.RandomFactor of the weapon: the bullet's speed and lifetime vary (phase 5, step 4a).
+        // Legacy BulletStats.RandomFactor of the weapon: the bullet's speed and lifetime vary.
         public readonly float RandomFactor;
         public readonly BulletDefinition Bullet;
         public readonly BeamDevice Beam;
@@ -394,7 +394,7 @@ namespace CombatSimulation.Core
         public readonly bool LaunchesShip;
         public readonly bool LaunchesDecoy;
 
-        // A charging weapon's shot (phase 5, step 4f): the charge ticks that chose Bullet or BeamDefinition; 0 otherwise.
+        // A charging weapon's shot: the charge ticks that chose Bullet or BeamDefinition; 0 otherwise.
         public readonly int ChargeTicks;
 
         public SpawnRequest(ShipEntity ship, int deviceIndex, int barrelIndex, float spread, BulletDefinition bullet,
@@ -451,11 +451,11 @@ namespace CombatSimulation.Core
         public static SpawnRequest Launch(ShipEntity ship, int deviceIndex) =>
             new SpawnRequest(ship, deviceIndex, ship.Slot.GetBay(deviceIndex).Launched, false);
 
-        // One decoy of a use (phase 5, step 10c); its number is its spawn slot.
+        // One decoy of a use; its number is its spawn slot.
         public static SpawnRequest Decoy(ShipEntity ship, int deviceIndex, int number) =>
             new SpawnRequest(ship, deviceIndex, number, true);
 
-        // Spawns from one spawn slot in one tick; the sequence counts them (Identity, item 3).
+        // Spawns from one spawn slot in one tick; the sequence counts them.
         public bool HasSameSlot(in SpawnRequest other) =>
             Ship == other.Ship && DeviceIndex == other.DeviceIndex && BarrelIndex == other.BarrelIndex;
 

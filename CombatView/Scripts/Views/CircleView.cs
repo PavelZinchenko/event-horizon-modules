@@ -4,9 +4,8 @@ using UnityEngine;
 
 namespace CombatView.Views
 {
-    // Copied from legacy Combat.Component.View.CircleView (migration phase 5b, step 7b): the ring of the
-    // EnergyShieldOutline prefab. Initialize takes the values of the database CircularOutlineObject prefab record; the
-    // adapter resolves the image.
+    // Copied from legacy Combat.Component.View.CircleView: the ring of the EnergyShieldOutline prefab. Initialize takes
+    // the values of the database CircularOutlineObject prefab record; the adapter resolves the image.
     [RequireComponent(typeof(MeshRenderer), typeof(MeshFilter))]
     public class CircleView : BaseView
     {

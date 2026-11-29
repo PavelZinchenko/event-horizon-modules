@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace CombatView.Effects
 {
-    // Copied from legacy Combat.Effects.WaveEffect (migration phase 5b, step 3): a growing ring. As a Shockwave element it
-    // takes the element image and half the base size, as legacy WaveEffectInitializer did. Each instance builds its ring
-    // and material once, not on every reuse.
+    // Copied from legacy Combat.Effects.WaveEffect: a growing ring. As a Shockwave element it takes the element image
+    // and half the base size, as legacy WaveEffectInitializer did. Each instance builds its ring and material once, not
+    // on every reuse.
     [RequireComponent(typeof(MeshFilter))]
     public class WaveEffect : EffectBase, IEffectElement
     {

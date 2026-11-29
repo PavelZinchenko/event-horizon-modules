@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace CombatView.Views
 {
-    // Copied from legacy Combat.Component.View.BaseView (migration phase 5b, step 2), without ApplyHsv.
+    // Copied from legacy Combat.Component.View.BaseView, without ApplyHsv.
     public abstract class BaseView : MonoBehaviour, IView
     {
         public Vector2 Position { get { return _position; } set { _position = value; _positionChanged = true; } }

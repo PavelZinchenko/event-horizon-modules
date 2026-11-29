@@ -3,8 +3,8 @@ using System.Collections.Generic;
 
 namespace CombatSimulation.Physics
 {
-    // Splits a concave outline into convex parts once, at load ("load-time split", investigation step 5,
-    // owner decision 1). The parts cover the outline exactly and have at most Polygon.MaxVertices vertices.
+    // Splits a concave outline into convex parts once, at load. The parts cover the outline exactly and have at most
+    // Polygon.MaxVertices vertices.
     // The parts of one outline go into one body as separate shapes (a compound body).
     //
     // Method:

@@ -6,8 +6,8 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 11c: legacy GravityGenerator as a device effect (TODO/battle_simulator_phase5.md, "Instant devices (11)",
-    // owner decisions 4 and 5, question 6).
+    // Phase 5, step 11c: legacy GravityGenerator as a device effect (docs/combat_simulator/core_devices.md, "Gravity
+    // generator"; owner decisions 4 and 5, question 6).
     public class GravityGeneratorTests
     {
         private const float Tolerance = 1e-3f;

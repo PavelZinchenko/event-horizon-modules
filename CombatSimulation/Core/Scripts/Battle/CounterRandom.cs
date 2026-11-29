@@ -9,22 +9,22 @@ namespace CombatSimulation.Core
         SpawnPlacement = 1,
         WeaponSpread = 2,
 
-        // A child bullet (phase 5, step 2): pattern rotation, offset X, offset Y, speed, lifetime, in this order.
+        // A child bullet: pattern rotation, offset X, offset Y, speed, lifetime, in this order.
         ChildSpawn = 3,
 
-        // A clone (phase 5, step 7c): its direction from the mothership, in whole degrees.
+        // A clone: its direction from the mothership, in whole degrees.
         CloneSpawn = 4,
 
-        // A shot of a weapon with a random factor (phase 5, step 4a): speed, lifetime, in this order.
+        // A shot of a weapon with a random factor: speed, lifetime, in this order.
         ShotVariation = 5,
 
-        // A beam's spread angle in one tick (phase 5, step 4d).
+        // A beam's spread angle in one tick.
         BeamJitter = 6,
 
-        // A homing search's camouflage roll for one candidate (phase 5, step 9a).
+        // A homing search's camouflage roll for one candidate.
         MissileDodge = 7,
 
-        // A decoy (phase 5, step 10c): its lifetime share, and its spin in whole degrees per second.
+        // A decoy: its lifetime share, and its spin in whole degrees per second.
         DecoyLifetime = 8,
         DecoySpin = 9,
 
@@ -32,7 +32,7 @@ namespace CombatSimulation.Core
         Mode = 10,
     }
 
-    // Counter-based random (investigation 6.7): a draw is a function of match seed, entity, tick and purpose.
+    // Counter-based random: a draw is a function of match seed, entity, tick and purpose.
     // A shared sequence would diverge after one extra call on one device; a counter-based state cannot.
     internal static class CounterRandom
     {

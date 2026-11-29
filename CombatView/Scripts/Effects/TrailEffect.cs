@@ -2,9 +2,8 @@ using UnityEngine;
 
 namespace CombatView.Effects
 {
-    // Copied from legacy Combat.Effects.TrailEffect (migration phase 5b, step 4): an engine trail (ShipTrail,
-    // DroneTrail). The creator sets Pool before the first tick; legacy injected the pool. Without a pool it draws no
-    // trail.
+    // Copied from legacy Combat.Effects.TrailEffect: an engine trail (ShipTrail, DroneTrail). The creator sets Pool
+    // before the first tick; legacy injected the pool. Without a pool it draws no trail.
     public class TrailEffect : EffectBase
     {
         [SerializeField] private float _duration = 1.0f;

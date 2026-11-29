@@ -9,17 +9,17 @@ namespace CombatSimulation.Core
         // Bullets and beams (BulletStore).
         Bullet = 2,
 
-        // Worm tail segments (TailSegmentStore; phase 5, step 7d).
+        // Worm tail segments (TailSegmentStore).
         Segment = 3,
         RepairBot = 4,
 
-        // Asteroids (Asteroids; phase 5, step 14).
+        // Asteroids (Asteroids).
         Asteroid = 5,
 
-        // Destructible satellites (SatelliteStore; satellite plan, phase 6).
+        // Destructible satellites (SatelliteStore).
         Satellite = 6,
 
-        // Pickups (Pickups; loot plan, L1).
+        // Pickups (Pickups).
         Pickup = 7,
 
         // Static obstacles (Obstacles; Frontier's island).
@@ -60,8 +60,8 @@ namespace CombatSimulation.Core
         }
     }
 
-    // The engine input of one tick at stage 4: no engine while retreating, else the engine its energy selects. Phase 5,
-    // step 9c: the accelerator's scale and the brake's deceleration of the tick's status.
+    // The engine input of one tick at stage 4: no engine while retreating, else the engine its energy selects. The
+    // accelerator's scale and the brake's deceleration of the tick's status.
     internal readonly struct EngineInput
     {
         public readonly EngineDefinition Engine;
@@ -83,9 +83,9 @@ namespace CombatSimulation.Core
         }
     }
 
-    // The effects on a ship besides damage that stage 9 sums and stage 10 applies with it (phase 5, step 5): the
-    // shield drain takes the shield before it absorbs damage, the repair nets against the armor damage, and the energy
-    // drain comes last (legacy ShipStats.ApplyDamage).
+    // The effects on a ship besides damage that stage 9 sums and stage 10 applies with it: the shield drain takes the
+    // shield before it absorbs damage, the repair nets against the armor damage, and the energy drain comes last
+    // (legacy ShipStats.ApplyDamage).
     internal struct PendingEffects
     {
         public float EnergyDrain;
@@ -116,8 +116,8 @@ namespace CombatSimulation.Core
         }
     }
 
-    // A decoy's life (phase 5, step 10c): the device that launched it, its lifetime and its owner's pose corrections,
-    // which use the missile correction format as repair bots do.
+    // A decoy's life: the device that launched it, its lifetime and its owner's pose corrections, which use the missile
+    // correction format as repair bots do.
     internal sealed class DecoyLife
     {
         public DecoyDefinition Definition;
@@ -142,10 +142,10 @@ namespace CombatSimulation.Core
         public const float BarrelCooldown = 0.04f;
         public static readonly int BarrelCooldownTicks = TickTime.After(BarrelCooldown);
 
-        // Spawn samples kept for a remote ship (network plan, step 4; step 5 shares the 16-tick length).
+        // Spawn samples kept for a remote ship. The body history shares the 16-tick length.
         public const int SpawnHistoryLength = 16;
 
-        // End-of-tick body states kept for a remote ship (network plan, step 5).
+        // End-of-tick body states kept for a remote ship.
         public const int BodyHistoryLength = 16;
 
         public const long NoCorrection = long.MinValue;
@@ -169,7 +169,7 @@ namespace CombatSimulation.Core
         public DroneBayInventory Bay { get; private set; }
         public bool IsDrone => Bay != null;
 
-        // Null unless the entity is a decoy (phase 5, step 10c).
+        // Null unless the entity is a decoy.
         public DecoyLife Decoy { get; private set; }
         public bool IsDecoy => Decoy != null;
         // Null override keeps the original bay association; an explicit null entity means no owner.
@@ -179,13 +179,13 @@ namespace CombatSimulation.Core
         public long LastDroneLaunchTick { get; set; }
         public int Side { get; private set; }
 
-        // Hostility and collision (D13); the side stays the team.
+        // Hostility and collision; the side stays the team.
         public Allegiance Allegiance { get; set; }
         public int Owner { get; private set; }
         public BodyId Body { get; private set; }
         public ShipDefinition Definition { get; private set; }
-        // The definition's priority; a running stealth (stage 3, phase 5, step 9b) gives None, whatever the jammer
-        // sets (owner question 4).
+        // The definition's priority; a running stealth (stage 3) gives None, whatever the jammer sets
+        // (docs/combat_simulator/behaviour_changes.md, "Jammer with stealth").
         public TargetPriority TargetPriority
         {
             get => (Status & ShipStatusFlags.Stealth) != 0 ? TargetPriority.None : _targetPriority;
@@ -206,7 +206,7 @@ namespace CombatSimulation.Core
         public float Course { get; private set; }
         public ulong Systems { get; private set; }
 
-        // The control bits of the last applied frame. Systems is 0 during a ceasefire (D12), otherwise equal.
+        // The control bits of the last applied frame. Systems is 0 during a ceasefire, otherwise equal.
         public ulong RequestedSystems { get; private set; }
 
         // Systems at the end of the previous tick. The core detects edges; the driver sends no events.
@@ -217,8 +217,8 @@ namespace CombatSimulation.Core
         // The absolute tick at which the retreat completes (tick stages, rule 5), or NoRetreat.
         public long RetreatCompletionTick { get; set; }
 
-        // Stage 3 (phase 5, step 7): the status of this tick's active devices. The devices it blocks stay blocked
-        // through stage 2 of the next tick.
+        // Stage 3: the status of this tick's active devices. The devices it blocks stay blocked through stage 2 of the
+        // next tick.
         public ShipStatusFlags Status { get; set; }
         public ulong BlockedDevices { get; set; }
         public float Tint { get; set; }
@@ -231,8 +231,8 @@ namespace CombatSimulation.Core
 
         public const long NoContact = long.MinValue;
 
-        // Legacy Ship.OnCollision runs the OnHit triggers for every contact (phase 5, step 9b): the last tick in which
-        // a local ship took one, from stage 9 or 10. A stealth device reads it at stage 2 of the next tick.
+        // Legacy Ship.OnCollision runs the OnHit triggers for every contact: the last tick in which a local ship took
+        // one, from stage 9 or 10. A stealth device reads it at stage 2 of the next tick.
         public long LastContactTick { get; set; }
 
         // The stealth devices, and whether one of them ends at a contact; set at deployment.
@@ -242,24 +242,24 @@ namespace CombatSimulation.Core
         // Set at stage 11; stage 12 applies it.
         public bool PendingDeath { get; set; }
 
-        // Step 6f-f: the view's death effect of the pending death, and the last tick in which a black hole (a Devour
-        // bullet) damaged the ship. An armor death in that tick plays no death effects. Presentation only.
+        // The view's death effect of the pending death, and the last tick in which a black hole (a Devour bullet)
+        // damaged the ship. An armor death in that tick plays no death effects. Presentation only.
         public DeathEffect PendingDeathEffect { get; set; }
         public long DevourDamageTick { get; set; } = NoDevourDamage;
         public const long NoDevourDamage = -1;
 
-        // Set at stage 1 by a vanish command (D12); stage 12 removes the ship without a death.
+        // Set at stage 1 by a vanish command; stage 12 removes the ship without a death.
         public bool PendingVanish { get; set; }
 
         // Linear velocity at the end of stage 4, before the physics step (ramming speed).
         public Vec2 PreStepVelocity { get; set; }
 
         // The last body the hull touched and whether it still touches it (legacy Collider.LastCollision and
-        // ActiveCollision; phase 5, step 14c): stage 8 sets them (BodyContactMemory). The AI reads them.
+        // ActiveCollision): stage 8 sets them (BodyContactMemory). The AI reads them.
         public EntityId LastBodyContact { get; set; }
         public bool TouchesLastBodyContact { get; set; }
 
-        // Damage accumulated at stage 9, by damage type (D4), and the other effects; stage 10 applies them in one pass.
+        // Damage accumulated at stage 9, by damage type, and the other effects; stage 10 applies them in one pass.
         public float[] PendingDamage => _pendingDamage;
         public float[] PendingDamageIgnoringShield => _pendingDamageIgnoringShield;
         public PendingEffects PendingEffects;
@@ -294,7 +294,7 @@ namespace CombatSimulation.Core
             HasPendingDamage = true;
         }
 
-        // A shield's pending impact (phase 5, step 10d) reaches the ship's pending damage at stage 10.
+        // A shield's pending impact reaches the ship's pending damage at stage 10.
         public void MarkPendingImpact() => HasPendingDamage = true;
 
         public void ClearPendingDamage()
@@ -328,7 +328,7 @@ namespace CombatSimulation.Core
             IsAlive = true;
         }
 
-        // A deployment starts with empty controls and full resources, minus the deficits the slot retained (B4).
+        // A deployment starts with empty controls and full resources, minus the deficits the slot retained.
         internal void Initialize(EntityId id, Unit slot, BodyId body, long tick, int damageTypes)
             => Initialize(id, slot, null, slot.Setup.Ship, slot.Side, slot.Owner, body, tick, damageTypes);
 
@@ -458,7 +458,7 @@ namespace CombatSimulation.Core
         private Barrel[] _barrels = System.Array.Empty<Barrel>();
         internal Barrel GetBarrel(int index) => _barrels[index];
 
-        // One per Definition.Satellites entry (phase 5, step 12c).
+        // One per Definition.Satellites entry.
         private Satellite[] _satellites = System.Array.Empty<Satellite>();
         internal Satellite GetSatellite(int index) => _satellites[index];
         internal EntityId TurretTarget;
@@ -470,7 +470,7 @@ namespace CombatSimulation.Core
             TurretTargetSystems = SearchTurretSystems = 0;
         }
 
-        // A ceasefire (D12) masks the control bits and drops the turret requests; the engine controls stay.
+        // A ceasefire masks the control bits and drops the turret requests; the engine controls stay.
         internal void ApplyControls(in ControlFrame frame, bool ceasefire)
         {
             Throttle = frame.Throttle;
@@ -554,8 +554,8 @@ namespace CombatSimulation.Core
         // The engine input of a tick inside the body history.
         internal EngineInput GetEngineInput(long tick) => _engineInputs[(int)(tick % BodyHistoryLength)];
 
-        // C1: an applied correction moves each kept state by the error the re-run gives for its tick. A later
-        // correction then measures only the error that remains. Ticks outside the history are skipped.
+        // An applied correction moves each kept state by the error the re-run gives for its tick. A later correction
+        // then measures only the error that remains. Ticks outside the history are skipped.
         internal void ShiftBodySample(long tick, in Torus torus, Vec2 position, float angle, Vec2 linearVelocity,
             float angularVelocity)
         {

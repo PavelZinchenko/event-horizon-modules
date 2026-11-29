@@ -9,7 +9,7 @@ namespace CombatSimulation.Core
 
         public PointDefenseDefinition Definition { get; }
 
-        // Legacy StealthDevice keeps stealth on for point defense (phase 5, step 9b).
+        // Legacy StealthDevice keeps stealth on for point defense.
         internal override bool KeepsStealth => true;
         public bool Enabled { get; private set; }
         public long NextQueryTick { get; private set; }
@@ -56,8 +56,8 @@ namespace CombatSimulation.Core
         private bool IsReady(ShipEntity ship, long tick) => Enabled ||
             tick - _stoppedTick >= Definition.ActivationCooldownTicks && ship.Energy.CanConsume(Definition.EnergyCost);
 
-        // The timers at the end of tick t (network plan, G1). Enabled and started are not sent: the copy derives
-        // them from the owner's controls and its corrected energy.
+        // The timers at the end of tick t. Enabled and started are not sent: the copy derives them from the owner's
+        // controls and its corrected energy.
         internal PointDefenseTimers Export(long tick)
         {
             var stop = tick - _stoppedTick;

@@ -50,7 +50,7 @@ namespace CombatSimulation.Core
         public static UnitCommand Surrender(BattleId battleId, ulong commandId, long targetTick, int side) =>
             new UnitCommand(battleId, commandId, targetTick, UnitCommandKind.Surrender, default, default, side);
 
-        // A test action (B1). It has no duel entry point.
+        // A test action. It has no duel entry point.
         public static UnitCommand KillAll(BattleId battleId, ulong commandId, long targetTick, int requestingSide) =>
             new UnitCommand(battleId, commandId, targetTick, UnitCommandKind.KillAll, default, default, requestingSide);
 

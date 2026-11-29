@@ -3,11 +3,11 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // Legacy DecoyDevice (DeviceClass.Decoy; phase 5, step 10c). A held bit with the cooldown passed and the energy cost
-    // in store spends the cost and launches Count decoys; the cooldown runs from the use. A decoy is a ship entity of
-    // its own kind (owner question 2a): Ship is its empty definition, with the hit points as armor, no engine, no
-    // devices, no resistances, no ramming damage and target priority High. It drifts and slows (Decoys), is no
-    // teleport target, does not keep its side alive and gives no kill.
+    // Legacy DecoyDevice (DeviceClass.Decoy). A held bit with the cooldown passed and the energy cost in store spends
+    // the cost and launches Count decoys; the cooldown runs from the use. A decoy is a ship entity of its own kind:
+    // Ship is its empty definition, with the hit points as armor, no engine, no devices, no resistances, no ramming
+    // damage and target priority High. It drifts and slows (Decoys), is no teleport target, does not keep its side
+    // alive and gives no kill.
     public sealed class DecoyDefinition : DeviceDefinition
     {
         // Legacy SpaceObjectFactory.CreateDecoy: body scale 0.5 and weight 0.1; the prefab circle has radius 0.5 x scale.
@@ -56,7 +56,7 @@ namespace CombatSimulation.Core
     }
 
     // Only the owner launches. A remote copy creates each decoy from the owner's launch record and starts its cooldown
-    // there (H8).
+    // there.
     internal sealed class DecoyDevice : ShipDevice
     {
         public DecoyDevice(DecoyDefinition definition, int index) : base(index) => Definition = definition;

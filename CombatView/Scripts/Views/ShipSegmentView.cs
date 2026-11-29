@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace CombatView.Views
 {
-    // Copied from legacy Combat.Component.View.ShipSegmentView (migration phase 5b, step 7b): the view of the worm tail
-    // segment prefabs. HsvMaterials replaces the MaterialCache. The renderer references of legacy
-    // WormTailSegmentInitializer moved here; Initialize does its work for a database segment prefab.
+    // Copied from legacy Combat.Component.View.ShipSegmentView: the view of the worm tail segment prefabs. HsvMaterials
+    // replaces the MaterialCache. The renderer references of legacy WormTailSegmentInitializer moved here; Initialize
+    // does its work for a database segment prefab.
     public sealed class ShipSegmentView : BaseView
     {
         [SerializeField] private GameObject _normalView;

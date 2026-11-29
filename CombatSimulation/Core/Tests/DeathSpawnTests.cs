@@ -8,7 +8,7 @@ using NUnit.Framework;
 namespace CombatSimulation.Core.Tests
 {
     // Phase 5, step 11a: the death-spawn device of legacy ToxicWaste and RetributionDevice
-    // (TODO/battle_simulator_phase5.md, "Instant devices (11)") and its owner records (H8).
+    // (docs/combat_simulator/core_devices.md, "Death spawns") and its owner records (H8).
     public class DeathSpawnTests
     {
         private const float Tolerance = 1e-3f;

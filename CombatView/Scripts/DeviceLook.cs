@@ -4,8 +4,8 @@ using UnityEngine;
 
 namespace CombatView
 {
-    // What a device shows (migration phase 5b, step 7a). The view acts on the core's device states and events, not on
-    // the device class, so a kind names only the legacy rule it follows.
+    // What a device shows. The view acts on the core's device states and events, not on the device class, so a kind
+    // names only the legacy rule it follows.
     public enum DeviceViewKind : byte
     {
         None,
@@ -49,8 +49,8 @@ namespace CombatView
     // also keeps the flash lit while its bullet lives. Charging: legacy ChargeableCannon, the charge sound and effect.
     public enum WeaponViewMode : byte { Single, Held, Continuous, Charging }
 
-    // The view data of one device of a ship definition (phase 5b, step 7a). The adapter builds it from the database, as
-    // it builds ShipLook. An effect is a record, or a named prefab of Resources/CombatView/Effects, or none.
+    // The view data of one device of a ship definition. The adapter builds it from the database, as it builds ShipLook.
+    // An effect is a record, or a named prefab of Resources/CombatView/Effects, or none.
     public sealed class DeviceLook
     {
         public DeviceLook(DeviceViewKind kind)

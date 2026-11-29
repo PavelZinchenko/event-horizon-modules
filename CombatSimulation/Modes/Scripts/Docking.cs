@@ -5,7 +5,7 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Modes
 {
-    // Docking (F10): circle areas that a ship docks at by proximity. Legacy PlayerDockingAction docks while the ship's
+    // Docking: circle areas that a ship docks at by proximity. Legacy PlayerDockingAction docks while the ship's
     // collider touches the object's trigger circle. Here the ship docks when its hull circle touches an area, and undocks
     // when the gap between them is larger than the release margin, so a ship at the edge does not flicker. It reads only
     // the snapshot, so it needs no core change.

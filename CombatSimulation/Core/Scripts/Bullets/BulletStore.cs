@@ -11,7 +11,7 @@ namespace CombatSimulation.Core
         public bool IsAlive;
 
         public EntityId Id;
-        // The direct parent: a ship, or a bullet for a child bullet (phase 5).
+        // The direct parent: a ship, or a bullet for a child bullet.
         public EntityId ParentId;
         // The ship that fired the bullet or its first ancestor. Allegiance changes follow it.
         public EntityId ShipId;
@@ -54,11 +54,11 @@ namespace CombatSimulation.Core
         public Vec2 BeamEndPoint;
         public bool RayOverflow;
 
-        // A beam's progressive ramp (phase 5, step 5c): the first body on the ray and the tick its contact started.
+        // A beam's progressive ramp: the first body on the ray and the tick its contact started.
         public EntityId RampTargetId;
         public long RampTick;
 
-        // A beam bolt's ray length in this tick (phase 5, step 4e): cast at stage 6, cut at its first hit at stage 9.
+        // A beam bolt's ray length in this tick: cast at stage 6, cut at its first hit at stage 9.
         public float RayLength;
 
         // The last tick the bullet flies in; stage 11 of that tick marks its expiry.
@@ -67,13 +67,13 @@ namespace CombatSimulation.Core
         // A damage zone (Definition.IsZone): its ZoneSetup.Tag.
         public long ZoneTag;
 
-        // A restoring bullet on its owner (phase 5, step 5d): its full lifetime in ticks, which caps the restore, and the
-        // fraction of a tick restored but not yet added to the expiry.
+        // A restoring bullet on its owner: its full lifetime in ticks, which caps the restore, and the fraction of a
+        // tick restored but not yet added to the expiry.
         public int LifetimeCapTicks;
         public float RestoreCarry;
 
-        // An aura (phase 5, step 4g): the tick its lifetime last started (its spawn, or its weapon's renewal), and its
-        // size in ticks of growth (Auras).
+        // An aura: the tick its lifetime last started (its spawn, or its weapon's renewal), and its size in ticks of
+        // growth (Auras).
         public long RenewTick;
         public int AuraTicks;
         public float WaveScale;
@@ -91,15 +91,13 @@ namespace CombatSimulation.Core
         // Set at stage 9 (stopped at a hit) or stage 11 (expired); stage 12 applies it.
         public RemovalReason PendingRemoval;
 
-        // An attached bullet that leaves with its ship runs no triggers (phase 5, step 3; owner, 2026-11-02).
+        // An attached bullet that leaves with its ship runs no triggers.
         public bool SkipTriggers;
 
-        // Legacy Bullet.Detonate (phase 5, step 4b): a Death that runs the Detonated triggers whatever
-        // DetonateWhenDestroyed.
+        // Legacy Bullet.Detonate: a Death that runs the Detonated triggers whatever DetonateWhenDestroyed.
         public bool Detonates;
 
-        // A sticky bullet rides on its TargetId's body (phase 5, step 4b); the owner detonates it at stage 4 of
-        // DetonationTick.
+        // A sticky bullet rides on its TargetId's body; the owner detonates it at stage 4 of DetonationTick.
         public bool Stuck;
         public JointId HarpoonRope;
         public long DetonationTick;
@@ -109,8 +107,8 @@ namespace CombatSimulation.Core
         public long SpawnTick;
         public bool Confirmed;
 
-        // Homing projectiles in a network battle (network plan, P3). On the owner: the batch tick of the last
-        // correction sent. On a remote copy: the tick of the last correction applied, and one held for stage 1.
+        // Homing projectiles in a network battle. On the owner: the batch tick of the last correction sent. On a remote
+        // copy: the tick of the last correction applied, and one held for stage 1.
         public bool Corrected;
         public long CorrectedTick;
         public bool HasCorrection;
@@ -208,9 +206,9 @@ namespace CombatSimulation.Core
                 _items[index].PendingRemoval = reason;
         }
 
-        // Owner only, before the physics step (phase 5, step 4b): a manageable weapon's released key (stage 2) or a sticky
-        // bullet's timer (stage 4). Legacy Bullet.Detonate destroys the bullet at once, so it takes no contacts in this
-        // tick; stage 12 runs its Destroyed and Detonated triggers and removes it.
+        // Owner only, before the physics step: a manageable weapon's released key (stage 2) or a sticky bullet's timer
+        // (stage 4). Legacy Bullet.Detonate destroys the bullet at once, so it takes no contacts in this tick; stage 12
+        // runs its Destroyed and Detonated triggers and removes it.
         public void MarkDetonation(int index)
         {
             ref var bullet = ref _items[index];
@@ -221,10 +219,10 @@ namespace CombatSimulation.Core
 
         // Stage 8. Each physics hit on a live ship or missile becomes a candidate. Every physics bullet is
         // pass-through, so physics reports the first hit on each target unit; the resolver keeps the first valid one
-        // (contact ordering). Phase 5, step 3: an AllTargets bullet takes a unit only when it enters (physics Begin);
-        // an OverTime bullet takes every touching unit, with one tick of its damage. Neither stops at a hit. Step 4b: a
-        // bullet marked for removal before the step (a detonation) takes no contacts and is no target; a sticky bullet
-        // records the first ship, drone, tail segment or asteroid it touches.
+        // (contact ordering). An AllTargets bullet takes a unit only when it enters (physics Begin); an OverTime bullet
+        // takes every touching unit, with one tick of its damage. Neither stops at a hit. A bullet marked for removal
+        // before the step (a detonation) takes no contacts and is no target; a sticky bullet records the first ship,
+        // drone, tail segment or asteroid it touches.
         public void CollectHits(PhysicsWorld world, ShapeTable shapes, ShipStore ships, TailSegmentStore segments,
             ContactResolver resolver, RepairBots bots = null, Asteroids asteroids = null, SatelliteStore satellites = null)
         {
@@ -248,9 +246,9 @@ namespace CombatSimulation.Core
                     Source = ContactSource.BulletSweep,
                     AttackerHandle = GetHandle(index),
 
-                    // Q1 and Q2b: a bolt and a missile both stop at their first valid contact.
+                    // A bolt and a missile both stop at their first valid contact.
                     AttackerPassThrough = definition.Impact != BulletImpact.FirstTarget,
-                    // One hit per target entity and step, whatever its units (D16).
+                    // One hit per target entity and step, whatever its units.
                     OncePerTargetEntity = definition.Impact != BulletImpact.FirstTarget,
                     DamageType = definition.DamageType,
                     Point = hit.Point,
@@ -295,8 +293,8 @@ namespace CombatSimulation.Core
                     if ((definition.IsSticky || definition.IsHarpoon) && !bullet.Stuck && bullet.TargetId.IsNull && satellite == null)
                         _items[index].TargetId = target.OwnerId;
 
-                    // A black hole collapses at a starbase or a Special ship (step 6f-b): it stops there. It devours an
-                    // asteroid and flies on (owner, 2026-11-29).
+                    // A black hole collapses at a starbase or a Special ship: it stops there. It devours an asteroid
+                    // and flies on.
                     if (definition.Effects.Devour && ship != null && !ship.IsDrone && !ship.IsDecoy &&
                             ship.Definition.TeleportImmune && target.Priority != ShapeHitPriority.Shield)
                         candidate.AttackerPassThrough = false;
@@ -323,9 +321,9 @@ namespace CombatSimulation.Core
             }
         }
 
-        // Stage 8 (phase 5, step 4b). Physics never hits the body a bullet rides on, but legacy keeps a stuck sticky bullet
-        // inside its target's collider, so its damage over time goes on. Each step a stuck OverTime bullet adds one
-        // contact on its target's first shape, at time 0, without a physics query.
+        // Stage 8. Physics never hits the body a bullet rides on, but legacy keeps a stuck sticky bullet inside its
+        // target's collider, so its damage over time goes on. Each step a stuck OverTime bullet adds one contact on its
+        // target's first shape, at time 0, without a physics query.
         public void CollectStuckHits(PhysicsWorld world, EntityRegistry entities, ShapeTable shapes, ShipStore ships,
             TailSegmentStore segments, ContactResolver resolver, RepairBots bots = null, Asteroids asteroids = null)
         {
@@ -405,8 +403,8 @@ namespace CombatSimulation.Core
         }
 
         // Stage 11. A missile without hit points dies; a bullet expires after the physics of its last tick.
-        // A death in the same tick wins over the expiry. A shot beam expires as a bullet does (phase 5, step 4d). A remote
-        // aura (step 4g) or restoring bullet (step 5d) waits for its owner's removal record.
+        // A death in the same tick wins over the expiry. A shot beam expires as a bullet does. A remote aura or
+        // restoring bullet waits for its owner's removal record.
         public void MarkDeaths(long tick, BattleSetup setup)
         {
             for (var i = 0; i < _count; ++i)

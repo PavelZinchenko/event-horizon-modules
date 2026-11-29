@@ -4,11 +4,11 @@ using Utilites;
 
 namespace CombatSimulation.Core
 {
-    // Decoys (legacy Decoy unit; phase 5, step 10c). A decoy is a ship entity in the drone list, so the searches, the
-    // contacts, the snapshot and the removal see it as a ship. It has no slot, bay or pilot. On the network it follows
-    // the repair bot's conventions (H8): the owner sends a launch record with its position and launch angle, contacts
-    // that involve a remote owner travel as auxiliary contacts (TargetIsBullet), and poses travel in the missile
-    // correction format. Its hit points belong to its owner.
+    // Decoys (legacy Decoy unit). A decoy is a ship entity in the drone list, so the searches, the contacts, the
+    // snapshot and the removal see it as a ship. It has no slot, bay or pilot. On the network it follows the repair
+    // bot's conventions: the owner sends a launch record with its position and launch angle, contacts that involve a
+    // remote owner travel as auxiliary contacts (TargetIsBullet), and poses travel in the missile correction format.
+    // Its hit points belong to its owner.
     internal sealed class Decoys
     {
         // Legacy Decoy.OnUpdatePhysics: the velocity falls by itself per second, the spin by 10% of itself.
@@ -68,7 +68,8 @@ namespace CombatSimulation.Core
             }
 
             // Legacy draws both from the unseeded UnityEngine.Random: Random.Range(-90, 90) in whole degrees per second,
-            // and Lifetime x (value x 0.5 + 0.75). Owner question 4: counter-based draws.
+            // and Lifetime x (value x 0.5 + 0.75). The core draws them counter-based
+            // (docs/combat_simulator/behaviour_changes.md, "Decoy and repair bot random").
             var spinRandom = CounterRandom.Create(Setup.MatchSeed, id, tick, RandomPurpose.DecoySpin);
             var spin = (int)(spinRandom.NextUint() % 180) - 90;
             var lifetimeRandom = CounterRandom.Create(Setup.MatchSeed, id, tick, RandomPurpose.DecoyLifetime);
@@ -156,7 +157,7 @@ namespace CombatSimulation.Core
             var perTick = !bulletHit || (_world.Bullets[index].IsBeam
                 ? _world.Bullets[index].BeamDefinition.Impact == BulletImpact.OverTime
                 : _world.Bullets[index].Definition.Impact == BulletImpact.OverTime);
-            // A gravity wave's push comes with its contact (phase 5, step 11c).
+            // A gravity wave's push comes with its contact.
             var impulse = hit.Impulse;
             if (bulletHit && !_world.Bullets[index].IsBeam)
             {
@@ -182,7 +183,7 @@ namespace CombatSimulation.Core
         // A remote attacker's contact record on a local decoy, once per contact.
         public void ApplyHit(in ResolvedHit hit, ShipEntity decoy)
         {
-            // A black hole's contact (step 6f-b) kills the decoy.
+            // A black hole's contact kills the decoy.
             if (hit.Effect == HitEffect.Devour && Setup.IsLocalOwner(decoy.Owner) && hit.TargetOwner == decoy.Owner)
             {
                 if (_battle.RecordBulletContact(hit.AttackerId, decoy.Id, -1)) _battle.QueueDeath(decoy.Id, DeathEffect.None);

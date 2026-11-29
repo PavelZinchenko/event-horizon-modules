@@ -9,7 +9,7 @@ namespace CombatSimulation.Core
     {
         public const int SideCount = 2;
 
-        // D9: above about 4096 one float step is a tenth of the contact slop. 2048 keeps a margin.
+        // Above about 4096 one float step is a tenth of the contact slop. 2048 keeps a margin.
         public const float MaxWorldSize = 2048f;
 
         public BattleSetup(
@@ -83,8 +83,8 @@ namespace CombatSimulation.Core
             var rocks = new AsteroidSetup[asteroids?.Count ?? 0];
             for (var i = 0; i < rocks.Length; ++i)
                 rocks[i] = asteroids[i] ?? throw new ArgumentException("Asteroids contain a null entry.", nameof(asteroids));
-            // Owner question 2 (a): nobody owns an asteroid, so a battle with a remote owner has none until a network task
-            // gives them an authority.
+            // Nobody owns an asteroid, so a battle with a remote owner has none: asteroids have no network authority
+            // yet.
             if (rocks.Length > 0 && HasRemoteOwners)
                 throw new ArgumentException("A battle with remote owners has no asteroids.", nameof(asteroids));
             Asteroids = Array.AsReadOnly(rocks);
@@ -102,7 +102,7 @@ namespace CombatSimulation.Core
                 throw new ArgumentException("A battle with remote owners has no zones.", nameof(zones));
             Zones = Array.AsReadOnly(areas);
 
-            // D12: Main's online duel stops at its result; the peers would have to agree on the ticks after it.
+            // Main's online duel stops at its result; the peers would have to agree on the ticks after it.
             if (continueAfterResult && HasRemoteOwners)
                 throw new ArgumentException("A battle with remote owners stops at its result.", nameof(continueAfterResult));
             ContinueAfterResult = continueAfterResult;
@@ -123,18 +123,18 @@ namespace CombatSimulation.Core
         // The game rules (battle modes). Null: an open battle without a deployment limit or a result.
         public IBattleRules Rules { get; }
 
-        // Phase 5, step 14: created before tick 0, in this order. Empty with remote owners.
+        // Created before tick 0, in this order. Empty with remote owners.
         public IReadOnlyList<AsteroidSetup> Asteroids { get; }
 
         // Damage zones (exploration objects): created before tick 0 after the asteroids, in this order. Empty with remote
         // owners.
         public IReadOnlyList<ZoneSetup> Zones { get; }
 
-        // Battle continuity (D12): the battle steps and takes commands after its result. The first result stays; the
-        // mode keeps running. False: Step and Submit throw after the result. Local battles only.
+        // Battle continuity: the battle steps and takes commands after its result. The first result stays; the mode
+        // keeps running. False: Step and Submit throw after the result. Local battles only.
         public bool ContinueAfterResult { get; }
 
-        // D4. The legacy table by default.
+        // The damage types; the legacy table by default.
         public DamageTypeTable DamageTypes { get; }
 
         public bool IsLocalOwner(int owner) => _localOwners.Contains(owner);

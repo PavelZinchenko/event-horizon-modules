@@ -126,9 +126,9 @@ namespace CombatSimulation.Physics
 
     public sealed partial class PhysicsWorld
     {
-        // Bullets (P3, owner decisions 2–6). About 2,000 of the 2,130 R2 bodies are bullets, and they need detection
-        // only: the solver never sees them. Each step moves a bullet on a line by its velocity and reports its hits
-        // (BulletHits). The core destroys bullets.
+        // Bullets. About 2,000 of the 2,130 R2 bodies are bullets, and they need detection only: the solver never sees
+        // them. Each step moves a bullet on a line by its velocity and reports its hits (BulletHits). The core destroys
+        // bullets.
         public BulletId CreateBullet(in BulletDef def, in Circle circle)
         {
             var index = AllocateBullet(def, ShapeKind.Circle);
@@ -247,7 +247,7 @@ namespace CombatSimulation.Physics
             _queryDirty = true;
         }
 
-        // Attachment (P4): the bullet follows a body (harpoon hook, sticky mine, AttachedToParent ammunition). Its world
+        // Attachment: the bullet follows a body (harpoon hook, sticky mine, AttachedToParent ammunition). Its world
         // pose is the parent pose times the local pose; the local pose is never written back, so it stays exact. Each
         // step sweeps it from its pose on the parent's start pose to its pose on the parent's end pose, and it never
         // hits its parent. A teleport of the parent (SetPose, TeleportGroup) moves it at once. When the parent is

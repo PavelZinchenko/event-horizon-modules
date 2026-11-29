@@ -3,7 +3,7 @@ using System;
 namespace CombatSimulation.Core
 {
     // Persistent inventory of a device that launches ships: a drone bay, or a clonning center without a capacity
-    // (phase 5, step 7c). A destroyed drone returns to the hangar only by a drone replicator (Q5; phase 5, step 10a).
+    //. A destroyed drone returns to the hangar only by a drone replicator.
     internal sealed class DroneBayInventory
     {
         public const int NoCapacity = int.MaxValue;
@@ -40,8 +40,8 @@ namespace CombatSimulation.Core
         public void RecordLoss() => --ActiveCount;
 
         // Legacy DroneBay.TryRestoreDrone. Legacy counts the drones lost since the bay's last 0.5 s refresh as live, so
-        // such a loss blocks the restore and stops the timer; the core counts only live drones (owner, 2026-11-08:
-        // question 10b).
+        // such a loss blocks the restore and stops the timer; the core counts only live drones
+        // (docs/combat_simulator/behaviour_changes.md, "Drone replicator room check").
         public bool TryRestore()
         {
             if (!HasRoom) return false;
@@ -56,8 +56,8 @@ namespace CombatSimulation.Core
             return true;
         }
 
-        // ModeContext.RestoreDrone (loot plan, L9): one drone back in the hangar when the bay has room, without the build
-        // cycles: a docking drone, not a rebuild.
+        // ModeContext.RestoreDrone: one drone back in the hangar when the bay has room, without the build cycles: a
+        // docking drone, not a rebuild.
         public bool Return()
         {
             if (!HasRoom) return false;
@@ -85,7 +85,7 @@ namespace CombatSimulation.Core
         public DroneBayDevice(DroneBayDefinition definition, int index) : base(index) => Definition = definition;
         public DroneBayDefinition Definition { get; }
 
-        // Legacy StealthDevice keeps stealth on for drone bays (phase 5, step 9b).
+        // Legacy StealthDevice keeps stealth on for drone bays.
         internal override bool KeepsStealth => true;
 
         public override void Update(DeviceContext context, ShipEntity ship)
@@ -106,9 +106,9 @@ namespace CombatSimulation.Core
                 bay.ActiveCount);
         }
 
-        // Legacy DroneBay.Cooldown (phase 5, step 10a): the launch timer while the hangar has a drone; full while the
-        // drones fill the bay or no replicator builds; else the replicator's share plus BuildTime per cycle left. Legacy
-        // adds seconds to a share, so a cycle left shows the full cooldown; the HUD shows at most 1.
+        // Legacy DroneBay.Cooldown: the launch timer while the hangar has a drone; full while the drones fill the bay
+        // or no replicator builds; else the replicator's share plus BuildTime per cycle left. Legacy adds seconds to a
+        // share, so a cycle left shows the full cooldown; the HUD shows at most 1.
         private float Cooldown(ShipEntity ship, DroneBayInventory bay, long tick)
         {
             if (bay.InHangar > 0)

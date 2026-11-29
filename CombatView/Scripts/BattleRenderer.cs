@@ -12,11 +12,10 @@ using Object = UnityEngine.Object;
 namespace CombatView
 {
     // Draws one core battle: ships, satellites, worm tail segments, bullets, beams, hit flashes and ship texts at
-    // interpolated poses (migration phase 3c, step 4; phase 4, steps 5 and 7f; phase 5, steps 7d and 12c). Events decide
-    // when a view exists; snapshots give its poses. Nothing is written back to the simulation. Bullet looks come from
-    // the adapter as BulletVisual values, drawn on the shape prefabs (phase 5b, step 5); ship looks as ShipLook values
-    // (step 4), with the sounds and effects of their weapons, devices and drone bays (step 7a). Decoys, shields, repair
-    // bots and worm tail segments use the device object prefabs (step 7b).
+    // interpolated poses. Events decide when a view exists; snapshots give its poses. Nothing is written back to the
+    // simulation. Bullet looks come from the adapter as BulletVisual values, drawn on the shape prefabs; ship looks as
+    // ShipLook values, with the sounds and effects of their weapons, devices and drone bays. Decoys, shields, repair
+    // bots and worm tail segments use the device object prefabs.
     public sealed class BattleRenderer : IDisposable
     {
         // The root goes into the given scene: the game loads scenes additively and never changes the active
@@ -32,7 +31,7 @@ namespace CombatView
             _root = new GameObject("CoreBattleViews");
             SceneManager.MoveGameObjectToScene(_root, scene);
 
-            // Phase 5b, step 2: the new prefabs, their effects and the sounds. Steps 3-8 add their users.
+            // The new prefabs, their effects and the sounds.
             _prefabs = new PrefabPool(_root.transform);
             _shake = new CameraShake();
             _effects = new EffectPool(_prefabs, torus, _root.transform, _shake);
@@ -44,15 +43,15 @@ namespace CombatView
             _spriteMaterial = probe.sharedMaterial;
             Object.Destroy(probe);
 
-            // Step 4: the ship prefabs and their effects. The HSV material is shared with legacy (owner rule 3).
+            // The ship prefabs and their effects. The HSV material is shared with legacy.
             _hsv = new HsvMaterials(_spriteMaterial, Resources.Load<Material>(ShipHsvMaterial));
             if (settings.Trails)
                 _trails = new TrailPool(_prefabs.Load(TrailPrefab)?.GetComponent<TrailRenderer>(), _root.transform);
             _shipAssets = new ShipEffectAssets(_effects, _prefabs, _trails, _sounds, settings.Shadows);
             _deviceAssets = new DeviceEffectAssets(_effects, _prefabs, _sounds);
 
-            // Step 5: the bullet prefabs, one template per look. A bullet without view data draws the generic sprite
-            // or a plain beam. Step 6: a bullet without a look gets an empty root for its trigger effects.
+            // The bullet prefabs, one template per look. A bullet without view data draws the generic sprite or a plain
+            // beam. A bullet without a look gets an empty root for its trigger effects.
             _bulletTemplates = new BulletTemplates(_prefabs);
             _genericBulletLook = new BulletLook(BulletViewKind.Projectile, genericSprite, Color.white, ColorMode.UseMyOwn,
                 Color.white, ColorMode.UseMyOwn, ScaleToDiameter(genericSprite, 1f), 0f);
@@ -71,15 +70,15 @@ namespace CombatView
         // The side of the local player (legacy UnitSide.Player): a stealth ship of it stays more visible.
         public int ViewerSide { get; set; }
 
-        // Online duel (phase 7, step 6): an owner's correction moves a remote ship or drone at once. A jump that its last
-        // velocity does not explain becomes a drawn offset that fades in about CorrectionFadeSeconds. A jump over
+        // Online duel: an owner's correction moves a remote ship or drone at once. A jump that its last velocity does
+        // not explain becomes a drawn offset that fades in about CorrectionFadeSeconds. A jump over
         // CorrectionSnapDistance and a teleport are drawn at once. Ships of ViewerSide are never corrected.
         public bool SmoothCorrections { get; set; }
 
-        // Ships and drones on the ship prefab (phase 5b, step 4), with their engine lights and trails, shield outline and
-        // damage text. Legacy rule: the ship's transform scale is its model scale. The colour is the look's colour times
-        // the way from white to its tint by ShipState.Tint. side: the ship's side, for the damage text opacity.
-        // teleportImmune (a starbase or Special ship): a black hole stops at it, so it does not shrink (step 6f-f).
+        // Ships and drones on the ship prefab, with their engine lights and trails, shield outline and damage text.
+        // Legacy rule: the ship's transform scale is its model scale. The colour is the look's colour times the way
+        // from white to its tint by ShipState.Tint. side: the ship's side, for the damage text opacity. teleportImmune
+        // (a starbase or Special ship): a black hole stops at it, so it does not shrink.
         public void AddShip(EntityId id, ShipLook look, int side, bool teleportImmune = false)
         {
             if (_ships.ContainsKey(id) || look == null)
@@ -112,10 +111,9 @@ namespace CombatView
             _ships.Add(id, view);
         }
 
-        // Legacy SpaceObjectFactory.CreateDecoy (phase 5, step 10c): the Decoy prefab at the body scale in the device
-        // colour (step 7b). Its views ignore the life, as legacy. Step 7a, legacy DecoyDevice: the device sound once per
-        // use (the decoys of one tick), and a FlashAdditive of flashSize in the device colour for 0.3 s at each decoy's
-        // first pose.
+        // Legacy SpaceObjectFactory.CreateDecoy: the Decoy prefab at the body scale in the device colour. Its views
+        // ignore the life, as legacy. Legacy DecoyDevice: the device sound once per use (the decoys of one tick), and a
+        // FlashAdditive of flashSize in the device colour for 0.3 s at each decoy's first pose.
         public void AddDecoy(EntityId id, float scale, Color color, SoundClip sound, float flashSize, long tick)
         {
             if (_ships.ContainsKey(id))
@@ -143,16 +141,16 @@ namespace CombatView
             _sounds.Play(sound);
         }
 
-        // Step 7a: a bullet spawn of a weapon (owner question 8 (b)). The adapter maps the bullet's definition to the
-        // weapon's device; bullets of one tick are one shot.
+        // A bullet spawn of a weapon. The adapter maps the bullet's definition to the weapon's device; bullets of one
+        // tick are one shot.
         public void AddShot(EntityId ship, int device, long tick)
         {
             if (_ships.TryGetValue(ship, out var view))
                 Devices(view)?.Shot(device, tick);
         }
 
-        // Step 7a: a drone bay or a clonning center launched child. Legacy ClonningDevice runs the device's effect on the
-        // clone for 0.5 s at the prefab's size and colour.
+        // A drone bay or a clonning center launched child. Legacy ClonningDevice runs the device's effect on the clone
+        // for 0.5 s at the prefab's size and colour.
         public void AddLaunch(EntityId mothership, int device, EntityId child)
         {
             if (!_ships.TryGetValue(mothership, out var view) || view.IsDecoy)
@@ -168,8 +166,8 @@ namespace CombatView
             effect?.Run(look.Lifetime, Vector2.zero, 0f);
         }
 
-        // Step 7a: legacy TeleporterDevice at both ends of the jump (phase 5, step 11b). A mode's teleport has device index
-        // -1: the ship snaps, with no device effect (Frontier's cheater).
+        // Legacy TeleporterDevice at both ends of the jump. A mode's teleport has device index -1: the ship snaps, with
+        // no device effect (Frontier's cheater).
         public void AddTeleport(in BattleEvent item)
         {
             if (!_ships.TryGetValue(item.EntityId, out var view))
@@ -179,15 +177,15 @@ namespace CombatView
             view.SnapNext = true;
         }
 
-        // Step 7a: legacy GravityGenerator (phase 5, step 11c); its effect follows the ship.
+        // Legacy GravityGenerator; its effect follows the ship.
         public void AddGravityWave(in BattleEvent item)
         {
             if (_ships.TryGetValue(item.EntityId, out var view))
                 Devices(view)?.GravityWave(item.DeviceIndex);
         }
 
-        // Legacy SatelliteFactory (phase 5, step 12c): a satellite has its own body, so its view is not a child of the
-        // ship. Add the ship's satellites in definition order, before its turrets.
+        // Legacy SatelliteFactory: a satellite has its own body, so its view is not a child of the ship. Add the ship's
+        // satellites in definition order, before its turrets.
         public void AddSatellite(EntityId id, Sprite sprite, float scale)
         {
             if (!_ships.TryGetValue(id, out var ship)) return;
@@ -216,10 +214,10 @@ namespace CombatView
             ship.Turrets.Add(new TurretView(renderer, barrel, definition, size, carrierScale, color));
         }
 
-        // Legacy EnergyShield unit (phase 5, step 10d): a child of the hull view at the shield's offset, size wide. Its
-        // colour goes from transparent to the idle colour (the device colour, its alpha times the default opacity) by 4 x
-        // the elapsed time of the distance; for 1 s after a hit it fades from the device colour to the idle one.
-        // Step 7b: the EnergyShield, EnergyShieldOutline or FrontalShield prefab (legacy SatelliteFactory and
+        // Legacy EnergyShield unit: a child of the hull view at the shield's offset, size wide. Its colour goes from
+        // transparent to the idle colour (the device colour, its alpha times the default opacity) by 4 x the elapsed
+        // time of the distance; for 1 s after a hit it fades from the device colour to the idle one.
+        // The EnergyShield, EnergyShieldOutline or FrontalShield prefab (legacy SatelliteFactory and
         // CustomPrefabLoader).
         public void AddShield(EntityId id, int deviceIndex, ShieldLook look)
         {
@@ -248,11 +246,10 @@ namespace CombatView
             ship.Shields.Add(new ShieldView(view, deviceIndex, look.Color, idle));
         }
 
-        // Phase 5b, step 4: a death leaves the explosion with its sound and the wreck (legacy
-        // ShipFactory.CreateDestructionEffect); a retreat leaves the warp (legacy ShipWarpEffect). The view goes at once,
-        // with its turrets and shields.
-        // Step 6f-f: a death with DeathEffect.None (a detonation, a black hole) plays no death effects. tick: the removal's;
-        // the satellites of a ship that dies while its copy shrinks into a hole shrink into it too.
+        // A death leaves the explosion with its sound and the wreck (legacy ShipFactory.CreateDestructionEffect); a
+        // retreat leaves the warp (legacy ShipWarpEffect). The view goes at once, with its turrets and shields.
+        // A death with DeathEffect.None (a detonation, a black hole) plays no death effects. tick: the removal's; the
+        // satellites of a ship that dies while its copy shrinks into a hole shrink into it too.
         public void RemoveShip(EntityId id, RemovalReason reason, DeathEffect effect = DeathEffect.Normal, long tick = -1)
         {
             if (!_ships.TryGetValue(id, out var view))
@@ -284,14 +281,14 @@ namespace CombatView
                 Object.Destroy(satellite.Root);
             }
 
-            // Step 7b: legacy Decoy has DroneExplosionActionObsolete.
+            // Legacy Decoy has DroneExplosionActionObsolete.
             if (view.IsDecoy && effects && view.HasPose)
                 AddDroneExplosion(view.Position, view.Look.Scale, view.Velocity);
             Object.Destroy(view.Root);
         }
 
-        // Step 7b: the core's AuxiliaryRemoval of a repair bot or a tail segment. Legacy RepairBot and the worm segments
-        // have DroneExplosionActionObsolete; it runs at a death, not at a vanish or a retreat.
+        // The core's AuxiliaryRemoval of a repair bot or a tail segment. Legacy RepairBot and the worm segments have
+        // DroneExplosionActionObsolete; it runs at a death, not at a vanish or a retreat.
         public void RemoveAuxiliary(EntityId id, Vec2 point, RemovalReason reason, DeathEffect effect = DeathEffect.Normal)
         {
             var bot = _repairBots.TryGetValue(id, out var botView) ? botView : null;
@@ -315,7 +312,7 @@ namespace CombatView
             }
         }
 
-        // Satellite plan, phase 6: the core's SatelliteChange. Frontier DestructibleSatellite runs its OnDestroy trigger,
+        // The core's SatelliteChange. Frontier DestructibleSatellite runs its OnDestroy trigger,
         // DroneExplosionActionObsolete, at a death; a respawn has no effect. Capture hides and shows the satellite.
         public void ChangeSatellite(in BattleEvent item)
         {
@@ -326,7 +323,7 @@ namespace CombatView
             AddDroneExplosion(new Vector2(item.Point.X, item.Point.Y), satellite.Scale, view.Velocity);
         }
 
-        // Phase 5b, step 4: the core's Damage event (owner, 2026-11-09) adds to the ship's damage text.
+        // The core's Damage event adds to the ship's damage text.
         public void AddDamage(in BattleEvent item)
         {
             if (_ships.TryGetValue(item.EntityId, out var view))
@@ -343,17 +340,17 @@ namespace CombatView
         public SoundClip DroneExplosionSound { get; set; }
         public SoundClip AsteroidExplosionSound { get; set; }
 
-        // Phase 5b, step 7a: legacy SatelliteFactory.CreateRepairBot plays the device sound while the bot repairs; a loop
-        // stops when it ends. Step 7b: the RepairBot prefab with its beam.
+        // Legacy SatelliteFactory.CreateRepairBot plays the device sound while the bot repairs; a loop stops when it
+        // ends. The look is the RepairBot prefab with its beam.
         public void AddRepairBotLook(RepairBotDefinition definition, RepairBotLook look) => _repairBotLooks[definition] = look;
 
-        // The segment prefab of one worm tail (phase 5, step 7d; phase 5b, step 7b).
+        // The segment prefab of one worm tail.
         public void AddSegmentLook(WormTailDefinition definition, SegmentLook look) => _segmentLooks[definition] = look;
 
-        // Phase 5b, step 5: an instance of the look's template (the shape prefab of Resources/CombatView/Bullets). It
-        // shows from the first snapshot. A null visual draws the generic sprite or a plain beam; it should not happen
-        // for a mapped weapon. Step 6: the Created sounds play at once, the Created effects at the first snapshot.
-        // Exploration plan, E8: a damage zone has no bullet view; the game draws it (a gas cloud).
+        // An instance of the look's template (the shape prefab of Resources/CombatView/Bullets). It shows from the
+        // first snapshot. A null visual draws the generic sprite or a plain beam; it should not happen for a mapped
+        // weapon. The Created sounds play at once, the Created effects at the first snapshot.
+        // A damage zone has no bullet view; the game draws it (a gas cloud).
         public void AddBullet(in BattleEvent spawn, BulletVisual visual)
         {
             if (_bullets.ContainsKey(spawn.EntityId))
@@ -395,9 +392,9 @@ namespace CombatView
         }
 
         // Legacy Bullet.Dispose: the view resets and its trail fades out where it is. A view that never showed has not
-        // initialized itself, so it has nothing to reset. Step 6: first the triggers of the removal's conditions (the
-        // core's BattleEvent.RemovalConditions) at the last snapshot pose; the bullet's effects then stay or go.
-        // Step 6f-f: a black hole that dies or expires collapses at its last pose (UpdateCollapses); its triggers run now.
+        // initialized itself, so it has nothing to reset. First the triggers of the removal's conditions (the core's
+        // BattleEvent.RemovalConditions) at the last snapshot pose; the bullet's effects then stay or go.
+        // A black hole that dies or expires collapses at its last pose (UpdateCollapses); its triggers run now.
         public void RemoveBullet(EntityId id, BulletTriggerConditions conditions, RemovalReason reason = RemovalReason.None)
         {
             if (!_bullets.TryGetValue(id, out var view))
@@ -417,7 +414,7 @@ namespace CombatView
             _prefabs.Release(view.Root);
         }
 
-        // A predicted copy took its owner's ID (network plan, P2): the view stays.
+        // A predicted copy took its owner's ID: the view stays.
         public void RenameBullet(EntityId previous, EntityId id)
         {
             if (!_bullets.TryGetValue(previous, out var view) || _bullets.ContainsKey(id))
@@ -427,10 +424,9 @@ namespace CombatView
             _bullets.Add(id, view);
         }
 
-        // Phase 5b, step 6: one accepted hit. Legacy CollisionManager runs the collision actions of the bullet that hits,
-        // then OnCollision on both units, so the bullet that hits and a bullet that is hit run their Hit bullet actions.
-        // A gravity wave (a device index) runs no Hit trigger (phase 5, step 11c). A remote hit has no point (owner
-        // question 9 (a)): its effects go to the target.
+        // One accepted hit. Legacy CollisionManager runs the collision actions of the bullet that hits, then
+        // OnCollision on both units, so the bullet that hits and a bullet that is hit run their Hit bullet actions. A
+        // gravity wave (a device index) runs no Hit trigger. A remote hit has no point: its effects go to the target.
         public void AddHit(in BattleEvent hit)
         {
             ShrinkIntoHole(hit);
@@ -472,8 +468,8 @@ namespace CombatView
                 Zap(hit.AttackerId, hit.DeviceIndex, hit.EntityId);
         }
 
-        // Step 6f-f: a black hole's hit on a ship, drone or decoy leaves a copy that shrinks into the hole (DevourEffects),
-        // dead or alive. A starbase or Special ship stops the hole and does not shrink. A contact while the copy shrinks
+        // A black hole's hit on a ship, drone or decoy leaves a copy that shrinks into the hole (DevourEffects), dead
+        // or alive. A starbase or Special ship stops the hole and does not shrink. A contact while the copy shrinks
         // adds no second copy.
         private void ShrinkIntoHole(in BattleEvent hit)
         {
@@ -489,10 +485,10 @@ namespace CombatView
             _devour.AddCopy(ship.Root, ship.Position, ship.Degrees, hit.AttackerId, centre, hole.DevourTime);
         }
 
-        // Step 6f-f: the host draws the asteroids (CoreAsteroids); it asks whether a hit's attacker is a black hole.
+        // The host draws the asteroids (CoreAsteroids); it asks whether a hit's attacker is a black hole.
         public bool IsBlackHole(EntityId id) => _bullets.TryGetValue(id, out var view) && view.View is BlackHoleView;
 
-        // Step 6f-f: an asteroid root that a black hole devours. The renderer destroys it after its shrink.
+        // An asteroid root that a black hole devours. The renderer destroys it after its shrink.
         public void AddDevoured(GameObject root, Vector2 position, float degrees, EntityId hole)
         {
             if (TryGetHole(hole, new Vec2(position.x, position.y), out var view, out var centre))
@@ -525,7 +521,7 @@ namespace CombatView
             return true;
         }
 
-        // Point defense: legacy runs the Hit bullet actions of the disarmed bullet before its Disarmed ones. Step 7a: the
+        // Point defense: legacy runs the Hit bullet actions of the disarmed bullet before its Disarmed ones, then the
         // zap and its sound.
         public void AddDisarm(in BattleEvent disarm)
         {
@@ -533,8 +529,8 @@ namespace CombatView
             Collide(disarm.EntityId, disarm.Tick * Battle.TickDuration);
         }
 
-        // Phase 5b, step 8: legacy AsteroidExplosionAction. Grey Smoke at 2 x the diameter and SmokeAdditive at 1.5 x, for
-        // 2 s each at a random angle and spin, and explosion_08. The disturbance has no view in the new scene.
+        // Legacy AsteroidExplosionAction. Grey Smoke at 2 x the diameter and SmokeAdditive at 1.5 x, for 2 s each at a
+        // random angle and spin, and explosion_08. The disturbance has no view in the new scene.
         public void AddAsteroidExplosion(Vec2 point, float diameter)
         {
             RunEffect(SmokePrefab, point, Color.gray, diameter * 2f, 2f, Vector2.zero, EffectMath.Random.Next(360), EffectMath.Random.Next(-10, 10));
@@ -543,8 +539,8 @@ namespace CombatView
             _sounds.Play(AsteroidExplosionSound);
         }
 
-        // Legacy RadioTransmitter and the MessageText effect (ShowMessage, step 7f): the text starts at the ship and
-        // drifts for 2 s with the ship's velocity plus 1 unit per second in a random direction. The random direction is
+        // Legacy RadioTransmitter and the MessageText effect (ShowMessage): the text starts at the ship and drifts for
+        // 2 s with the ship's velocity plus 1 unit per second in a random direction. The random direction is
         // presentation only, so it does not use the battle seed.
         public void AddText(string text, Color color, Vec2 position, Vec2 velocity)
         {
@@ -560,7 +556,7 @@ namespace CombatView
             _texts.Add(new Text(mesh, position, drift, color));
         }
 
-        // Phase 5b, step 3: the effects and sounds for the view groups of steps 4-8 and the effect preview.
+        // The effects and sounds for the view groups and the effect preview.
         public CombatSounds Sounds => _sounds;
 
         // The camera centre: a shake is weaker far from it. The adapter moves the camera rect by CameraOffset.
@@ -580,8 +576,8 @@ namespace CombatView
         public IEffect AddShipEffect(EntityId id, string prefab) =>
             _ships.TryGetValue(id, out var view) ? _effects.Create(LoadEffect(prefab), view.Root.transform) : null;
 
-        // The event feed (phase 5b, step 2): the adapter passes every event of the tick in order, after its own handling
-        // and before Capture of the same snapshot.
+        // The event feed: the adapter passes every event of the tick in order, after its own handling and before
+        // Capture of the same snapshot.
         public void OnEvent(BattleSnapshot snapshot, in BattleEvent item)
         {
             foreach (var view in _eventViews)
@@ -607,11 +603,10 @@ namespace CombatView
                     (ship.Status & ShipStatusFlags.Faded) != 0, ship.Position, ship.Angle * Mathf.Rad2Deg);
                 view.Effects?.Capture(ship.Throttle, ship.Shield.Exists ? ship.Shield.Value / ship.Shield.Max : 0f,
                     ship.IsRetreating);
-                // Legacy WarpDrive: Opacity 0.1 while the warp runs (phase 5, step 7a). Legacy Detonator: the colour
-                // moves to the device colour during the lock (step 7b). Legacy StealthDevice: 40% for the viewer's
-                // side, 5% for the others (step 9b); Render moves the opacity there. Legacy Ghost and Fortification
-                // multiply the colour by the device colour with its alpha (step 9d): a ghost fades to 25%. Phase 5b,
-                // step 4: the look's colour (legacy Features colour) multiplies the result.
+                // Legacy WarpDrive: Opacity 0.1 while the warp runs. Legacy Detonator: the colour moves to the device
+                // colour during the lock. Legacy StealthDevice: 40% for the viewer's side, 5% for the others; Render
+                // moves the opacity there. Legacy Ghost and Fortification multiply the colour by the device colour with
+                // its alpha: a ghost fades to 25%. The look's colour (legacy Features colour) multiplies the result.
                 var look = view.Look;
                 var color = view.IsDecoy ? look.Color : look.Color * Color.Lerp(Color.white, look.Tint ?? Color.white, ship.Tint);
                 view.Opacity = (ship.Status & ShipStatusFlags.Faded) != 0 ? FadedAlpha : 1f;
@@ -670,7 +665,7 @@ namespace CombatView
                 view.LifetimeLeft = bullet.ExpiryTick == long.MaxValue ? float.PositiveInfinity
                     : (bullet.ExpiryTick - snapshot.Tick + 1) * Battle.TickDuration;
                 view.ParentId = bullet.ParentId;
-                // An aura grows and shrinks with its power (phase 5, step 4g); the view takes the latest tick's size.
+                // An aura grows and shrinks with its power; the view takes the latest tick's size.
                 view.AuraPower = bullet.IsBeam ? 1f : bullet.AuraPower;
                 view.WaveScale = bullet.WaveScale;
 
@@ -681,7 +676,7 @@ namespace CombatView
                 if (first && view.Visual.Burst != null)
                     PlayBurst(view.Visual, bullet.Position);
 
-                // Step 6: the Created effects at the first pose; the Cooldown triggers on every tick.
+                // The Created effects at the first pose; the Cooldown triggers on every tick.
                 if (view.Triggers == null)
                     continue;
                 var pose = CurrentPose(view);
@@ -695,7 +690,7 @@ namespace CombatView
         }
 
         // Worm tail segments have no spawn events: a view lives while the snapshot lists its segment, or until the core's
-        // AuxiliaryRemoval (step 7b). Legacy rule: the segment's transform scale is its body scale. Step 7b, legacy
+        // AuxiliaryRemoval. Legacy rule: the segment's transform scale is its body scale. Legacy
         // SpaceObjectFactory.CreateWormTailSegment: the segment prefab with the ship's colour scheme; legacy
         // WormSegmentFactory runs OrbAdditive on each segment after the head, 2 wide in the scheme colour at half alpha,
         // for 0.5 s.
@@ -780,7 +775,7 @@ namespace CombatView
             Object.Destroy(view.Root);
         }
 
-        // Repair bots have no spawn events either; the core's AuxiliaryRemoval ends them (step 7b).
+        // Repair bots have no spawn events either; the core's AuxiliaryRemoval ends them.
         private void CaptureRepairBots(BattleSnapshot snapshot)
         {
             ++_repairBotStamp;
@@ -810,11 +805,11 @@ namespace CombatView
             _removedRepairBots.Clear();
         }
 
-        // Step 7b, legacy SatelliteFactory.CreateRepairBot: the RepairBot prefab at the device size, and the Laser effect
-        // on it, 0.4 x the device size ahead, 1 + flight radius + device size long, in the device colour. Both values are
-        // in the bot's frame, which the device size scales, as legacy. Step 7c: the beam is the Laser element of the
-        // device's record; its Size multiplies the length, its colour mode combines its colour with the device colour,
-        // and its offset and rotation add to the legacy pose.
+        // Legacy SatelliteFactory.CreateRepairBot: the RepairBot prefab at the device size, and the Laser effect on it,
+        // 0.4 x the device size ahead, 1 + flight radius + device size long, in the device colour. Both values are in
+        // the bot's frame, which the device size scales, as legacy. The beam is the Laser element of the device's
+        // record; its Size multiplies the length, its colour mode combines its colour with the device colour, and its
+        // offset and rotation add to the legacy pose.
         private RepairBotView CreateRepairBot(in RepairBotState bot)
         {
             _repairBotLooks.TryGetValue(bot.Definition, out var look);
@@ -914,7 +909,7 @@ namespace CombatView
                 ApplyColor(ship);
             }
 
-            // Phase 5b, step 4: legacy Features.Color and Features.Opacity, with the stealth opacity.
+            // Legacy Features.Color and Features.Opacity, with the stealth opacity.
             foreach (var ship in _ships.Values)
             {
                 var color = ship.Color;
@@ -936,7 +931,7 @@ namespace CombatView
                     turret.Renderer.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
                 }
 
-            // Step 7a: the barrel flashes ride on the drawn barrels.
+            // The barrel flashes ride on the drawn barrels.
             foreach (var ship in _ships.Values)
                 ship.Devices?.Update(deltaTime, alpha);
 
@@ -1103,8 +1098,8 @@ namespace CombatView
             RunEffect(SmokePrefab, point, Color.black, scale * 2f, 1f, drift, 0f, EffectMath.Random.Next(-30, 30));
         }
 
-        // Step 7c: the detonator's explosion record at the area's first pose, at its radius, in the device colour, for the
-        // whole record (legacy CreateStrongExplosion ran its effects for DetonatorDevice's 1 s).
+        // The detonator's explosion record at the area's first pose, at its radius, in the device colour, for the whole
+        // record (legacy CreateStrongExplosion ran its effects for DetonatorDevice's 1 s).
         private void PlayBurst(BulletVisual visual, Vec2 point)
         {
             var effect = _effects.Create(visual.Burst, point);
@@ -1273,12 +1268,12 @@ namespace CombatView
                     : (Vector2?)null);
         }
 
-        // Step 6f-e (TODO/black_hole.md): the combat background shaders bend their layers around the drawn black holes
-        // nearest to the camera centre. A lens is (x, y, radius², Einstein radius²) in Unity units; its radius is the
-        // drawn root scale (twice the bullet size) times the view's LensRadius, and the Einstein radius is LensStrength
-        // times the lens radius. An unused lens has radius 0 and bends nothing. The keyword skips the lens code when
-        // there is no black hole; a legacy battle never sets it.
-        // Step 6f-f: a collapsing hole bends too, so the lens shrinks with it.
+        // The black hole lens (docs/combat_simulator/core_weapons.md, "Black hole pull"): the combat background shaders
+        // bend their layers around the drawn black holes nearest to the camera centre. A lens is (x, y, radius²,
+        // Einstein radius²) in Unity units; its radius is the drawn root scale (twice the bullet size) times the view's
+        // LensRadius, and the Einstein radius is LensStrength times the lens radius. An unused lens has radius 0 and
+        // bends nothing. The keyword skips the lens code when there is no black hole; a legacy battle never sets it.
+        // A collapsing hole bends too, so the lens shrinks with it.
         private void UpdateLenses()
         {
             var count = 0;
@@ -1322,8 +1317,8 @@ namespace CombatView
             _lensDistances[index] = distance;
         }
 
-        // Step 6f-f: a removed black hole waits at its last pose while something still shrinks into it, then collapses;
-        // its view goes back to the pool at the end.
+        // A removed black hole waits at its last pose while something still shrinks into it, then collapses; its view
+        // goes back to the pool at the end.
         private void UpdateCollapses(Vector2 anchor, float deltaTime)
         {
             for (var i = _collapsing.Count - 1; i >= 0; --i)
@@ -1433,7 +1428,7 @@ namespace CombatView
             return extent > 0f ? diameter / extent : diameter;
         }
 
-        // Step 6: a bullet's place for its triggers at the latest snapshot, on its root.
+        // A bullet's place for its triggers at the latest snapshot, on its root.
         private BulletPose CurrentPose(BulletView view)
         {
             var pose = LastPose(view);
@@ -1451,8 +1446,8 @@ namespace CombatView
                 bullet.Triggers.Collide(time, CurrentPose(bullet), bullet.LifetimeLeft);
         }
 
-        // Step 7a: built on first use, after the adapter added the ship's satellites, which carry some barrels. Decoys
-        // have no devices.
+        // Built on first use, after the adapter added the ship's satellites, which carry some barrels. Decoys have no
+        // devices.
         private DeviceEffects Devices(EntityView view)
         {
             if (view.Devices != null || view.IsDecoy || view.Look.Devices.Count == 0)
@@ -1524,25 +1519,25 @@ namespace CombatView
             // Null for a line, and for a prefab of several renderers (a decoy, a repair bot, a segment).
             public SpriteRenderer Renderer { get; }
 
-            // Step 7b: the root view of a decoy prefab, which takes the colour; null for a ship.
+            // The root view of a decoy prefab, which takes the colour; null for a ship.
             public BaseView View { get; set; }
 
             // The body scale: the root's transform scale.
             public float Scale => Root.transform.localScale.x;
 
-            // Ships and decoys (phase 5b, step 4): the look, the ship's effects and damage text, and the last
-            // snapshot's velocities (Unity units; degrees per second).
+            // Ships and decoys: the look, the ship's effects and damage text, and the last snapshot's velocities (Unity
+            // units; degrees per second).
             public ShipLook Look { get; set; }
             public bool IsDecoy { get; set; }
             public ShipEffects Effects { get; set; }
             public DamageText DamageText { get; set; }
 
-            // Step 7a: the device effects (built on first use); a decoy's spawn flash size until its first pose.
+            // The device effects (built on first use); a decoy's spawn flash size until its first pose.
             public DeviceEffects Devices { get; set; }
             public float SpawnFlashSize { get; set; }
 
-            // Step 6f-f: a starbase or Special ship does not shrink into a black hole. The last hole that took a copy of
-            // the ship, and the tick until which that copy shrinks.
+            // A starbase or Special ship does not shrink into a black hole. The last hole that took a copy of the ship,
+            // and the tick until which that copy shrinks.
             public bool TeleportImmune { get; set; }
             public EntityId DevouredBy { get; set; }
             public long DevourUntilTick { get; set; } = -1;
@@ -1552,7 +1547,7 @@ namespace CombatView
             // Legacy Features.Opacity without the stealth: 0.1 while faded.
             public float Opacity { get; set; } = 1f;
 
-            // A ship: the colour of the last snapshot, and the stealth opacity with its target (phase 5, step 9b).
+            // A ship: the colour of the last snapshot, and the stealth opacity with its target.
             public Color Color { get; set; } = Color.white;
             public float StealthOpacity { get; set; } = 1f;
             public float StealthTarget { get; set; } = 1f;
@@ -1627,7 +1622,7 @@ namespace CombatView
             public SoundClip Sound;
             public int SoundId;
 
-            // Step 7b: the Laser effect on the bot, or null.
+            // The Laser effect on the bot, or null.
             public IEffect Beam;
         }
 
@@ -1638,11 +1633,11 @@ namespace CombatView
             // The last capture that listed the segment.
             public int Stamp { get; set; }
 
-            // Step 7b: the OrbAdditive of a new segment, or null.
+            // The OrbAdditive of a new segment, or null.
             public IEffect SpawnEffect { get; set; }
         }
 
-        // Phase 5b, step 5: an instance of a bullet prefab. The pool keeps the instance; this wrapper lives with the bullet.
+        // An instance of a bullet prefab. The pool keeps the instance; this wrapper lives with the bullet.
         private sealed class BulletView : EntityView
         {
             public BulletView(GameObject root, BulletViewSetup setup, BulletVisual visual) : base(root, null)
@@ -1652,13 +1647,13 @@ namespace CombatView
                 Visual = visual;
             }
 
-            // Null for a bullet without a look (step 6): its root carries only trigger effects.
+            // Null for a bullet without a look: its root carries only trigger effects.
             public BulletViewSetup Setup { get; }
             public BaseView View { get; }
             public BulletVisual Visual { get; }
             public bool WasPlaced { get; set; }
 
-            // Step 6: null without sound or effect triggers. The seconds of lifetime left at the latest snapshot.
+            // Null without sound or effect triggers. The seconds of lifetime left at the latest snapshot.
             public BulletTriggerPlayer Triggers { get; set; }
             public float LifetimeLeft { get; set; } = float.PositiveInfinity;
 
@@ -1743,7 +1738,7 @@ namespace CombatView
 
         private bool _visualWarned;
 
-        // Step 6f-e: the lens array of CombatBackground and CombatBackgroundHQ.
+        // The lens array of CombatBackground and CombatBackgroundHQ.
         private const int MaxLenses = 4;
         private const string LensKeyword = "BLACK_HOLE_LENS";
         private static readonly int LensesProperty = Shader.PropertyToID("_BlackHoleLenses");

@@ -7,7 +7,8 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Black hole (TODO/black_hole.md): the pull field (step 6f-a, rules 1-8) and the Devour contact rules (step 6f-b).
+    // Black hole (docs/combat_simulator/core_weapons.md, "Black hole pull"): the pull field (step 6f-a) and the Devour
+    // contact rules (step 6f-b).
     public class BlackHoleTests
     {
         private const float Tolerance = 1e-4f;

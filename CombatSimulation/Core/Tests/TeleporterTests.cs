@@ -5,7 +5,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 11b: the obsolete legacy TeleporterDevice (TODO/battle_simulator_phase5.md, "Instant devices (11)").
+    // Phase 5, step 11b: the obsolete legacy TeleporterDevice (docs/combat_simulator/core_devices.md, "Teleporter").
     public class TeleporterTests
     {
         private const float Tolerance = 1e-3f;

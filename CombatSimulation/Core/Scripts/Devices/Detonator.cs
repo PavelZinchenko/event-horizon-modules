@@ -1,11 +1,11 @@
 namespace CombatSimulation.Core
 {
-    // Legacy DetonatorDevice (DeviceClass.Detonator; phase 5, step 7b). A use spends the energy cost and locks the ship
-    // for Lifetime: it drifts, every other device is blocked, and its colour moves to the device colour. In the first tick
-    // after the lock the explosion spawns at the ship centre and the ship dies. Owner rule (phase 5b, step 7c): nothing
-    // saves it. Legacy CollisionEffect.Destroy took all armor, so a ready InfinityStone or a repair in the same tick saved
-    // the ship; the core queues the death instead. The cooldown starts with the explosion. The lock runs on without the
-    // key and during a retreat. The core restarts the lock at each use (approved change; legacy never reset its timer).
+    // Legacy DetonatorDevice (DeviceClass.Detonator). A use spends the energy cost and locks the ship for Lifetime: it
+    // drifts, every other device is blocked, and its colour moves to the device colour. In the first tick after the
+    // lock the explosion spawns at the ship centre and the ship dies. Owner rule: nothing saves it. Legacy
+    // CollisionEffect.Destroy took all armor, so a ready InfinityStone or a repair in the same tick saved the ship; the
+    // core queues the death instead. The cooldown starts with the explosion. The lock runs on without the key and
+    // during a retreat. The core restarts the lock at each use (approved change; legacy never reset its timer).
     public sealed class DetonatorDefinition : DeviceDefinition
     {
         // Legacy CreateStrongExplosion: the area lives 0.3 s.
@@ -42,7 +42,7 @@ namespace CombatSimulation.Core
     }
 
     // Only the owner starts a use, explodes and destroys the ship; a remote copy follows the owner's start record, runs
-    // the lock to its end and adds the explosion from the owner's spawn record (H8).
+    // the lock to its end and adds the explosion from the owner's spawn record.
     internal sealed class DetonatorDevice : ShipDevice
     {
         public DetonatorDevice(DetonatorDefinition definition, int index) : base(index) => Definition = definition;
@@ -108,7 +108,8 @@ namespace CombatSimulation.Core
             if (!context.Setup.IsLocalOwner(ship.Owner)) return;
 
             context.RequestSpawn(new SpawnRequest(ship, Index, Definition.Explosion));
-            // Step 6f-f (owner, 2026-11-29): the burst is the only visual; no ship explosion, wreck or sound.
+            // The burst is the only visual; no ship explosion, wreck or sound
+            // (docs/combat_simulator/behaviour_changes.md, "Detonation always kills").
             context.QueueDeath(ship, DeathEffect.None);
         }
 

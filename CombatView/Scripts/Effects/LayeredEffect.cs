@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace CombatView.Effects
 {
-    // Copied from legacy Combat.Effects.LayeredEffect (migration phase 5b, step 8): the Smoke and SmokeAdditive prefabs,
-    // a few sprite layers with a random tint, offset, angle, scale and spin each. Change: legacy replayed one random
-    // state at every update; the copy draws the values once per run from the effect random source.
+    // Copied from legacy Combat.Effects.LayeredEffect: the Smoke and SmokeAdditive prefabs, a few sprite layers with a
+    // random tint, offset, angle, scale and spin each. Change: legacy replayed one random state at every update; the
+    // copy draws the values once per run from the effect random source.
     [RequireComponent(typeof(SpriteRenderer))]
     public class LayeredEffect : EffectBase
     {

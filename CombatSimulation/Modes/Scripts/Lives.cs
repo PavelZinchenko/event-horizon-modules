@@ -45,7 +45,7 @@ namespace CombatSimulation.Modes
         public bool AskForMore { get; }
     }
 
-    // Lives with respawn (new combat simulator, phase 3, step 4; TODO/player_lives.md): legacy PlayerLivesHolder and the
+    // Lives with respawn (docs/combat_simulator/battle_modes.md, "Lives"): legacy PlayerLivesHolder and the
     // CheckPlayerStatus of the scene managers. It uses only the mode API, so it needs no core change.
     //
     // The mode adds and deploys a unit, then tracks it. It calls BeginTick after it handles its ModeCommands (AddLife,
@@ -92,9 +92,8 @@ namespace CombatSimulation.Modes
             if (entry.Status == LifeStatus.Deciding) entry.Status = LifeStatus.Out;
         }
 
-        // The unit's death in this tick spends no life, counts no death and starts no delay: it stays Alive, and the mode
-        // deploys it again itself (Frontier's cheater: the extra life, TODO/captain_perks.md, C14). Call it before
-        // EndTick; EndTick clears it.
+        // The unit's death in this tick spends no life, counts no death and starts no delay: it stays Alive, and the
+        // mode deploys it again itself (Frontier's cheater: the extra life). Call it before EndTick; EndTick clears it.
         public void Spare(UnitId unit) => Get(unit).Spared = true;
 
         public LifeStatus Status(UnitId unit) => Get(unit).Status;

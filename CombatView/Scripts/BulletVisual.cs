@@ -5,8 +5,7 @@ using UnityEngine;
 
 namespace CombatView
 {
-    // The legacy BulletPrefab shapes (phase 5b, step 5). Each has its prefab in Resources/CombatView/Bullets with the
-    // legacy name.
+    // The legacy BulletPrefab shapes. Each has its prefab in Resources/CombatView/Bullets with the legacy name.
     public enum BulletViewKind : byte
     {
         Projectile,
@@ -23,8 +22,8 @@ namespace CombatView
         CircularSaw,
     }
 
-    // One database BulletPrefab record as plain data (phase 5b, step 5), so this module needs no database types. The
-    // renderer makes one prefab template per look, as legacy PrefabCache.GetBulletPrefab made one per record.
+    // One database BulletPrefab record as plain data, so this module needs no database types. The renderer makes one
+    // prefab template per look, as legacy PrefabCache.GetBulletPrefab made one per record.
     public sealed class BulletLook
     {
         public BulletLook(BulletViewKind kind, Sprite image, Color mainColor, ColorMode mainColorMode, Color secondColor,
@@ -58,10 +57,10 @@ namespace CombatView
             Kind == BulletViewKind.EnergyBeam || Kind == BulletViewKind.PiercingLaser;
     }
 
-    // How one bullet or beam definition is drawn (migration phase 4, step 5; phase 5b, steps 5 and 6). The adapter
-    // builds it from the database. BodySize is the legacy root scale; Color is the legacy view colour (the weapon's
-    // bullet colour), which each part of the prefab combines with its own colour by its colour mode. A null look draws
-    // nothing (the legacy AreaOfEffect prefab is empty); the sound and effect triggers still play.
+    // How one bullet or beam definition is drawn. The adapter builds it from the database. BodySize is the legacy root
+    // scale; Color is the legacy view colour (the weapon's bullet colour), which each part of the prefab combines with
+    // its own colour by its colour mode. A null look draws nothing (the legacy AreaOfEffect prefab is empty); the sound
+    // and effect triggers still play.
     public sealed class BulletVisual
     {
         public BulletVisual(BulletLook look, float bodySize, Color color, IReadOnlyList<BulletSfx> triggers = null,
@@ -79,8 +78,8 @@ namespace CombatView
         public Color Color { get; }
         public IReadOnlyList<BulletSfx> Triggers { get; }
 
-        // Step 7c: the detonator's explosion record, played once at the first pose at half the BodySize (the area's
-        // radius), or null. Its ship dies in the same tick without its own explosion.
+        // The detonator's explosion record, played once at the first pose at half the BodySize (the area's radius), or
+        // null. Its ship dies in the same tick without its own explosion.
         public EffectRecord Burst { get; }
 
         // Nothing to draw or play: the renderer makes no view.

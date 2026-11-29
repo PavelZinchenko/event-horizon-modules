@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CombatView
 {
-    // Copied from legacy Combat.Component.Stats.DamageIndicator (migration phase 5b, step 4): one ship's damage text.
+    // Copied from legacy Combat.Component.Stats.DamageIndicator: one ship's damage text.
     // The core's damage events add to one sum per kind (slot 0 the shield, slot 1 + n damage type n). A sum over 1 shows
     // once no damage of its kind came since the last frame, at most every 0.2 s; the ship's removal shows the rest.
     internal sealed class DamageText

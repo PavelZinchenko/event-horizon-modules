@@ -4,11 +4,11 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // Ramming (Q8). A touch between two enemy ships begins with the first begin event of any of their shape pairs
-    // and ends after the last end event. Damage applies once per ship pair per touch, when the count of touching
-    // shape pairs goes from 0 to 1, not once per shape pair. A ship also rams a hostile worm tail segment; a segment
-    // deals no ramming damage (legacy WormSegmentBase has no collision behaviour; phase 5, step 7d). An asteroid rams and
-    // is rammed as a ship, with its own multiplier (legacy DefaultCollisionBehaviour; step 14). Two asteroids are friends.
+    // Ramming. A touch between two enemy ships begins with the first begin event of any of their shape pairs and ends
+    // after the last end event. Damage applies once per ship pair per touch, when the count of touching shape pairs
+    // goes from 0 to 1, not once per shape pair. A ship also rams a hostile worm tail segment; a segment deals no
+    // ramming damage (legacy WormSegmentBase has no collision behaviour). An asteroid rams and is rammed as a ship,
+    // with its own multiplier (legacy DefaultCollisionBehaviour). Two asteroids are friends.
     // A repair bot and a destructible satellite are rammed and deal no ramming damage. Frontier's island rams as an
     // asteroid and is never rammed (legacy StaticPlatform ignores its collisions).
     internal sealed class RammingTracker
@@ -74,8 +74,8 @@ namespace CombatSimulation.Core
 
                 var relativeSpeed = (first.PreStepVelocity - second.PreStepVelocity).Length;
                 var mass = Math.Min(world.GetMass(first.Body), world.GetMass(second.Body));
-                // A shield has no collision behaviour (phase 5, step 10d, owner question 6): a ship that touches with its
-                // shield deals no ramming damage; the rammer's damage on a shield pays the shield's energy.
+                // A shield has no collision behaviour: a ship that touches with its shield deals no ramming damage; the
+                // rammer's damage on a shield pays the shield's energy.
                 if (first.Rams && second.IsRammed && touch.FirstShape.Priority != ShapeHitPriority.Shield)
                     AddCandidate(resolver, first, second, touch.SecondShape, relativeSpeed, mass, damageType);
                 if (second.Rams && first.IsRammed && touch.SecondShape.Priority != ShapeHitPriority.Shield)

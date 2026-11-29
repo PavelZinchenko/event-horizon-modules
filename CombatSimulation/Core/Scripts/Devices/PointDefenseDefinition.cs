@@ -2,7 +2,7 @@ using System;
 
 namespace CombatSimulation.Core
 {
-    // Q4: disarm enemy projectiles and apply energy damage to enemy drones.
+    // Point defense: disarm enemy projectiles and apply energy damage to enemy drones.
     public sealed class PointDefenseDefinition : DeviceDefinition
     {
         public PointDefenseDefinition(float radius, float cooldown, float energyCost, float droneDamage = 0f,
@@ -34,7 +34,7 @@ namespace CombatSimulation.Core
         // Damage of DamageType: shield, then armor. It does not drain the target's energy resource.
         public float DroneDamage { get; }
 
-        // An index into the battle's damage type table (D4). Legacy PointDefenseCollisionAction deals energy damage.
+        // An index into the battle's damage type table. Legacy PointDefenseCollisionAction deals energy damage.
         public int DamageType { get; }
         public int QueryCooldownTicks { get; }
         public int ActivationCooldownTicks { get; }

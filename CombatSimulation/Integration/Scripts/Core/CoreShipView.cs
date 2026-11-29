@@ -31,8 +31,8 @@ namespace Combat.Integration.Core
         public ResourceValue Shield => ToValue(_state.Shield);
         public ResourceValue Energy => ToValue(_state.Energy);
 
-        // The values the mapper passes to the core (phase 4, step 3a), moved toward 1 by the ship's resistance share, as
-        // legacy Stats.Resistance applies its modifications (worm tail, phase 5, step 7d).
+        // The values the mapper passes to the core, moved toward 1 by the ship's resistance share, as legacy
+        // Stats.Resistance applies its modifications (worm tail).
         public ShipResistance Resistance => new ShipResistance(
             WithShare(_specification.Stats.ThermalResistancePercentage),
             WithShare(_specification.Stats.EnergyResistancePercentage),

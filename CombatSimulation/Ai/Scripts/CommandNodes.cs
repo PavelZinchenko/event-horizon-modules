@@ -2,9 +2,9 @@ using GameDatabase.Model;
 
 namespace CombatSimulation.Ai
 {
-    // Step 7e: nodes that send a ship command, show a text or read the player input clock.
+    // Nodes that send a ship command, show a text or read the player input clock.
 
-    // Legacy VanishNode: the ship leaves without a death (D12). The core removes it when the command applies.
+    // Legacy VanishNode: the ship leaves without a death. The core removes it when the command applies.
     internal sealed class VanishNode : INode
     {
         public NodeState Evaluate(AiContext context)
@@ -14,7 +14,7 @@ namespace CombatSimulation.Ai
         }
     }
 
-    // Legacy GoBerserkNode: a drone drops its mothership and attacks everybody (D13).
+    // Legacy GoBerserkNode: a drone drops its mothership and attacks everybody.
     internal sealed class GoBerserkNode : INode
     {
         public NodeState Evaluate(AiContext context)

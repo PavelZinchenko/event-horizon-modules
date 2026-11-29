@@ -29,12 +29,12 @@ namespace CombatSimulation.Core
         public readonly EntityId? MothershipOverride;
         public bool IsDrone => BayKey.HasValue;
 
-        // A decoy (phase 5, step 10c): no slot, no bay and no pilot. Life is legacy View.Life, 1 at its spawn and 0 at
-        // its expiry; 1 for every other ship.
+        // A decoy: no slot, no bay and no pilot. Life is legacy View.Life, 1 at its spawn and 0 at its expiry; 1 for
+        // every other ship.
         public readonly bool IsDecoy;
         public readonly float Life;
         public readonly int Side;
-        // Hostility (D13). A side's ships start with Allegiances.OfSide; a drone can change it.
+        // Hostility. A side's ships start with Allegiances.OfSide; a drone can change it.
         public readonly Allegiance Allegiance;
         public readonly int Owner;
         public readonly ShipDefinition Definition;
@@ -59,17 +59,17 @@ namespace CombatSimulation.Core
         // The absolute tick at which the retreat completes, or -1 without a retreat.
         public readonly long RetreatCompletionTick;
 
-        // The status of the tick's running device uses (phase 5, step 7).
+        // The status of the tick's running device uses.
         public readonly ShipStatusFlags Status;
 
-        // The share from 0 to 1 by which the view moves the ship colour to its device colour (phase 5, step 7b).
+        // The share from 0 to 1 by which the view moves the ship colour to its device colour.
         public readonly float Tint;
 
-        // The resistance share of the tick's device statuses (ShipStatus.ResistanceShare; phase 5, step 7d), for the HUD.
+        // The resistance share of the tick's device statuses (ShipStatus.ResistanceShare), for the HUD.
         public readonly float ResistanceShare;
 
         // The last ship, tail segment, repair bot or asteroid the hull touched, and whether it still touches it (legacy
-        // Collider.LastCollision and ActiveCollision; phase 5, step 14c). The entity may have left the battle.
+        // Collider.LastCollision and ActiveCollision). The entity may have left the battle.
         public readonly EntityId LastBodyContact;
         public readonly bool TouchesLastBodyContact;
 
@@ -131,7 +131,7 @@ namespace CombatSimulation.Core
         public readonly BeamDefinition BeamDefinition;
         public bool IsBeam => BeamDefinition != null;
 
-        // Beams: the sampled ray endpoint and selected entity, or no entity at full range. A beam bolt (phase 5, step 4e):
+        // Beams: the sampled ray endpoint and selected entity, or no entity at full range. A beam bolt:
         // the end of this tick's ray from the bolt's pose, at its first hit for a ray without pass-through.
         public readonly Vec2 BeamEndPoint;
         public readonly EntityId BeamTargetId;
@@ -147,7 +147,7 @@ namespace CombatSimulation.Core
         // The last tick a projectile flies in. Beams have device-owned lifetime and use long.MaxValue.
         public readonly long ExpiryTick;
 
-        // An aura's share of its full size in this tick (phase 5, step 4g, legacy AuraController power); 1 otherwise.
+        // An aura's share of its full size in this tick (legacy AuraController power); 1 otherwise.
         public readonly float AuraPower;
         // Absolute arc scale, shared by the collider and view; zero for other bullets.
         public readonly float WaveScale;
@@ -203,13 +203,13 @@ namespace CombatSimulation.Core
         // Null unless the slot is Active.
         public readonly EntityId ActiveEntity;
 
-        // Retained from the last retreat (B4).
+        // Retained from the last retreat.
         public readonly float ArmorDeficit;
         public readonly float ShieldDeficit;
 
-        // The share of the slot's armor that is lost (B2 participation facts): 1 when destroyed, the armor deficit
-        // over the maximum while active or after a retreat, 0 when never deployed. A consumer reads it from the
-        // snapshot of a Retreated or Killed transition and of the result; the tick's roster updates are applied.
+        // The share of the slot's armor that is lost (a participation fact): 1 when destroyed, the armor deficit over
+        // the maximum while active or after a retreat, 0 when never deployed. A consumer reads it from the snapshot of
+        // a Retreated or Killed transition and of the result; the tick's roster updates are applied.
         public readonly float DamageFraction;
 
         // What the unit did so far (PerformanceLedger).

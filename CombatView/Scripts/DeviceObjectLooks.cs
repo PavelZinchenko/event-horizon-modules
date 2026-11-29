@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CombatView
 {
-    // The device object prefabs of Resources/CombatView/Objects (migration phase 5b, step 7b), with the legacy names.
+    // The device object prefabs of Resources/CombatView/Objects, with the legacy names.
     public enum ShieldViewKind : byte
     {
         // Legacy EnergyShield: a sprite (the database CircularSpriteObject record, or the prefab's).
@@ -12,7 +12,7 @@ namespace CombatView
         // Legacy EnergyShieldOutline: a ring mesh (the database CircularOutlineObject record).
         EnergyOutline,
 
-        // Legacy FrontalShield: a sprite (step 7c: the database ColliderSpriteObject record, or the prefab's).
+        // Legacy FrontalShield: a sprite (the database ColliderSpriteObject record, or the prefab's).
         Frontal,
     }
 
@@ -45,8 +45,8 @@ namespace CombatView
         public float JointOffset { get; set; }
     }
 
-    // The repair bots of one device: the device colour, the beam (step 7c: the first Laser element of the device's
-    // record), and the device sound. The beam's Size multiplies the legacy length; a null beam draws none.
+    // The repair bots of one device: the device colour, the beam (the first Laser element of the device's record), and
+    // the device sound. The beam's Size multiplies the legacy length; a null beam draws none.
     public sealed class RepairBotLook
     {
         public RepairBotLook(Color color, EffectElement beam, SoundClip sound)

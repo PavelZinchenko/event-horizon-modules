@@ -5,12 +5,12 @@ using UnityEngine;
 
 namespace CombatView.Effects
 {
-    // The live effects of one battle (migration phase 5b, step 2). It ticks every effect once per frame and gives the
-    // dead ones back to the prefab pool. An effect at a world point sits under a host that goes to the point's image
-    // nearest to the anchor, so its own Position stays an offset and its legacy motion code is unchanged. An effect on
-    // a view moves with its parent; its owner disposes it before it destroys the parent.
-    // Step 3: a visual effect record plays as one CompositeEffect, whose elements come from a template per element type
-    // and image.
+    // The live effects of one battle. It ticks every effect once per frame and gives the dead ones back to the prefab
+    // pool. An effect at a world point sits under a host that goes to the point's image nearest to the anchor, so its
+    // own Position stays an offset and its legacy motion code is unchanged. An effect on a view moves with its parent;
+    // its owner disposes it before it destroys the parent.
+    // A visual effect record plays as one CompositeEffect, whose elements come from a template per element type and
+    // image.
     public sealed class EffectPool : IDisposable
     {
         public EffectPool(PrefabPool prefabs, Torus torus, Transform root, CameraShake shake)
@@ -51,8 +51,8 @@ namespace CombatView.Effects
             return effect;
         }
 
-        // Step 7b: one element effect on a view (step 7c: the repair bot beam, an element of its record), set up from the
-        // element. The owner sets its values and disposes it before it destroys the parent.
+        // One element effect on a view (the repair bot beam, an element of its record), set up from the element. The
+        // owner sets its values and disposes it before it destroys the parent.
         public IEffect Create(EffectElement element, Transform parent)
         {
             var template = parent && element != null ? _templates.Get(element.Kind, element.Image) : null;
@@ -87,8 +87,8 @@ namespace CombatView.Effects
             return effect;
         }
 
-        // Step 6: a world effect goes to a new point, as legacy ShowHitEffectAction moved its one effect to each hit. The
-        // host carries the point, so the effect's own offset (its drift since the last hit) goes back to zero.
+        // A world effect goes to a new point, as legacy ShowHitEffectAction moved its one effect to each hit. The host
+        // carries the point, so the effect's own offset (its drift since the last hit) goes back to zero.
         public void MoveTo(IEffect effect, Vec2 point)
         {
             var index = IndexOf(effect);
@@ -99,8 +99,8 @@ namespace CombatView.Effects
             effect.Position = Vector2.zero;
         }
 
-        // Step 6, legacy CompositeEffect.Detach: an effect on a view stays in the world at the point, turned by the
-        // degrees, at its own size; the parent's scale no longer applies. Its owner can then release the parent.
+        // Legacy CompositeEffect.Detach: an effect on a view stays in the world at the point, turned by the degrees, at
+        // its own size; the parent's scale no longer applies. Its owner can then release the parent.
         public void Detach(IEffect effect, Vec2 point, float degrees)
         {
             var index = IndexOf(effect);

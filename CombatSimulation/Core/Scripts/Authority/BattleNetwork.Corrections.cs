@@ -4,10 +4,10 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // Owner corrections and predicted damage (network plan, step 5 and G1). The owner writes the end-of-tick state of
-    // its ships and drones; the receiver re-runs the movement from the owner's state (C1), and moves resources and
-    // point-defense timers to the owner's. Damage this device sends to a remote ship is applied to the copy at once
-    // and replayed after each correction until the target owner acknowledges it.
+    // Owner corrections and predicted damage. The owner writes the end-of-tick state of its ships and drones; the
+    // receiver re-runs the movement from the owner's state, and moves resources and point-defense timers to the
+    // owner's. Damage this device sends to a remote ship is applied to the copy at once and replayed after each
+    // correction until the target owner acknowledges it.
     internal sealed partial class BattleNetwork
     {
         internal void WriteCorrections(int owner, int peerOwner, CorrectionBatch batch)
@@ -21,7 +21,7 @@ namespace CombatSimulation.Core
             for (var i = 0; i < _world.ShipEntryCount; ++i)
             {
                 var ship = _world.GetShipEntry(i);
-                // A decoy's pose travels with the missiles (phase 5, step 10c).
+                // A decoy's pose travels with the missiles.
                 if (ship == null || ship.Owner != owner || ship.IsDecoy) continue;
 
                 for (var d = 0; d < ship.DeviceCount; ++d)
@@ -32,8 +32,8 @@ namespace CombatSimulation.Core
             WriteMissileCorrections(owner, peerOwner, batch);
         }
 
-        // P3: every live homing projectile of the owner, highest priority first. A missile never corrected comes first
-        // (the early correction after spawn), older first. Otherwise the priority is the ticks since its last correction
+        // Every live homing projectile of the owner, highest priority first. A missile never corrected comes first (the
+        // early correction after spawn), older first. Otherwise the priority is the ticks since its last correction
         // times its weight: NearWeight within one second of flight of a ship of the peer, or inside the peer's
         // point-defense range; 1 elsewhere. Equal weights give round-robin.
         private void WriteMissileCorrections(int owner, int peerOwner, CorrectionBatch batch)
@@ -86,7 +86,7 @@ namespace CombatSimulation.Core
             bullet.CorrectedTick = tick;
         }
 
-        // Placeholders until the owner sets them from a playable scene (network plan, P3).
+        // Placeholders, not yet tuned on a playable scene.
         internal const float NearWeight = 4f, NearSeconds = 1f;
         // An early correction outranks every periodic one that waited under 250,000 ticks at NearWeight (83 minutes).
         // Spawn ages up to 2^24 ticks stay exact in a float above it.
@@ -174,7 +174,7 @@ namespace CombatSimulation.Core
             }
         }
 
-        // P3, by replacement: the owner's state at its tick, then the homing steering re-run to the last completed tick
+        // By replacement: the owner's state at its tick, then the homing steering re-run to the last completed tick
         // toward the target's present position. No history, so nothing to overshoot. No event: only the motion changes.
         private void ApplyMissileCorrection(ref BulletEntity bullet)
         {
@@ -205,7 +205,7 @@ namespace CombatSimulation.Core
             var positionError = hasHistory ? Physics.Torus.Delta(sample.Position, body.Motion.Position) : Vec2.Zero;
             var angleError = hasHistory ? Battle.WrapAngle(body.Motion.Angle - sample.Angle) : 0f;
 
-            // Movement (C1): the error at the owner's tick, carried to the present by re-running the motion from both
+            // Movement: the error at the owner's tick, carried to the present by re-running the motion from both
             // states, then added to the present. Outside the history, the next correction inside it repairs the movement.
             if (hasHistory)
             {
@@ -215,7 +215,7 @@ namespace CombatSimulation.Core
                 Physics.SetAngularVelocity(ship.Body, Physics.GetAngularVelocity(ship.Body) + error.AngularVelocity);
             }
 
-            // Gameplay (G1): each resource gets a candidate, the owner's level at its tick recharged through the last
+            // Gameplay: each resource gets a candidate, the owner's level at its tick recharged through the last
             // completed tick, minus the damage this device sent that the owner had not applied by its tick. The
             // candidate replaces the value only when they differ by more than one level. The delay always follows.
             var elapsed = (Tick - 1 - tick) * Battle.TickDuration;
@@ -264,12 +264,12 @@ namespace CombatSimulation.Core
             local.DelayRemaining = candidate.DelayRemaining;
         }
 
-        // C1: an additive correction misses the error that grows between the owner's tick and the present, for
-        // example when owner and copy turn in opposite directions. Both the owner's state and this device's sample at
-        // that tick are re-run with the engine input this device applied, through free motion as the solver moves a
-        // body without contacts. The difference of the two runs is the error at each later tick. Adding it keeps the
-        // contacts and recoil of the copy, which the re-run leaves out. The history moves by the same errors, so the
-        // next correction measures only the error that remains.
+        // An additive correction misses the error that grows between the owner's tick and the present, for example when
+        // owner and copy turn in opposite directions. Both the owner's state and this device's sample at that tick are
+        // re-run with the engine input this device applied, through free motion as the solver moves a body without
+        // contacts. The difference of the two runs is the error at each later tick. Adding it keeps the contacts and
+        // recoil of the copy, which the re-run leaves out. The history moves by the same errors, so the next correction
+        // measures only the error that remains.
         private SpawnPose PropagateError(ShipEntity ship, long tick, in SpawnPose owner, in SpawnPose sample)
         {
             var torus = Physics.Torus;

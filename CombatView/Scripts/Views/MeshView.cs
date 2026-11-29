@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace CombatView.Views
 {
-    // Copied from legacy Combat.Component.View.MeshView (migration phase 5b, step 8): a lit mesh that spins on a random
-    // axis. Changes: the effect random source instead of UnityEngine.Random, and the colour through a property block, so
-    // the renderer keeps the shared prefab material.
+    // Copied from legacy Combat.Component.View.MeshView: a lit mesh that spins on a random axis. Changes: the effect
+    // random source instead of UnityEngine.Random, and the colour through a property block, so the renderer keeps the
+    // shared prefab material.
     [RequireComponent(typeof(MeshFilter))]
     public class MeshView : BaseView
     {

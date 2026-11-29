@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace CombatView.Effects
 {
-    // An effect prefab that can play a record element (migration phase 5b, step 3). Replaces the legacy
-    // IEffectPrefabInitializer and IEffectInstanceInitializer, which took database types.
+    // An effect prefab that can play a record element. Replaces the legacy IEffectPrefabInitializer and
+    // IEffectInstanceInitializer, which took database types.
     public interface IEffectElement
     {
         // Once on the template of each element type and image, as legacy PrefabCache.GetEffectPrefab. Write only

@@ -4,19 +4,19 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // Worm tails (legacy WormTailDeviceV2, WormSegmentFactory, WormSegmentBase and its subclasses; phase 5, step 7d).
+    // Worm tails (legacy WormTailDeviceV2, WormSegmentFactory, WormSegmentBase and its subclasses).
     // Stage 2: the owner grows segments and runs the self-destruct timers. Stage 3: the attached share of each tail
     // gives the ship its resistance share. Stage 4: both sides apply the side damping and the keep-behind rule.
     // Stage 9: hits on segments queue in contact order. Stage 10: the owner applies them, before the ship damage pass.
     // Stage 12: dead segments leave after the drones.
     //
-    // Network (H8): a segment is a ship-parent spawn with the device index as source and its number as spawn slot. The
-    // owner sends a bullet spawn record per segment and a removal record per segment that leaves; the copy builds and
-    // removes its segments from them and never decides a segment's growth or damage. A contact on a segment counts if
-    // either the attacker's or the owner's device sees it, as a contact on a bullet does (network plan 9d).
+    // Network: a segment is a ship-parent spawn with the device index as source and its number as spawn slot. The owner
+    // sends a bullet spawn record per segment and a removal record per segment that leaves; the copy builds and removes
+    // its segments from them and never decides a segment's growth or damage. A contact on a segment counts if either
+    // the attacker's or the owner's device sees it, as a contact on a bullet does.
     //
     // Pushes, the bullet contact ledger and the ramming tracker belong to ContactSystem; the tails reach them through
-    // Battle (phase 5, step 8b, decision 1).
+    // Battle.
     internal sealed class WormTails
     {
         public WormTails(BattleWorld world, Battle battle)
@@ -42,7 +42,7 @@ namespace CombatSimulation.Core
         }
 
         // Stage 2, from WormTailDevice.Update. The owner grows the head at the first update after deployment, then each
-        // segment grows the next one when its delay has passed and the place is free (P4 rule). Recent damage falls.
+        // segment grows the next one when its delay has passed and the place is free. Recent damage falls.
         public void GrowTail(ShipEntity ship, WormTailDevice device)
         {
             if (!Setup.IsLocalOwner(ship.Owner)) return;
@@ -107,7 +107,7 @@ namespace CombatSimulation.Core
         }
 
         // Legacy CreateWormTailSegment puts a new segment behind the parent at the parent's angle, without velocity; the
-        // core puts it where the hinge holds it (P4). Mass: the ship mass / Size for the head, then x 0.95.
+        // core puts it where the hinge holds it. Mass: the ship mass / Size for the head, then x 0.95.
         private TailSegment CreateSegment(EntityId id, ShipEntity ship, WormTailDevice device, TailSegment parent,
             float scale, in Pose pose)
         {
@@ -223,7 +223,7 @@ namespace CombatSimulation.Core
                 attackerOwner = attacker.Owner;
                 deviceIndex = attacker.DeviceIndex;
                 teleport = attacker.IsBeam ? attacker.BeamDefinition.Effects.Teleport : attacker.Definition.Effects.Teleport;
-                // A black hole only damages the parts of a ship (owner, 2026-11-28): its teleport destroys no segment.
+                // A black hole only damages the parts of a ship: its teleport destroys no segment.
                 if (!attacker.IsBeam && attacker.Definition.Effects.Devour) teleport = 0f;
                 if (attacker.IsBeam && attacker.BeamDefinition.Impact != BulletImpact.OverTime)
                 {
@@ -242,18 +242,17 @@ namespace CombatSimulation.Core
             }
             else
             {
-                // A ship, or an asteroid that rams (phase 5, step 14).
+                // A ship, or an asteroid that rams.
                 attackerOwner = _world.EntityOwner(hit.AttackerHandle);
                 if (attackerOwner < 0) return;
                 deviceIndex = -1;
                 kind = HitImpactKind.Impact;
-                // A gravity wave's push (phase 5, step 11c). The contact record has no push, so a remote segment
-                // follows corrections.
+                // A gravity wave's push. The contact record has no push, so a remote segment follows corrections.
                 impulse = hit.Impulse;
             }
 
-            // Teleport destroys a destroyable segment instead of moving it (6c row 5). Legacy FixedWormSegment.Affect
-            // ignores CollisionEffect.Destroy, so a fixed segment takes the hit as ordinary damage.
+            // Teleport destroys a destroyable segment instead of moving it. Legacy FixedWormSegment.Affect ignores
+            // CollisionEffect.Destroy, so a fixed segment takes the hit as ordinary damage.
             // One contact record carries the effect; ordinary damage cannot change this outcome.
             if (segment.IsFixed) teleport = 0f;
             if (teleport > 0f)
@@ -421,7 +420,7 @@ namespace CombatSimulation.Core
             ReleaseSegment(segment, reason, effect);
         }
 
-        // Phase 5b, step 7b: the view's removal event, before the body goes.
+        // The view's removal event, before the body goes.
         private void ReleaseSegment(TailSegment segment, RemovalReason reason, DeathEffect effect = DeathEffect.Normal)
         {
             _world.AddAuxiliaryRemoval(segment.Id, segment.Owner, segment.ShipId, Physics.GetPosition(segment.Body), reason,
@@ -433,11 +432,11 @@ namespace CombatSimulation.Core
             _world.Segments.Release(segment);
         }
 
-        // Plan, WormTailV2 row 7 (owner, 2026-11-02). A ship that dies takes the head of its tail with it; the segments
-        // behind it detach and destroy themselves after 5 s, as after a tear (legacy: the head finds its ship destroyed
-        // first and calls Destroy). On a copy they wait for the owner's removal records. A ship that retreats or
-        // vanishes takes every attached segment (legacy Vanish detaches nothing). Detached segments run out their timers.
-        // Step 6f-f: the segments that leave with the ship take its death effect.
+        // A ship that dies takes the head of its tail with it; the segments behind it detach and destroy themselves
+        // after 5 s, as after a tear (legacy: the head finds its ship destroyed first and calls Destroy). On a copy
+        // they wait for the owner's removal records. A ship that retreats or vanishes takes every attached segment
+        // (legacy Vanish detaches nothing). Detached segments run out their timers. The segments that leave with the
+        // ship take its death effect.
         public void RemoveShipSegments(ShipEntity ship, RemovalReason reason, DeathEffect effect = DeathEffect.Normal)
         {
             for (var d = 0; d < ship.DeviceCount; ++d)

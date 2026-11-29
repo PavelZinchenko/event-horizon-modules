@@ -7,7 +7,7 @@ using NUnit.Framework;
 namespace CombatSimulation.Core.Tests
 {
     // D4: damage types and resistances with the legacy formula. The examples are the agreed table in
-    // TODO/battle_simulator_phase4.md, "Damage examples (D4)".
+    // docs/combat_simulator/core.md, "Damage types".
     public class DamageTypeTests
     {
         private const float Tolerance = 1e-3f;

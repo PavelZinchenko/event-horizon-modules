@@ -25,10 +25,10 @@ namespace CombatSimulation.Core
 
         public UnitId UnitId { get; }
 
-        // Allegiance. Separate from the owner (investigation 6.3 item 8).
+        // Allegiance. Separate from the owner.
         public int Side { get; }
 
-        // The player index that commits this slot's changes. Every slot has owner 0 in phase 2.
+        // The player index that commits this slot's changes.
         public int Owner { get; }
 
         public ShipDefinition Ship { get; }

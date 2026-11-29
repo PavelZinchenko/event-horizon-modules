@@ -75,11 +75,11 @@ namespace CombatSimulation.Ai
         public bool IsMothershipDestroyed => HasMothershipRecord && !IsActive(_mothership) && (!_mothershipHasSlot ||
             TryGetMothershipSlot(out var slot) && slot.Status == UnitStatus.Destroyed && slot.DeploymentCount == _mothershipDeployment);
 
-        // Legacy UnitState.Inactive of the mothership: it left the battle without being destroyed (retreat or vanish, D12).
+        // Legacy UnitState.Inactive of the mothership: it left the battle without being destroyed (retreat or vanish).
         public bool IsMothershipRetreated => HasMothershipRecord && !IsActive(_mothership) && !IsMothershipDestroyed;
 
-        // Legacy SetMothershipNode (M3 stub ports): Context.Mothership of a ship, Type.Owner of a drone. Question 1 (a):
-        // a drone keeps it in its AI only; its world owner and allegiance stay, and a later capture or berserk replaces it.
+        // Legacy SetMothershipNode: Context.Mothership of a ship, Type.Owner of a drone. A drone keeps it in its AI
+        // only; its world owner and allegiance stay, and a later capture or berserk replaces it.
         public void SetMothership(EntityId id)
         {
             _mothership = id;
@@ -95,7 +95,7 @@ namespace CombatSimulation.Ai
         private bool HasMothershipRecord => !_ownerRemoved && (_aiMothership ? !_mothership.IsNull : _ship.IsDrone);
 
         // Legacy GoBerserkNode sets Type.Owner to null: the drone has no mothership and takes the Undefined side, so it
-        // attacks everybody (D13). The allegiance changes when the core applies the command; the mothership is gone now.
+        // attacks everybody. The allegiance changes when the core applies the command; the mothership is gone now.
         public bool HasOwner => _ship.IsDrone && !_ownerRemoved;
 
         public void RemoveOwner()
@@ -105,7 +105,7 @@ namespace CombatSimulation.Ai
             Controls.ChangeAllegiance(Allegiance.Undefined);
         }
 
-        // Legacy UnitSideExtensions.IsEnemy on the current allegiances (D13).
+        // Legacy UnitSideExtensions.IsEnemy on the current allegiances.
         public bool IsEnemy(in ShipState ship) => Allegiances.IsHostile(ship.Allegiance, _ship.Allegiance);
         public bool IsEnemy(in BulletState bullet) => Allegiances.IsHostile(bullet.Allegiance, _ship.Allegiance);
         public bool IsEnemy(in TailSegmentState segment) => Allegiances.IsHostile(segment.Allegiance, _ship.Allegiance);
@@ -113,7 +113,7 @@ namespace CombatSimulation.Ai
         // Legacy AiManager.TimeSinceLastPlayerInput: one clock for the battle, from its start or the last player input.
         public float TimeSinceLastPlayerInput => _battle.TimeSinceLastPlayerInput(Snapshot.Tick);
 
-        // Legacy Ship.Broadcast (ShowMessage): a text above the ship. Local only (D6): a duel peer does not see it.
+        // Legacy Ship.Broadcast (ShowMessage): a text above the ship. Local only: a duel peer does not see it.
         public void Broadcast(string text, ColorData color) => _battle.Broadcast?.Invoke(_ship.Id, text, color);
 
         // Legacy EnemyList: up to five enemies other than the main target. The list keeps ships that left the battle
@@ -130,7 +130,7 @@ namespace CombatSimulation.Ai
         // Thinks so far; the first think is 1.
         public int FrameId { get; private set; }
 
-        // Seconds between thinks: schedule period × tick length (T3).
+        // Seconds between thinks: schedule period × tick length.
         public float DeltaTime { get; }
 
         // Seconds since the first think, plus one delta: legacy adds the delta before it evaluates.
@@ -161,7 +161,7 @@ namespace CombatSimulation.Ai
             return false;
         }
 
-        // A bullet or an asteroid of the threat list (phase 5, step 14b): its position and velocity.
+        // A bullet or an asteroid of the threat list: its position and velocity.
         public bool TryGetThreat(EntityId id, out Vec2 position, out Vec2 velocity)
         {
             if (TryGetBullet(id, out var bullet))
@@ -215,7 +215,7 @@ namespace CombatSimulation.Ai
             return false;
         }
 
-        // The position of a ship, an asteroid or a tail segment in the snapshot (phase 5, step 14c).
+        // The position of a ship, an asteroid or a tail segment in the snapshot.
         public bool TryGetBodyPosition(EntityId id, out Vec2 position)
         {
             if (TryGetShip(id, out var ship)) position = ship.Position;
@@ -230,7 +230,7 @@ namespace CombatSimulation.Ai
             return true;
         }
 
-        // The state of one of the own ship's devices at the end of the last tick (step 3b).
+        // The state of one of the own ship's devices at the end of the last tick.
         public DeviceState DeviceOf(int deviceIndex) => Snapshot.GetDevices(_ship)[deviceIndex];
 
         // The side table of any ship in the snapshot, by its definition (AI data, gap 3): target facts such as
@@ -407,8 +407,8 @@ namespace CombatSimulation.Ai
         private long _firstTick;
     }
 
-    // What the tree pilots of one battle share: the arena, the side tables of ships (step 7b) and bullets, and the pilot
-    // count for the legacy threat cut-off.
+    // What the tree pilots of one battle share: the arena, the side tables of ships and bullets, and the pilot count
+    // for the legacy threat cut-off.
     internal sealed class AiBattle
     {
         // Legacy AiManager._maxControllersBeforeOptimization.
@@ -500,8 +500,8 @@ namespace CombatSimulation.Ai
 
         public void DisableSystems() => _systems = 0;
 
-        // One-shot ship commands (step 7e). Legacy acts on the ship at once, whatever the tree result, so a failed
-        // think keeps them; the pilot submits them with the frame of this think.
+        // One-shot ship commands. Legacy acts on the ship at once, whatever the tree result, so a failed think keeps
+        // them; the pilot submits them with the frame of this think.
         public bool HasCommands => _vanish || _allegiance.HasValue || _turretTargetSystems != 0 || _searchTurretSystems != 0;
         public void SetTurretTarget(EntityId target, int device) { _turretTarget = target; _turretTargetSystems |= 1UL << device; }
         public void SearchTurret(int device) => _searchTurretSystems |= 1UL << device;

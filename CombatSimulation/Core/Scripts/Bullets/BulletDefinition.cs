@@ -4,7 +4,7 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // One damage effect of a bullet: an amount of one damage type (D4). Falloff: legacy DamageWithFalloff (E6).
+    // One damage effect of a bullet: an amount of one damage type. Falloff: legacy DamageWithFalloff.
     public readonly struct DamageAmount
     {
         public readonly int DamageType;
@@ -19,13 +19,13 @@ namespace CombatSimulation.Core
         }
     }
 
-    // Legacy BulletImpactType (phase 5, step 3). FirstTarget stops at the first valid hit. AllTargets hits each target
-    // unit once when it enters the bullet (legacy OnTriggerEnter). OverTime deals its damage per second to every target
-    // it touches, once per target entity per step (D16).
+    // Legacy BulletImpactType. FirstTarget stops at the first valid hit. AllTargets hits each target unit once when it
+    // enters the bullet (legacy OnTriggerEnter). OverTime deals its damage per second to every target it touches, once
+    // per target entity per step.
     public enum BulletImpact : byte { FirstTarget, AllTargets, OverTime }
 
     // Immutable parameters of a projectile (new ammunition model, projectile or homing controller, damage and push
-    // effects). Phase 2 builds them from code fixtures; phase 4 from the database.
+    // effects). Tests build them from code fixtures; the game's mapper from the database.
     public sealed class BulletDefinition
     {
         // Legacy HomingController: a target search every 2 s, within 1.3 x range; full turn rate unless the target is
@@ -63,7 +63,7 @@ namespace CombatSimulation.Core
                 false, BulletImpact.OverTime, false, 0f, 0f, 0f, 0f, false, false, 0f, false, false, 0f, false, false, default,
                 null, 1f, false, default, null, false, false, true, 0f, 0f);
 
-        // A charged copy (phase 5, step 4f) names its uncharged definition and its charge.
+        // A charged copy names its uncharged definition and its charge.
         private BulletDefinition(float radius, float speed, float range, float damage, float weight,
             float parentVelocityEffect, float hitPoints, bool homing, float startingVelocityMultiplier, int damageType,
             float recoil, float push, IReadOnlyList<DamageAmount> extraDamage, IReadOnlyList<BulletTriggerDefinition> triggers,
@@ -153,8 +153,8 @@ namespace CombatSimulation.Core
                 }
             }
 
-            // A damage-over-time contact travels as one interval with a fixed rate (network plan, decision 2). A push or
-            // a falloff would change per tick. Its ordinary damage still has one type.
+            // A damage-over-time contact travels as one interval with a fixed rate. A push or a falloff would change
+            // per tick. Its ordinary damage still has one type.
             if (impact == BulletImpact.OverTime && (extra.Length > 0 || falloff || push != 0f || radialPush != 0f))
                 throw new ArgumentException("Damage over time takes one damage type, without push or falloff.",
                     nameof(impact));
@@ -208,7 +208,7 @@ namespace CombatSimulation.Core
             HasFalloff = falloff;
             Scale = scale > 0f ? scale : 2f * radius;
             AttachedToParent = attachedToParent;
-            // The progressive ramp is a beam effect only (phase 5, step 5c).
+            // The progressive ramp is a beam effect only.
             if (effects.Ramp > 0f) throw new ArgumentOutOfRangeException(nameof(effects), "A bullet has no progressive ramp.");
             Effects = effects;
             FriendlyFire = friendlyFire;
@@ -254,14 +254,14 @@ namespace CombatSimulation.Core
         public bool AddSizeToAimRange { get; }
         public float AimingRange => Range + (AddSizeToAimRange ? Scale : 0f);
 
-        // Damage per hit, of DamageType (D4); per second for OverTime. A missile target takes it without resistance.
+        // Damage per hit, of DamageType; per second for OverTime. A missile target takes it without resistance.
         public float Damage { get; }
 
         // An index into the battle's damage type table.
         public int DamageType { get; }
 
-        // Further damage effects of other types (legacy: several Damage effects, phase 4 E4). A ship target takes each
-        // of them with its own resistance.
+        // Further damage effects of other types (legacy: several Damage effects). A ship target takes each of them with
+        // its own resistance.
         public IReadOnlyList<DamageAmount> ExtraDamage { get; }
 
         // Damage plus every extra damage. A missile target takes it without resistance (legacy GetTotalDamage).
@@ -280,20 +280,20 @@ namespace CombatSimulation.Core
         // Legacy HomingController: searches a target and turns toward it.
         public bool IsHoming { get; }
 
-        // Legacy MagneticController (homing with IgnoreRotation, phase 5, step 4c): a homing bullet that thrusts toward
-        // the velocity leading to its target instead of turning toward it. Every homing rule of the network applies.
+        // Legacy MagneticController (homing with IgnoreRotation): a homing bullet that thrusts toward the velocity
+        // leading to its target instead of turning toward it. Every homing rule of the network applies.
         public bool IsMagnetic { get; }
 
         // Legacy BulletShape.HasDirection, read only by a magnetic bullet: with a direction it searches in the 30 degree
         // cone and turns toward its velocity; without one (Spark, Mine) it searches all around and never turns.
         public bool HasDirection { get; }
 
-        // Legacy RocketController (phase 5, step 4a): thrust along the heading up to Speed, which also removes the
-        // sideways speed. It never turns.
+        // Legacy RocketController: thrust along the heading up to Speed, which also removes the sideways speed. It
+        // never turns.
         public bool IsRocket { get; }
 
-        // Legacy StickyController (phase 5, step 4b): above zero, the bullet sticks to the first ship, drone or tail
-        // segment it touches and detonates this many seconds later (StickyMine).
+        // Legacy StickyController: above zero, the bullet sticks to the first ship, drone or tail segment it touches
+        // and detonates this many seconds later (StickyMine).
         public float StickyLifetime { get; }
         public bool IsSticky => StickyLifetime > 0f;
 
@@ -312,20 +312,20 @@ namespace CombatSimulation.Core
         public float Acceleration { get; }
 
         // Legacy BulletStats.GetBulletLifetime, in seconds: Body.Lifetime when positive, else range / speed. Homing
-        // bullets too (Q2a). Infinite for a zone.
+        // bullets too. Infinite for a zone.
         public float Lifetime { get; }
 
         // A damage zone of BattleSetup.Zones (exploration objects): no ship fired it, and nothing removes it.
         public bool IsZone { get; }
 
-        // Phase 5, step 3. A bullet that is neither a missile nor a FirstTarget bolt is a legacy area of effect
+        // A bullet that is neither a missile nor a FirstTarget bolt is a legacy area of effect
         // (UnitClass.AreaOfEffect): it hits like an energy bolt, but point defense ignores it and nothing damages it.
         public BulletImpact Impact { get; }
         public bool IsArea => !IsMissile && Impact != BulletImpact.FirstTarget;
 
-        // Falloff (E6, legacy ApplyExplosionDamageAction.GetFalloff): clamp01((R + target scale - distance) / R), with
-        // R = Scale / 2 and the distance between the centres. DamageFalloff applies it to Damage; each extra damage
-        // has its own flag.
+        // Falloff (legacy ApplyExplosionDamageAction.GetFalloff): clamp01((R + target scale - distance) / R), with R =
+        // Scale / 2 and the distance between the centres. DamageFalloff applies it to Damage; each extra damage has its
+        // own flag.
         public bool DamageFalloff { get; }
         public bool HasFalloff { get; }
 
@@ -346,12 +346,12 @@ namespace CombatSimulation.Core
         public float Scale { get; }
 
         // Legacy Body.AttachedToParent at the barrel: the bullet rides on its ship at the barrel pose, without spread or
-        // velocity of its own, and leaves with the ship without triggers (owner, 2026-11-02).
+        // velocity of its own, and leaves with the ship without triggers.
         public bool AttachedToParent { get; }
 
         // Physics steps the bullet flies, from its spawn tick. Legacy expires a bullet when its age exceeds the lifetime
         // (Lifetime.IsExpired). A beam bolt adds its growth: its lifetime does not run while it grows. A restoring bullet
-        // starts with its lifetime loss spent (phase 5, step 5d).
+        // starts with its lifetime loss spent.
         public int LifetimeTicks { get; }
 
         // The flight ticks of a shot with this lifetime (legacy GetBulletLifetime with the random factor).
@@ -362,20 +362,20 @@ namespace CombatSimulation.Core
         // ships. A copy leaves with the owner's removal record.
         public bool HasOwnerLifetime => IsAura || IsHarpoon || Effects.Restore > 0f;
 
-        // Legacy MovingBeamController (phase 5, step 4e): above zero, the bullet is a beam bolt, a ray of this length
-        // from its origin along its heading. It hits through the ray only; nothing hits its body, and point defense does
-        // not see it (the legacy prefab has no physics collider). It starts with its parent's velocity share only and
-        // grows by its speed per second; when it reaches this length it takes its speed along its heading, and only
-        // then its lifetime starts. In its last ticks the ray shrinks to the remaining lifetime x speed.
+        // Legacy MovingBeamController: above zero, the bullet is a beam bolt, a ray of this length from its origin
+        // along its heading. It hits through the ray only; nothing hits its body, and point defense does not see it
+        // (the legacy prefab has no physics collider). It starts with its parent's velocity share only and grows by its
+        // speed per second; when it reaches this length it takes its speed along its heading, and only then its
+        // lifetime starts. In its last ticks the ray shrinks to the remaining lifetime x speed.
         public float BeamLength { get; }
         public bool IsBeamBolt => BeamLength > 0f;
 
         // Legacy PiercingLaser prefab (RayCastCollider._passThrough): the ray reports every body along it, not the first.
         public bool Piercing { get; }
 
-        // Legacy AuraController (phase 5, step 4g): the circle starts at size 0 and grows to Radius in AuraGrowthTicks
-        // (the body lifetime). Its size never exceeds the share of its lifetime that is left, so it shrinks when its
-        // weapon stops renewing it (Auras).
+        // Legacy AuraController: the circle starts at size 0 and grows to Radius in AuraGrowthTicks (the body
+        // lifetime). Its size never exceeds the share of its lifetime that is left, so it shrinks when its weapon stops
+        // renewing it (Auras).
         public bool IsAura { get; }
         public int AuraGrowthTicks { get; }
 
@@ -384,20 +384,20 @@ namespace CombatSimulation.Core
         public int GrowthTicks(float speedScale) =>
             IsBeamBolt ? TickTime.AtLeast(BeamLength / (Speed * speedScale)) : 0;
 
-        // Legacy BulletStats.Recoil (Q1, revised by phase 4 E1): the impulse on the ship per shot is Recoil x the bullet
-        // velocity relative to the ship. It comes from Body.Recoil only, never from the weight.
+        // Legacy BulletStats.Recoil: the impulse on the ship per shot is Recoil x the bullet velocity relative to the
+        // ship. It comes from Body.Recoil only, never from the weight.
         public float Recoil { get; }
 
-        // Legacy PushAction (phase 4 E4): the impulse on a ship or drone target is Push x the bullet velocity, at the
-        // target's origin. Negative pulls. Missiles are never pushed (legacy MissileDamageHandler drops impulses).
+        // Legacy PushAction: the impulse on a ship or drone target is Push x the bullet velocity, at the target's
+        // origin. Negative pulls. Missiles are never pushed (legacy MissileDamageHandler drops impulses).
         public float Push { get; }
 
-        // Drains and siphon on a ship or drone target (phase 5, step 5a), the restore of its own lifetime (5d).
+        // Drains and siphon on a ship or drone target, the restore of its own lifetime.
         // OverTime: per second.
         public ImpactEffects Effects { get; }
         public bool FriendlyFire { get; }
 
-        // Gameplay triggers in legacy order (phase 5, step 2). The index is the spawn source of a child's identity.
+        // Gameplay triggers in legacy order. The index is the spawn source of a child's identity.
         public IReadOnlyList<BulletTriggerDefinition> Triggers { get; }
 
         // Every condition of any trigger, and whether any trigger spawns a bullet.
@@ -412,15 +412,15 @@ namespace CombatSimulation.Core
         // the bullet flies on (legacy Bullet.OnCollision ignores the Disarm effect).
         public bool CanBeDisarmed { get; }
 
-        // Phase 5, step 4f (H7): the definition a charging weapon scales, and the charge of this copy (legacy
-        // PowerLevel). An uncharged definition is its own, with charge 1.
+        // The definition a charging weapon scales, and the charge of this copy (legacy PowerLevel). An uncharged
+        // definition is its own, with charge 1.
         public BulletDefinition Uncharged { get; }
         public float Charge { get; }
 
         // Legacy BulletStats with PowerLevel c: damage and effect powers x c; range x c, or 0 at c <= 0.1; body size,
-        // weight, recoil and beam length x (0.5 + 0.5c). A body lifetime stays (G9 reaches beams only); a lifetime of
-        // range / speed follows the range. Each child takes the charge of its parent (behaviour change "Charged child
-        // bullets"; legacy keeps the first shot's charge). A full charge is the uncharged definition.
+        // weight, recoil and beam length x (0.5 + 0.5c). A body lifetime stays (only a beam scales its lifetime); a
+        // lifetime of range / speed follows the range. Each child takes the charge of its parent (behaviour change
+        // "Charged child bullets"; legacy keeps the first shot's charge). A full charge is the uncharged definition.
         internal BulletDefinition WithCharge(float charge) =>
             charge >= 1f ? Uncharged : Uncharged.Charged(charge, new Dictionary<BulletDefinition, BulletDefinition>());
 
@@ -457,9 +457,9 @@ namespace CombatSimulation.Core
             return result;
         }
 
-        // Black hole (TODO/black_hole.md): a field of PullRadius around the bullet centre gives each target an acceleration
-        // toward the centre of PullAcceleration x (1 - d / PullRadius), d the distance between the centres (PullFields). It
-        // does not depend on mass. A charge leaves both.
+        // Black hole (docs/combat_simulator/core_weapons.md, "Black hole pull"): a field of PullRadius around the
+        // bullet centre gives each target an acceleration toward the centre of PullAcceleration x (1 - d / PullRadius),
+        // d the distance between the centres (PullFields). It does not depend on mass. A charge leaves both.
         public float PullRadius { get; }
         public float PullAcceleration { get; }
         public bool HasPull => PullRadius > 0f && PullAcceleration > 0f;

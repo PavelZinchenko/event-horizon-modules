@@ -4,8 +4,9 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 10a: legacy DroneReplicator (TODO/battle_simulator_phase5.md, "Child units (10)"). The carrier
-    // deploys at tick 0; a build time of 1 s is 50 ticks; the bays refresh at ticks 0, 26, 52, 78, 104, ...
+    // Phase 5, step 10a: legacy DroneReplicator (docs/combat_simulator/core_devices.md, "Drone bays and
+    // self-destruction"). The carrier deploys at tick 0; a build time of 1 s is 50 ticks; the bays refresh at ticks 0,
+    // 26, 52, 78, 104, ...
     public class DroneReplicatorTests
     {
         private const int Bay = 1;

@@ -11,8 +11,8 @@ using Utilites;
 namespace CombatSimulation.Ai
 {
     // Runs one ship's behavior tree on each snapshot it thinks on (legacy ShipBehaviorTree). A result other than Failure
-    // submits the controls the nodes set. Failure submits zero controls once, then keeps them (T7). Ship commands
-    // (vanish, allegiance) go with the next frame whatever the result: legacy applies them at once (step 7e).
+    // submits the controls the nodes set. Failure submits zero controls once, then keeps them. Ship commands (vanish,
+    // allegiance) go with the next frame whatever the result: legacy applies them at once.
     public sealed class BehaviorTreePilot : IPilot
     {
         internal BehaviorTreePilot(INode root, AiContext context, IReadOnlyDictionary<BehaviorNodeType, int> stubs)
@@ -24,7 +24,7 @@ namespace CombatSimulation.Ai
 
         public AiContext Context { get; }
 
-        // Node types built as stubs, with their counts (phase 4, step 6).
+        // Node types built as stubs, with their counts.
         public IReadOnlyDictionary<BehaviorNodeType, int> Stubs { get; }
 
         // The last think was not Failure: the tree drives the ship.
@@ -50,10 +50,10 @@ namespace CombatSimulation.Ai
         private bool _lastResult;
     }
 
-    // Builds the tree pilots of one battle; they share its message hub (T5), the arena and the side tables: profiles
-    // returns the AI facts of every ship by its definition (step 7b), bulletScales the legacy body scale of every
-    // bullet definition (step 7c). broadcast shows a ShowMessage text (ship, database text key, colour); it runs
-    // inside Think, on the thread that steps the battle.
+    // Builds the tree pilots of one battle; they share its message hub, the arena and the side tables: profiles returns
+    // the AI facts of every ship by its definition, bulletScales the legacy body scale of every bullet definition.
+    // broadcast shows a ShowMessage text (ship, database text key, colour); it runs inside Think, on the thread that
+    // steps the battle.
     public sealed class BehaviorTreeFactory
     {
         public BehaviorTreeFactory(ulong matchSeed, Torus arena, Func<ShipDefinition, AiShipProfile> profiles,
@@ -68,7 +68,7 @@ namespace CombatSimulation.Ai
         // battle reads one clock (IsNotControledByPlayer), as legacy AiManager does.
         public void OnPlayerInput(long tick) => _battle.OnPlayerInput(tick);
 
-        // A null model gives a pilot whose root is Failure: the ship idles (T6).
+        // A null model gives a pilot whose root is Failure: the ship idles.
         public BehaviorTreePilot Create(BehaviorTreeModel model, AiShipProfile profile, AiSettings settings,
             EntityId ship, PilotSchedule schedule)
         {
@@ -84,8 +84,8 @@ namespace CombatSimulation.Ai
         public AutopilotPilot CreateAutopilot(IPilot player, BehaviorTreeModel model, AiShipProfile profile, EntityId ship) =>
             new AutopilotPilot(player, Create(model, profile, AiSettings.Default, ship, AutopilotPilot.Schedule));
 
-        // The stub types a ship reaches, by the tree that holds them (step 7a). Stubs do not fold, so the count is not cut
-        // at the first stub of a sequence; legacy folding of requirements and constants stays.
+        // The stub types a ship reaches, by the tree that holds them. Stubs do not fold, so the count is not cut at the
+        // first stub of a sequence; legacy folding of requirements and constants stays.
         public static IReadOnlyDictionary<int, HashSet<BehaviorNodeType>> CountStubs(BehaviorTreeModel model,
             AiShipProfile profile, AiSettings settings)
         {
@@ -96,7 +96,7 @@ namespace CombatSimulation.Ai
             return builder.StubsByTree;
         }
 
-        // One stream per pilot from the match seed and the entity ID (T4). Entity IDs are already mixed (fmix64).
+        // One stream per pilot from the match seed and the entity ID. Entity IDs are already mixed (fmix64).
         private RandomState CreateRandom(EntityId ship) =>
             new RandomState { Value = PcgRandomAlgorithm.InitializeState(_matchSeed ^ ship.Value) };
 
@@ -130,7 +130,7 @@ namespace CombatSimulation.Ai
         private readonly IPilot _player;
     }
 
-    // Legacy ControllerFactory: which tree a ship runs (T6). Null means no tree; legacy then used a hard-coded controller.
+    // Legacy ControllerFactory: which tree a ship runs. Null means no tree; legacy then used a hard-coded controller.
     public static class BehaviorTreeSelection
     {
         public static BehaviorTreeModel ForEnemy(CombatSettings settings, BehaviorTreeModel customAi) => customAi ?? settings?.EnemyAI;

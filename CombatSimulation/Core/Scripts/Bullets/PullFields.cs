@@ -4,11 +4,12 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // Black hole pull (TODO/black_hole.md, rules 1-8), at the start of stage 4: each bullet with a pull field finds the
-    // units its contact filter accepts within PullRadius, as the gravity wave query does, and changes their velocity by
-    // PullAcceleration x (1 - d / PullRadius) x dt toward its centre. Ships, drones, decoys, asteroids and free bullets;
-    // not beams, beam bolts, zones, attached bullets, tail segments, repair bots or satellites. A pulled bullet that
-    // does not home turns toward its new velocity. No network records: each peer pulls every unit it simulates.
+    // Black hole pull (docs/combat_simulator/core_weapons.md, "Black hole pull"), at the start of stage 4: each bullet
+    // with a pull field finds the units its contact filter accepts within PullRadius, as the gravity wave query does,
+    // and changes their velocity by PullAcceleration x (1 - d / PullRadius) x dt toward its centre. Ships, drones,
+    // decoys, asteroids and free bullets; not beams, beam bolts, zones, attached bullets, tail segments, repair bots or
+    // satellites. A pulled bullet that does not home turns toward its new velocity. No network records: each peer pulls
+    // every unit it simulates.
     internal sealed class PullFields
     {
         // Unity's Vector2.normalized returns zero below this length.

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace CombatSimulation.Core
 {
-    // Maps each live public EntityId to its storage handle (Identity, item 5).
+    // Maps each live public EntityId to its storage handle.
     internal sealed class EntityRegistry
     {
         private readonly Dictionary<EntityId, EntityHandle> _handles = new Dictionary<EntityId, EntityHandle>();

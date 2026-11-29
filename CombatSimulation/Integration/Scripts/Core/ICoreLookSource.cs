@@ -5,8 +5,8 @@ using GameDatabase.Model;
 
 namespace Combat.Integration.Core
 {
-    // What CoreBattleHost reads from a game's ship mapper (phase 9, step 2, S4): the mapping of each mapped ship and the
-    // looks that the mapper collected. Each game's CoreShipMapper implements it. The dictionaries only grow.
+    // What CoreBattleHost reads from a game's ship mapper: the mapping of each mapped ship and the looks that the
+    // mapper collected. Each game's CoreShipMapper implements it. The dictionaries only grow.
     public interface ICoreLookSource
     {
         IReadOnlyDictionary<ShipDefinition, CoreShipMapping> Mappings { get; }

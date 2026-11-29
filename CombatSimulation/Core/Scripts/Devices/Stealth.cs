@@ -1,10 +1,10 @@
 namespace CombatSimulation.Core
 {
-    // Legacy StealthDevice (DeviceClass Stealth and SuperStealth; phase 5, step 9b). A held bit starts it when the
-    // cooldown has passed and the energy cost is available; it spends the cost once and stays on after the release. While
-    // on, the ship has target priority None (ShipStatusFlags.Stealth). It ends when another device of the ship becomes
-    // active, except the devices that keep it (ShipDevice.KeepsStealth), and for Stealth when the ship takes a contact.
-    // Each of these restarts the cooldown, also while stealth is off (legacy Deactivate; owner question 5).
+    // Legacy StealthDevice (DeviceClass Stealth and SuperStealth). A held bit starts it when the cooldown has passed
+    // and the energy cost is available; it spends the cost once and stays on after the release. While on, the ship has
+    // target priority None (ShipStatusFlags.Stealth). It ends when another device of the ship becomes active, except
+    // the devices that keep it (ShipDevice.KeepsStealth), and for Stealth when the ship takes a contact. Each of these
+    // restarts the cooldown, also while stealth is off (legacy Deactivate).
     public sealed class StealthDefinition : DeviceDefinition
     {
         public StealthDefinition(float energyCost, float cooldown, bool endsOnContact)
@@ -23,8 +23,8 @@ namespace CombatSimulation.Core
         internal override ShipDevice CreateDevice(int index) => new StealthDevice(this, index);
     }
 
-    // Only the owner starts and ends stealth; a remote copy follows the owner's records (H8) and never ends it on a
-    // contact or on its own device activity.
+    // Only the owner starts and ends stealth; a remote copy follows the owner's records and never ends it on a contact
+    // or on its own device activity.
     internal sealed class StealthDevice : ShipDevice
     {
         public StealthDevice(StealthDefinition definition, int index) : base(index) => Definition = definition;

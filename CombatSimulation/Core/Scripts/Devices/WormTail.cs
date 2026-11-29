@@ -2,11 +2,11 @@ using System;
 
 namespace CombatSimulation.Core
 {
-    // Legacy WormTailDeviceV2 (DeviceClass.WormTailV2; phase 5, step 7d). A passive device: the owner grows a chain of
-    // Size segments behind the ship, one segment after another, and regrows a lost segment after Cooldown. Each segment
-    // has Power x the ship's armor as hit points; a hit on a segment goes to the tip of the tail first. The share of the
-    // tail that is attached moves each armor resistance of the ship toward its ceiling (ShipStatus.ResistanceShare).
-    // Rules and examples: TODO/battle_simulator_phase5.md, "WormTailV2".
+    // Legacy WormTailDeviceV2 (DeviceClass.WormTailV2). A passive device: the owner grows a chain of Size segments
+    // behind the ship, one segment after another, and regrows a lost segment after Cooldown. Each segment has Power x
+    // the ship's armor as hit points; a hit on a segment goes to the tip of the tail first. The share of the tail that
+    // is attached moves each armor resistance of the ship toward its ceiling (ShipStatus.ResistanceShare). Rules and
+    // examples: docs/combat_simulator/core_devices.md, "Device statuses" and "Device examples".
     public sealed class WormTailDefinition : DeviceDefinition
     {
         // Legacy WormSegmentFactory and WormTailDeviceV2.
@@ -29,8 +29,8 @@ namespace CombatSimulation.Core
         public const float ImpulseShare = 0.1f;
         public const float SideDamping = 5f;
 
-        // P4 closure, decision 1: the core caps the turn of a ship with a tail at the fastest database worm (worm1_2:
-        // 941.9°/s, 2,446.4°/s²), where the hinge gate passed. No database worm changes.
+        // The core caps the turn of a ship with a tail at the fastest database worm (worm1_2: 941.9°/s, 2,446.4°/s²),
+        // where the hinge gate passed. No database worm changes.
         public static readonly float MaxAngularVelocity = 942f * (float)(Math.PI / 180.0);
         public static readonly float MaxTurnRate = 2447f * (float)(Math.PI / 180.0);
 
@@ -90,7 +90,7 @@ namespace CombatSimulation.Core
     }
 
     // The device keeps the head of the tail. Battle.Tails runs the chain: only the owner grows segments and applies
-    // their damage; a remote copy follows the owner's spawn and removal records (H8).
+    // their damage; a remote copy follows the owner's spawn and removal records.
     internal sealed class WormTailDevice : ShipDevice
     {
         public WormTailDevice(WormTailDefinition definition, int index) : base(index) => Definition = definition;

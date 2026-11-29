@@ -2,15 +2,15 @@ namespace CombatSimulation.Core
 {
     public enum ShipCommandKind : byte
     {
-        // Leaves the battle without a death (D12): no explosion and no kill credit. A roster ship retreats at once.
+        // Leaves the battle without a death: no explosion and no kill credit. A roster ship retreats at once.
         Vanish,
 
-        // Sets the allegiance of the ship and of its bullets and beams (D13).
+        // Sets the allegiance of the ship and of its bullets and beams.
         ChangeAllegiance,
     }
 
-    // A one-shot pilot command for a ship of the local owner (phase 4, step 7e). Validation is at stage 1; a vanish
-    // applies at stage 12, an allegiance change at stage 1.
+    // A one-shot pilot command for a ship of the local owner. Validation is at stage 1; a vanish applies at stage 12,
+    // an allegiance change at stage 1.
     public readonly struct ShipCommand
     {
         public readonly BattleId BattleId;

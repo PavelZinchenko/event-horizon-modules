@@ -2,11 +2,10 @@ using System;
 
 namespace CombatSimulation.Core
 {
-    // Legacy DroneReplicator (ship stat DroneBuildSpeed; phase 5, step 10a). A passive device without a control bit. Its
-    // timer runs BuildTime from deployment; at its end the first drone bay with room either spends one of its
-    // BuildExtraCycles or gets one drone back, and the timer stops. Legacy DroneBay restarts it at its 0.5 s refresh
-    // while a bay has room (owner, 2026-11-08: question 5a). The mapper puts it before the bays, so a restored drone can
-    // launch in the same tick (legacy system order).
+    // Legacy DroneReplicator (ship stat DroneBuildSpeed). A passive device without a control bit. Its timer runs
+    // BuildTime from deployment; at its end the first drone bay with room either spends one of its BuildExtraCycles or
+    // gets one drone back, and the timer stops. Legacy DroneBay restarts it at its 0.5 s refresh while a bay has room.
+    // The mapper puts it before the bays, so a restored drone can launch in the same tick (legacy system order).
     public sealed class DroneReplicatorDefinition : DeviceDefinition
     {
         // Legacy DroneBay._refreshInterval, a strict "<" check.
@@ -31,7 +30,7 @@ namespace CombatSimulation.Core
         internal override ShipDevice CreateDevice(int index) => new DroneReplicatorDevice(this, index);
     }
 
-    // Only the owner restores drones. A remote copy takes a launch record beyond its hangar as a restore (H8).
+    // Only the owner restores drones. A remote copy takes a launch record beyond its hangar as a restore.
     internal sealed class DroneReplicatorDevice : ShipDevice
     {
         public DroneReplicatorDevice(DroneReplicatorDefinition definition, int index) : base(index) => Definition = definition;

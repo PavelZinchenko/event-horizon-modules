@@ -7,9 +7,8 @@ namespace CombatSimulation.Ai
 {
     // Builds the nodes of one ship's tree (legacy Combat.Ai.BehaviorTree.NodeBuilder). A node whose requirement fails
     // becomes Failure, and parents fold constant children as legacy does. Node types without a port yet build a stub
-    // that is Failure (phase 4, step 6); Stubs counts them by type. With foldStubs off, a stub is not constant, so its
-    // parent keeps the siblings after it, as with the real node (step 7a count). StubsByTree lists the stub types by
-    // the tree that holds them.
+    // that is Failure; Stubs counts them by type. With foldStubs off, a stub is not constant, so its parent keeps the
+    // siblings after it, as with the real node. StubsByTree lists the stub types by the tree that holds them.
     internal sealed class NodeBuilder : IBehaviorTreeNodeFactory<INode>
     {
         public NodeBuilder(AiContext context, MessageHub messageHub, bool foldStubs = true)
@@ -159,8 +158,7 @@ namespace CombatSimulation.Ai
         public INode Create(BehaviorTreeNode_ForgetMainTarget content) => new ForgetTargetNode();
         public INode Create(BehaviorTreeNode_HasMainTarget content) => new HasTargetNode();
 
-        // Step 7e and phase 5 port these. A condition before a node is the legacy Create that gives Failure when the ship lacks
-        // the weapon or device.
+        // A condition before a node is the legacy Create that gives Failure when the ship lacks the weapon or device.
         public INode Create(BehaviorTreeNode_HasEnoughEnergy content) => new HasEnoughEnergyNode(content.FailIfLess);
         public INode Create(BehaviorTreeNode_IsLowOnHp content) => new IsLowOnHpNode(content.MinValue);
         public INode Create(BehaviorTreeNode_IsNotControledByPlayer content) => new IsNotPlayerControlledNode(content.Cooldown);
@@ -301,7 +299,7 @@ namespace CombatSimulation.Ai
             return devices.Count > 0 ? new UseRecoilNode(devices) : EmptyNode.Failure;
         }
 
-        // Legacy FrontalShieldNode.Create: the first frontal shield; none gives Failure (phase 5, step 10d).
+        // Legacy FrontalShieldNode.Create: the first frontal shield; none gives Failure.
         public INode Create(BehaviorTreeNode_DefendWithFronalShield content)
         {
             var shield = FirstDevice(DeviceClass.PartialShield);
@@ -339,7 +337,7 @@ namespace CombatSimulation.Ai
         public INode Create(BehaviorTreeNode_EnginePropulsionForce content) => new EnginePropulsionForceNode(content.MinValue);
         public INode Create(BehaviorTreeNode_MotherShipRetreated content) => new MothershipRetreatedNode();
         public INode Create(BehaviorTreeNode_MotherShipDestroyed content) => new MothershipDestroyedNode();
-        // Legacy draws the distance once per ship at build time; the pilot stream draws it here (7b).
+        // Legacy draws the distance once per ship at build time; the pilot stream draws it here.
         public INode Create(BehaviorTreeNode_FlyAroundMothership content) =>
             new FlyAroundMothershipNode(_context.NextRange(content.MinDistance, content.MaxDistance));
         public INode Create(BehaviorTreeNode_GoBerserk content) => new GoBerserkNode();
@@ -355,7 +353,7 @@ namespace CombatSimulation.Ai
         public INode Create(BehaviorTreeNode_MothershipLowShield content) => new MothershipLowShieldNode(content.MinValue);
         public INode Create(BehaviorTreeNode_ShowMessage content) => new ShowMessageNode(content.Text, content.Color);
 
-        // No node type is a stub since the M3 stub ports; a node type the schema adds starts as one until its port.
+        // Every node type has a port; a node type the schema adds starts as a stub until its port.
         private INode Stub(BehaviorTreeNode content)
         {
             _stubs.TryGetValue(content.Type, out var count);
@@ -408,7 +406,7 @@ namespace CombatSimulation.Ai
 
         private int NameToId(string name) => _names.GetId(name);
 
-        // A stub that is not constant (step 7a count).
+        // A stub that is not constant (for the stub count).
         private sealed class StubNode : INode
         {
             public NodeState Evaluate(AiContext context) => NodeState.Failure;

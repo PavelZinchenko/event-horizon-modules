@@ -39,7 +39,7 @@ namespace CombatSimulation.Core
 
         public int Capacity { get; }
 
-        // Legacy DroneBay.BuildExtraCycles: replicator cycles before each restored drone (phase 5, step 10a).
+        // Legacy DroneBay.BuildExtraCycles: replicator cycles before each restored drone.
         public int BuildExtraCycles { get; }
         public float EnergyCost { get; }
         public ShipDefinition Drone { get; }

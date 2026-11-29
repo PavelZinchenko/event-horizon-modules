@@ -3,10 +3,10 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // Legacy HomingController (Q2b), at stage 4 of every tick after the spawn tick: target search, thrust along the
-    // current heading, then the turn. Physics never turns a bullet, so the core sets the heading the legacy body
-    // reaches after its physics step. A magnetic bullet (legacy MagneticController, phase 5, step 4c) shares the search
-    // and the network rules, but steers its velocity.
+    // Legacy HomingController, at stage 4 of every tick after the spawn tick: target search, thrust along the current
+    // heading, then the turn. Physics never turns a bullet, so the core sets the heading the legacy body reaches after
+    // its physics step. A magnetic bullet (legacy MagneticController) shares the search and the network rules, but
+    // steers its velocity.
     internal static class HomingSteering
     {
         // Legacy searches when more than 2 s have passed since the last search.
@@ -28,7 +28,8 @@ namespace CombatSimulation.Core
             var rotation = world.GetBulletRotation(bullet.Body);
             var heading = new Vec2(rotation.C, rotation.S);
 
-            // Q2b redesign (owner, 2026-10-20): a removed target starts a search at once, not up to 2 s later.
+            // A removed target starts a search at once, not up to 2 s later
+            // (docs/combat_simulator/behaviour_changes.md, "Homing retarget").
             // Every search restarts the period, as the legacy timer does.
             var target = bullet.TargetId.IsNull ? null : battle.FindShip(bullet.TargetId);
             if (battle.Tick >= bullet.NextSearchTick || (target == null && !bullet.TargetId.IsNull))
@@ -78,8 +79,8 @@ namespace CombatSimulation.Core
             world.SetBulletPose(bullet.Body, position, rotation.Angle + turn * Battle.TickDuration);
         }
 
-        // Network plan, P3: a remote missile's state at the end of an owner tick, advanced by count ticks as stage 4
-        // and physics move it, toward the target's present position and without a search or hit tests.
+        // A remote missile's state at the end of an owner tick, advanced by count ticks as stage 4 and physics move it,
+        // toward the target's present position and without a search or hit tests.
         public static void Advance(Battle battle, in BulletEntity bullet, int count, ref Vec2 position, ref float angle,
             ref Vec2 velocity)
         {
@@ -119,10 +120,10 @@ namespace CombatSimulation.Core
             }
         }
 
-        // Legacy MagneticController.UpdateVelocity (phase 5, step 4c): full thrust toward the velocity of Speed that
-        // leads to the target, aimed at the target position plus its velocity x the time to cover the distance at
-        // Speed. The thrust has full size every tick, so the speed jitters around Speed (legacy). Legacy measures the
-        // distance without the torus wrap; the core uses the nearest image, as the homing turn does.
+        // Legacy MagneticController.UpdateVelocity: full thrust toward the velocity of Speed that leads to the target,
+        // aimed at the target position plus its velocity x the time to cover the distance at Speed. The thrust has full
+        // size every tick, so the speed jitters around Speed (legacy). Legacy measures the distance without the torus
+        // wrap; the core uses the nearest image, as the homing turn does.
         internal static Vec2 MagneticThrust(Vec2 velocity, Vec2 delta, Vec2 targetVelocity, float speed, float acceleration)
         {
             var lead = speed > 0f ? delta + delta.Length / speed * targetVelocity : delta;

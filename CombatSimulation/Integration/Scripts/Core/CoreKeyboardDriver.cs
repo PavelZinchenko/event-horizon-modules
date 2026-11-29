@@ -5,11 +5,10 @@ using Zenject;
 
 namespace Combat.Integration.Core
 {
-    // Keyboard and mouse input for the controlled core ship (migration phase 3c, step 5). The legacy
-    // KeyboardController rules, written to the ship's command sink. The sink gets a value only when the driver's
-    // own value changes, so the HUD buttons keep theirs. A key held across a ship change acts on the new ship
-    // (owner decision, legacy behavior); the new pilot itself starts with empty controls. Any input fires the legacy
-    // PlayerInputSignal, which holds the autopilot tree back (step 7f).
+    // Keyboard and mouse input for the controlled core ship. The legacy KeyboardController rules, written to the ship's
+    // command sink. The sink gets a value only when the driver's own value changes, so the HUD buttons keep theirs. A
+    // key held across a ship change acts on the new ship (legacy behavior); the new pilot itself starts with empty
+    // controls. Any input fires the legacy PlayerInputSignal, which holds the autopilot tree back.
     public sealed class CoreKeyboardDriver : ITickable
     {
         [Inject]

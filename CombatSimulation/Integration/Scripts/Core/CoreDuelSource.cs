@@ -7,9 +7,9 @@ using CoreEntityId = CombatSimulation.Core.EntityId;
 
 namespace Combat.Integration.Core
 {
-    // The online duel as the snapshot source of the shared CoreBattleHost (phase 7, step 6; Frontier's phase 9, step 2,
-    // S4). The session thread is the authority: each frame hands over every snapshot copy that it published since the
-    // last frame, oldest first. After the result the thread only pumps the network and publishes nothing more.
+    // The online duel as the snapshot source of the shared CoreBattleHost. The session thread is the authority: each
+    // frame hands over every snapshot copy that it published since the last frame, oldest first. After the result the
+    // thread only pumps the network and publishes nothing more.
     // The duel state owns the session thread and stops it.
     public sealed class CoreDuelSource : IBattleSource
     {
@@ -73,8 +73,8 @@ namespace Combat.Integration.Core
         public void TakeBroadcasts(long tick, Action<CoreEntityId, string, ColorData> show) =>
             _duel.TakeBroadcasts(tick, show);
 
-        // Phase 7, step 8: the session thread stopped before the result. A lost link is a draw on this player (decision 3);
-        // a thread error (linkLoss None) ends without a result. The battle freezes, then exits as after a result.
+        // The session thread stopped before the result. A lost link is a draw on this player; a thread error (linkLoss
+        // None) ends without a result. The battle freezes, then exits as after a result.
         private void EndWithoutResult(IBattleSink sink, SessionLinkLoss linkLoss)
         {
             _completed = true;

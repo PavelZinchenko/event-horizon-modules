@@ -3,11 +3,11 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // Legacy TeleporterDevice (DeviceClass.Teleporter; phase 5, step 11b). Obsolete: an early game version had it, and
-    // WarpDrive replaced it. Players cannot get it; bosses and mods still use it (owner decision 3). A held bit with the
-    // cooldown passed and the energy cost in store spends the cost and moves the ship Range along its heading, with torus
-    // wrap and an exact landing. The velocity and the spin go to 0; the cooldown runs from the use. TeleportImmune does
-    // not apply: it is for impacts only.
+    // Legacy TeleporterDevice (DeviceClass.Teleporter). Obsolete: an early game version had it, and WarpDrive replaced
+    // it. Players cannot get it; bosses and mods still use it. A held bit with the cooldown passed and the energy cost
+    // in store spends the cost and moves the ship Range along its heading, with torus wrap and an exact landing. The
+    // velocity and the spin go to 0; the cooldown runs from the use. TeleportImmune does not apply: it is for impacts
+    // only.
     public sealed class TeleporterDefinition : DeviceDefinition
     {
         public TeleporterDefinition(float energyCost, float cooldown, float range)
@@ -28,7 +28,7 @@ namespace CombatSimulation.Core
     }
 
     // Only the owner jumps. A remote copy takes the owner's use record for its cooldown and the view, and follows the
-    // jump by position corrections, as for teleport impacts (question 2 (a)).
+    // jump by position corrections, as for teleport impacts.
     internal sealed class TeleporterDevice : ShipDevice
     {
         public TeleporterDevice(TeleporterDefinition definition, int index) : base(index) => Definition = definition;

@@ -4,8 +4,8 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // RosterRules.EliminationDelayTicks (Frontier TODO/online_duel.md, step 6a): the Elimination result comes the delay
-    // after the death of a side's last ship, and the alive counts at that tick decide.
+    // RosterRules.EliminationDelayTicks (docs/combat_simulator/core.md, "Result and timer"): the Elimination result
+    // comes the delay after the death of a side's last ship, and the alive counts at that tick decide.
     public class EliminationDelayTests
     {
         private const long Delay = RosterMode.ShipLostTicks;

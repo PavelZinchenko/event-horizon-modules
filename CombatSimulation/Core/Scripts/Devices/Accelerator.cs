@@ -1,9 +1,9 @@
 namespace CombatSimulation.Core
 {
-    // Legacy AcceleratorDevice (DeviceClass Accelerator; phase 5, step 9c). It runs while the bit is held, the cooldown
-    // has passed and the energy of the tick is available: EnergyPerSecond x the tick duration. While on, the ship has
-    // throttle 1 (ShipStatusFlags.FullThrottle), and propulsion and velocity x Power; EngineDefinition.VelocityLimit caps
-    // the velocity. A released bit or a failed payment ends it and starts the cooldown.
+    // Legacy AcceleratorDevice (DeviceClass Accelerator). It runs while the bit is held, the cooldown has passed and
+    // the energy of the tick is available: EnergyPerSecond x the tick duration. While on, the ship has throttle 1
+    // (ShipStatusFlags.FullThrottle), and propulsion and velocity x Power; EngineDefinition.VelocityLimit caps the
+    // velocity. A released bit or a failed payment ends it and starts the cooldown.
     public sealed class AcceleratorDefinition : DeviceDefinition
     {
         public AcceleratorDefinition(float energyPerSecond, float cooldown, float power)
@@ -30,8 +30,8 @@ namespace CombatSimulation.Core
         internal override ShipDevice CreateDevice(int index) => new AcceleratorDevice(this, index);
     }
 
-    // Only the owner starts and ends a use; a remote copy follows the owner's records (H8). The copy pays the energy of
-    // its held bit as the owner does, so its energy stays close until the correction; a failed payment ends nothing.
+    // Only the owner starts and ends a use; a remote copy follows the owner's records. The copy pays the energy of its
+    // held bit as the owner does, so its energy stays close until the correction; a failed payment ends nothing.
     internal sealed class AcceleratorDevice : ShipDevice
     {
         public AcceleratorDevice(AcceleratorDefinition definition, int index) : base(index) => Definition = definition;

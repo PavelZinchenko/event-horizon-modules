@@ -4,7 +4,7 @@ using GameDatabase.Enums;
 namespace CombatSimulation.Ai
 {
     // Ports of the legacy composite nodes (Combat.Ai.BehaviorTree.Nodes). The results and the build-time folding in
-    // NodeBuilder copy legacy, including its quirks (phase 4, "Behaviour tree runner (6)").
+    // NodeBuilder copy legacy, including its quirks.
 
     internal sealed class SelectorNode : INode
     {
@@ -106,8 +106,8 @@ namespace CombatSimulation.Ai
         }
     }
 
-    // Every cooldown it shuffles the children with the pilot's random stream (T4) and keeps the first child that does
-    // not fail; between shuffles it evaluates only that child.
+    // Every cooldown it shuffles the children with the pilot's random stream and keeps the first child that does not
+    // fail; between shuffles it evaluates only that child.
     internal sealed class RandomSelectorNode : INode
     {
         public RandomSelectorNode(float cooldown)

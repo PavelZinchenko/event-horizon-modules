@@ -3,9 +3,9 @@ using CombatView.Effects;
 
 namespace CombatView.Views
 {
-    // Copied from legacy Combat.Component.View.LightningView (migration phase 5b, step 3): a jagged line along local x,
-    // Size long, that narrows from the start width to the end width. Animated, it draws a new line every frame. Changes:
-    // the local ColorMode and the effect helpers replace the database and CommonComponents types.
+    // Copied from legacy Combat.Component.View.LightningView: a jagged line along local x, Size long, that narrows from
+    // the start width to the end width. Animated, it draws a new line every frame. Changes: the local ColorMode and the
+    // effect helpers replace the database and CommonComponents types.
     [RequireComponent(typeof(LineRenderer))]
     public class LightningView : BaseView
     {

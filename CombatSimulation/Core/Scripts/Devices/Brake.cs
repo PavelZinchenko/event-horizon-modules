@@ -1,9 +1,9 @@
 namespace CombatSimulation.Core
 {
-    // Legacy BrakeDevice (DeviceClass Brake; phase 5, step 9c). A passive device: it ignores its bit (legacy
-    // CanBeActivated is false) and is never active. While the throttle is 0.001 or less, the engine decelerates the ship
-    // against its velocity (ShipStatus.Deceleration); it stops at zero speed (owner question 6). A remote copy reads the
-    // throttle of its control frames, so it needs no record.
+    // Legacy BrakeDevice (DeviceClass Brake). A passive device: it ignores its bit (legacy CanBeActivated is false) and
+    // is never active. While the throttle is 0.001 or less, the engine decelerates the ship against its velocity
+    // (ShipStatus.Deceleration); it stops at zero speed (docs/combat_simulator/behaviour_changes.md, "Brake near
+    // rest"). A remote copy reads the throttle of its control frames, so it needs no record.
     public sealed class BrakeDefinition : DeviceDefinition
     {
         // Legacy Power / sqrt(ship weight), in units per second squared; the mapper computes it.

@@ -11,10 +11,10 @@ using Object = UnityEngine.Object;
 
 namespace Combat.Integration.Core
 {
-    // Phase 5, step 14d (H10). The adapter draws the legacy asteroid layout from the battle seed (owner question 3), and
-    // this class draws the core asteroids. Phase 5b, step 8: the new prefab (Resources/CombatView/Objects/Asteroid), the
-    // legacy one without its body, collider and physics. Its views build the rock mesh in Awake; its MeshView spins the
-    // mesh on the effect random source, presentation only.
+    // The adapter draws the legacy asteroid layout from the battle seed, and this class draws the core asteroids with
+    // the new prefab (Resources/CombatView/Objects/Asteroid): the legacy one without its body, collider and physics.
+    // Its views build the rock mesh in Awake; its MeshView spins the mesh on the effect random source, presentation
+    // only.
     public sealed class CoreAsteroids : IDisposable
     {
         // Legacy CombatManager.Initialize.
@@ -106,7 +106,7 @@ namespace Combat.Integration.Core
             return true;
         }
 
-        // Step 6f-f: a black hole devours the asteroid. The caller takes the root at its drawn pose.
+        // A black hole devours the asteroid. The caller takes the root at its drawn pose.
         public bool Detach(CoreEntityId id, out GameObject root, out Vector2 position, out float degrees)
         {
             root = null;

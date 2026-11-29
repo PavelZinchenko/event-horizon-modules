@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace CombatView.Effects
 {
-    // Copied from legacy Combat.Effects.IEffect (migration phase 5b, step 2). EffectPool drives every effect through
-    // Tick, so no effect updates itself in a Unity Update.
+    // Copied from legacy Combat.Effects.IEffect. EffectPool drives every effect through Tick, so no effect updates
+    // itself in a Unity Update.
     public interface IEffect
     {
         bool Visible { get; set; }

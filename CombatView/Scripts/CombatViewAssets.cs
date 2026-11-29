@@ -2,27 +2,27 @@ using UnityEngine;
 
 namespace CombatView
 {
-    // The assets that each game supplies to the shared views (Frontier's TODO/shared_views.md, V1). There is no
-    // catalog: each game puts its own prefabs at Resources/CombatView/<path>, with the legacy names. Effect names from
-    // the database load from EffectFolder. Every fixed prefab is a const string field here whose name ends in
-    // "Prefab"; the Editor menu Tools/Combat/Check View Prefabs loads each one.
+    // The assets that each game supplies to the shared views (docs/combat_simulator/unity_integration.md, "Views").
+    // There is no catalog: each game puts its own prefabs at Resources/CombatView/<path>, with the legacy names. Effect
+    // names from the database load from EffectFolder. Every fixed prefab is a const string field here whose name ends
+    // in "Prefab"; the Editor menu Tools/Combat/Check View Prefabs loads each one.
     public static class CombatViewAssets
     {
         public const string ResourceRoot = "CombatView/";
         public const string EffectFolder = "Effects/";
 
-        // Below Resources, not ResourceRoot: the HSV material is shared with legacy (owner rule 3).
+        // Below Resources, not ResourceRoot: the HSV material is shared with legacy.
         public const string ShipHsvMaterial = "Materials/ShipHsv";
 
         // Null for a missing prefab.
         public static GameObject LoadPrefab(string path) => Resources.Load<GameObject>(ResourceRoot + path);
 
-        // Ships, satellites and turrets (migration phase 5b, step 4).
+        // Ships, satellites and turrets.
         public const string ShipPrefab = "Ships/Default";
         public const string SatellitePrefab = "Satellites/default";
         public const string TurretPrefab = "Guns/turret";
 
-        // Ship effects (step 4), explosions (step 8) and the exploration shadow (shared_views.md, V7).
+        // Ship effects, explosions and the exploration shadow.
         public const string EngineLightPrefab = "Effects/EngineLight";
         public const string ShipTrailPrefab = "Effects/ShipTrail";
         public const string DroneTrailPrefab = "Effects/DroneTrail";
@@ -37,7 +37,7 @@ namespace CombatView
         public const string OrbAdditivePrefab = "Effects/OrbAdditive";
         public const string ShadowPrefab = "Effects/Shadow";
 
-        // The element prefabs of the visual effect records (step 3; legacy PrefabCache.GetEffectPrefab).
+        // The element prefabs of the visual effect records (legacy PrefabCache.GetEffectPrefab).
         public const string SmokeSimplePrefab = "Effects/SmokeSimple";
         public const string SmokeSimpleAdditivePrefab = "Effects/SmokeSimpleAdditive";
         public const string SparkEffectPrefab = "Effects/Spark";
@@ -45,7 +45,7 @@ namespace CombatView
         public const string LightningStrikePrefab = "Effects/LightningStrike";
         public const string LaserEffectPrefab = "Effects/Laser";
 
-        // Device objects (step 7b), engine trails, asteroids and the planet (step 8).
+        // Device objects, engine trails, asteroids and the planet.
         public const string TrailPrefab = "Objects/TrailRenderer";
         public const string DecoyPrefab = "Objects/Decoy";
         public const string EnergyShieldPrefab = "Objects/EnergyShield";
@@ -57,7 +57,7 @@ namespace CombatView
         public const string AsteroidPrefab = "Objects/Asteroid";
         public const string PlanetPrefab = "Objects/Planet";
 
-        // Bullet shapes (step 5; legacy PrefabCache.GetBulletPrefab).
+        // Bullet shapes (legacy PrefabCache.GetBulletPrefab).
         public const string ProjectileBulletPrefab = "Bullets/CommonProjectile";
         public const string RocketBulletPrefab = "Bullets/CommonRocket";
         public const string LaserBulletPrefab = "Bullets/Laser";

@@ -1,10 +1,10 @@
 namespace CombatSimulation.Core
 {
-    // Legacy FortificationDevice (DeviceClass Fortification; phase 5, step 9d). It runs while the bit is held, the
-    // cooldown has passed and the energy of the tick is available: EnergyPerSecond x the tick duration. A start also
-    // needs EnergyPerSecond in store. While on, each energy, heat and kinetic armor resistance r becomes
-    // Share + r (1 - Share) (ShipStatus.ResistanceShare), and the ship colour moves to the device colour. A released bit
-    // or a failed payment ends it and starts the cooldown.
+    // Legacy FortificationDevice (DeviceClass Fortification). It runs while the bit is held, the cooldown has passed
+    // and the energy of the tick is available: EnergyPerSecond x the tick duration. A start also needs EnergyPerSecond
+    // in store. While on, each energy, heat and kinetic armor resistance r becomes Share + r (1 - Share)
+    // (ShipStatus.ResistanceShare), and the ship colour moves to the device colour. A released bit or a failed payment
+    // ends it and starts the cooldown.
     public sealed class FortificationDefinition : DeviceDefinition
     {
         public FortificationDefinition(float energyPerSecond, float cooldown, float share)
@@ -32,8 +32,8 @@ namespace CombatSimulation.Core
         internal override ShipDevice CreateDevice(int index) => new FortificationDevice(this, index);
     }
 
-    // Only the owner starts and ends a use; a remote copy follows the owner's records (H8). The copy pays the energy of
-    // its held bit as the owner does; a failed payment ends nothing.
+    // Only the owner starts and ends a use; a remote copy follows the owner's records. The copy pays the energy of its
+    // held bit as the owner does; a failed payment ends nothing.
     internal sealed class FortificationDevice : ShipDevice
     {
         public FortificationDevice(FortificationDefinition definition, int index) : base(index) => Definition = definition;

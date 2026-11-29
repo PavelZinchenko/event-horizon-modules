@@ -1,10 +1,9 @@
 namespace CombatSimulation.Core
 {
-    // Legacy ToxicWaste and RetributionDevice (phase 5, step 11a; owner decision 1). A passive device without a control
-    // bit: when its ship dies, it spawns one bullet at the ship centre and heading, with the ship's velocity by the
-    // bullet's ParentVelocityEffect. A retreat, a vanish or a drone's return spawns nothing; an InfinityStone that saves
-    // the ship prevents the death. The mapper builds the bullet: the device's ammunition with damage x Power x the ship
-    // damage multiplier.
+    // Legacy ToxicWaste and RetributionDevice. A passive device without a control bit: when its ship dies, it spawns
+    // one bullet at the ship centre and heading, with the ship's velocity by the bullet's ParentVelocityEffect. A
+    // retreat, a vanish or a drone's return spawns nothing; an InfinityStone that saves the ship prevents the death.
+    // The mapper builds the bullet: the device's ammunition with damage x Power x the ship damage multiplier.
     public sealed class DeathSpawnDefinition : DeviceDefinition
     {
         public DeathSpawnDefinition(BulletDefinition bullet)
@@ -21,7 +20,7 @@ namespace CombatSimulation.Core
     }
 
     // Only the owner spawns; a remote copy adds the bullet from the owner's spawn record, which precedes the ship's
-    // removal record (H8).
+    // removal record.
     internal sealed class DeathSpawnDevice : ShipDevice
     {
         public DeathSpawnDevice(DeathSpawnDefinition definition, int index) : base(index) => Definition = definition;

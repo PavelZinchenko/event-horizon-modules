@@ -8,8 +8,8 @@ using NUnit.Framework;
 namespace CombatSimulation.Core.Tests
 {
     // Phase 5, steps 7a to 7c: the gate examples of InfinityStone, WarpDrive, Detonator and the clonning center
-    // (TODO/battle_simulator_phase5.md, "Data-model gate (7)"), the stage 3 status and the owner records of device uses,
-    // explosions and clones (H8).
+    // (docs/combat_simulator/core_devices.md, "Device examples"), the stage 3 status and the owner records of device
+    // uses, explosions and clones (H8).
     public class GateDeviceTests
     {
         private const float Tolerance = 1e-3f;

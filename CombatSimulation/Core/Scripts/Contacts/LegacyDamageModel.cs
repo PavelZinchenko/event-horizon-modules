@@ -2,7 +2,7 @@ using System;
 
 namespace CombatSimulation.Core
 {
-    // The legacy damage rules as data (D4, owner 2026-10-28): legacy Impact, Resistance and ShipStats.ApplyDamage.
+    // The legacy damage rules as data: legacy Impact, Resistance and ShipStats.ApplyDamage.
     // Fully configurable damage types come later; until then the mapper and the tests build their data here.
     public static class LegacyDamageModel
     {

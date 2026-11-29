@@ -5,9 +5,7 @@ using GameDatabase.Enums;
 
 namespace CombatSimulation.Ai
 {
-    // Ports of the legacy movement, aiming and attack nodes (phase 4, step 7d). A target that left the battle counts as
-    // no target. The accelerator and fortification branches of Chase and Ram wait for those devices (phase 5); they are
-    // inert now, so legacy would not find them either (D6).
+    // Ports of the legacy movement, aiming and attack nodes. A target that left the battle counts as no target.
 
     // Legacy SelectWeaponNode. A null list selects every weapon.
     internal sealed class SelectWeaponNode : INode
@@ -130,7 +128,7 @@ namespace CombatSimulation.Ai
         private readonly float _tolerance;
     }
 
-    // Legacy SlowDownNode (M3 stub ports): brakes to a stop within the tolerance.
+    // Legacy SlowDownNode: brakes to a stop within the tolerance.
     internal sealed class SlowDownNode : INode
     {
         public SlowDownNode(float tolerance) => _tolerance = tolerance;
@@ -141,8 +139,8 @@ namespace CombatSimulation.Ai
         private readonly float _tolerance;
     }
 
-    // Legacy MaintainAttackRange (M3 stub ports): circles the target between the lerped range, capped at half the area
-    // width, and that range less the tolerance share.
+    // Legacy MaintainAttackRange: circles the target between the lerped range, capped at half the area width, and that
+    // range less the tolerance share.
     internal sealed class MaintainAttackRangeNode : INode
     {
         public MaintainAttackRangeNode(float lerpMinMax, float tolerance)
@@ -173,8 +171,9 @@ namespace CombatSimulation.Ai
     }
 
     // Legacy ChaseNode: runs while it has a target, even one it cannot see.
-    // Legacy ChaseNode with its warp drive branch (phase 5, step 7a): at full throttle the first warp drive jumps
-    // toward a target within its range beyond the selected weapons' minimum range.
+    // Legacy ChaseNode with its warp drive branch: at full throttle the first warp drive jumps toward a target within
+    // its range beyond the selected weapons' minimum range. Legacy also presses the first accelerator at full throttle;
+    // this node has no accelerator branch yet.
     internal sealed class ChaseNode : INode
     {
         private const float MaxWarpDeltaAngle = 5 * LegacyMath.Degree;
@@ -210,8 +209,8 @@ namespace CombatSimulation.Ai
     }
 
     // Legacy RamNode: fails without a target or while it only follows; runs from a second before the hit. With
-    // UseSystems (phase 5, step 9d) the first fortification is pressed from a second before the hit, and the first
-    // accelerator at full throttle.
+    // UseSystems the first fortification is pressed from a second before the hit, and the first accelerator at full
+    // throttle.
     internal sealed class RamNode : INode
     {
         private const float ImpactTime = 1.0f;
@@ -262,9 +261,9 @@ namespace CombatSimulation.Ai
         private readonly AiDevice _fortification;
     }
 
-    // Legacy DetonateShipNode (phase 5, step 7b): holds the first detonator. With inAttackRange it fails unless the ship
-    // and the target, each moved on by its velocity for the lock time, touch (centre distance up to the sum of half
-    // their model scales). Legacy measures without the torus wrap.
+    // Legacy DetonateShipNode: holds the first detonator. With inAttackRange it fails unless the ship and the target,
+    // each moved on by its velocity for the lock time, touch (centre distance up to the sum of half their model
+    // scales). Legacy measures without the torus wrap.
     internal sealed class DetonateShipNode : INode
     {
         public DetonateShipNode(AiDevice detonator, bool inAttackRange)
@@ -394,7 +393,7 @@ namespace CombatSimulation.Ai
         }
 
         // Legacy ShouldTrack on the device state: the weapon fired in the last tick; a charging weapon's last bullet still
-        // lives (phase 5, step 4f).
+        // lives.
         private bool ShouldTrack(AiContext context, AiWeapon weapon)
         {
             switch (weapon.WeaponClass)
@@ -424,9 +423,9 @@ namespace CombatSimulation.Ai
         private readonly bool _onlyDirectWeapon;
     }
 
-    // Legacy ChargeWeaponsNode (phase 5, step 4f): holds the key of every charging weapon whose remaining charge cost
-    // the free energy covers, or while the energy is at least 99%. A weapon below full charge reserves that cost.
-    // Running while any weapon charges; Success when the held weapons are all charged; else Failure.
+    // Legacy ChargeWeaponsNode: holds the key of every charging weapon whose remaining charge cost the free energy
+    // covers, or while the energy is at least 99%. A weapon below full charge reserves that cost. Running while any
+    // weapon charges; Success when the held weapons are all charged; else Failure.
     internal sealed class ChargeWeaponsNode : INode
     {
         private const float FullEnergy = 0.99f;
@@ -485,9 +484,9 @@ namespace CombatSimulation.Ai
         private readonly IReadOnlyList<AiWeapon> _weapons;
     }
 
-    // Legacy TrackControllableAmmo (phase 5, step 4b): holds the key of each active weapon whose bullet closes on the
-    // main target, or with secondaryTargets on any target of the list, at a closing speed of at least -0.1 u/s. A
-    // released key detonates a manageable weapon's bullet. Running while it holds a key.
+    // Legacy TrackControllableAmmo: holds the key of each active weapon whose bullet closes on the main target, or with
+    // secondaryTargets on any target of the list, at a closing speed of at least -0.1 u/s. A released key detonates a
+    // manageable weapon's bullet. Running while it holds a key.
     internal sealed class TrackControllableAmmoNode : INode
     {
         private const float MinClosingSpeed = -0.1f;
@@ -611,9 +610,9 @@ namespace CombatSimulation.Ai
         }
     }
 
-    // Legacy FrontalShieldNode (phase 5, step 10d): turns to the sum of the directions to the threats and holds the shield
-    // while the heading is within 90 degrees of that course. Threats that left the battle since the list update are
-    // skipped; legacy reads their last state. Without a live threat the node fails, as with an empty list.
+    // Legacy FrontalShieldNode: turns to the sum of the directions to the threats and holds the shield while the
+    // heading is within 90 degrees of that course. Threats that left the battle since the list update are skipped;
+    // legacy reads their last state. Without a live threat the node fails, as with an empty list.
     internal sealed class DefendWithFrontalShieldNode : INode
     {
         private const float MaxAngle = 90 * LegacyMath.Degree;
@@ -646,10 +645,10 @@ namespace CombatSimulation.Ai
         private readonly int _deviceIndex;
     }
 
-    // Legacy BypassObstaclesNode (phase 5, step 14c): after a touch with an obstacle the ship steers off it for 0.5 s. The
-    // course is the direction to the obstacle turned away by 60 degrees; the turn widens by 60 degrees per second while the
-    // ship still touches it, up to 180. The ship thrusts while its heading is within a third of the turn of that course.
-    // An obstacle that left the battle keeps its last position; legacy reads the last state of the unit.
+    // Legacy BypassObstaclesNode: after a touch with an obstacle the ship steers off it for 0.5 s. The course is the
+    // direction to the obstacle turned away by 60 degrees; the turn widens by 60 degrees per second while the ship
+    // still touches it, up to 180. The ship thrusts while its heading is within a third of the turn of that course. An
+    // obstacle that left the battle keeps its last position; legacy reads the last state of the unit.
     internal sealed class BypassObstaclesNode : INode
     {
         private const float Cooldown = 0.5f;
@@ -726,7 +725,7 @@ namespace CombatSimulation.Ai
         private readonly float _distance;
     }
 
-    // Legacy KeepDistanceNode: keeps the main target between the two distances, the smaller first (phase 5, step 7c).
+    // Legacy KeepDistanceNode: keeps the main target between the two distances, the smaller first.
     internal sealed class KeepDistanceNode : INode
     {
         public KeepDistanceNode(float min, float max)
@@ -786,8 +785,7 @@ namespace CombatSimulation.Ai
     }
 
     // Legacy SpawnDronesNode: presses every drone bay and clonning center that is not automatic; runs while drones are
-    // left in a hangar or a center has no clone. A center counts as one clone in the hangar or one active clone
-    // (phase 5, step 7c).
+    // left in a hangar or a center has no clone. A center counts as one clone in the hangar or one active clone.
     internal sealed class SpawnDronesNode : INode
     {
         public SpawnDronesNode(IReadOnlyList<int> droneBays) => _droneBays = droneBays;

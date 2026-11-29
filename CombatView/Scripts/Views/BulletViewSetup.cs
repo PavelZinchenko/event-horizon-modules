@@ -3,10 +3,10 @@ using UnityEngine;
 
 namespace CombatView.Views
 {
-    // The root component of the bullet prefabs (migration phase 5b, step 5). It replaces the legacy
-    // ProjectileInitializer, BeamInitializer and ParticleSystemInitializer, and the initializer part of
-    // CircularSawView. Configure runs once on the template of a look, as legacy PrefabCache.GetBulletPrefab ran the
-    // initializer; the instances copy its serialized values. Bind runs on each instance.
+    // The root component of the bullet prefabs. It replaces the legacy ProjectileInitializer, BeamInitializer and
+    // ParticleSystemInitializer, and the initializer part of CircularSawView. Configure runs once on the template of a
+    // look, as legacy PrefabCache.GetBulletPrefab ran the initializer; the instances copy its serialized values. Bind
+    // runs on each instance.
     public class BulletViewSetup : MonoBehaviour
     {
         [SerializeField] private SpriteView _bulletView;
@@ -80,7 +80,7 @@ namespace CombatView.Views
             // Legacy CircularSawView.Initialize.
             if (_sawView) _sawView.Initialize(look.Image, look.MainColor, look.MainColorMode);
 
-            // Step 6f-e: the horizon ring takes the look's colour; Size, Margins and Deformation set the lens and horizon.
+            // The horizon ring takes the look's colour; Size, Margins and Deformation set the lens and horizon.
             if (_blackHoleView)
                 _blackHoleView.Initialize(look.MainColor, look.MainColorMode, look.Size, look.Margins, look.Deformation);
         }

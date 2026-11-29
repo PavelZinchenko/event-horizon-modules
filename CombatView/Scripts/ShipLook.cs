@@ -19,8 +19,8 @@ namespace CombatView
         public readonly float Size;
     }
 
-    // How one ship, drone or decoy is drawn (migration phase 5b, step 4). The adapter builds it from the database, so
-    // this module never reads it; one look serves every ship of one definition.
+    // How one ship, drone or decoy is drawn. The adapter builds it from the database, so this module never reads it;
+    // one look serves every ship of one definition.
     public sealed class ShipLook
     {
         public ShipLook(Sprite sprite, float scale)
@@ -62,7 +62,7 @@ namespace CombatView
         // False for a stationary ship: no shadow, also with CombatViewSettings.Shadows on.
         public bool HasShadow { get; set; } = true;
 
-        // Step 7a: the view data of each device, in device order; a null entry shows nothing.
+        // The view data of each device, in device order; a null entry shows nothing.
         public IReadOnlyList<DeviceLook> Devices { get; set; } = Array.Empty<DeviceLook>();
 
         // Legacy rule: a model scale below 0.9 is a small ship (drone explosion, no wreck by default).

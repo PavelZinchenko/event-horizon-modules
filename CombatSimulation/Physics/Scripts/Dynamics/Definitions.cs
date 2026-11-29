@@ -97,10 +97,10 @@ namespace CombatSimulation.Physics
         public float Restitution;
         public Filter Filter;
 
-        // The shape adds nothing to the body's mass centre and inertia (a ship's shield, phase 5 of the core migration).
+        // The shape adds nothing to the body's mass centre and inertia (a ship's shield).
         public bool Massless;
 
-        // The game's default material (step 5): friction 0.2, bounce 0.2. Pairs with every shape.
+        // The game's default material: friction 0.2, bounce 0.2. Pairs with every shape.
         public static ShapeDef Default => new ShapeDef { Friction = 0.2f, Restitution = 0.2f };
     }
 
@@ -115,7 +115,7 @@ namespace CombatSimulation.Physics
         public Vec2 LocalAnchorB;
 
         // Angle of B minus angle of A at which the joint angle is zero. Always given by the caller, never taken from
-        // the current poses (P4 owner decision 3).
+        // the current poses.
         public float ReferenceAngle;
 
         // Limits of the joint angle in radians, within [-π, π], lower ≤ upper.
@@ -128,7 +128,7 @@ namespace CombatSimulation.Physics
     }
 
     // Rope: the distance between two anchor points never exceeds the length. It only pulls; while slack it acts only
-    // to stop the ends at the rope length within the step. Ropes never join a teleport group (P4 owner decision 4).
+    // to stop the ends at the rope length within the step. Ropes never join a teleport group.
     public struct RopeDef
     {
         public BodyId BodyA;
@@ -151,7 +151,7 @@ namespace CombatSimulation.Physics
         Rope,
     }
 
-    // Collision filter of a shape, a bullet or a query (step 5, owner decision 7). The core puts side × class in the bits.
+    // Collision filter of a shape, a bullet or a query. The core puts side × class in the bits.
     //
     // Two filters pair unless one of them ignores a category of the other. All zero (the default) means no category
     // and nothing ignored, so the default pairs with everything, and a ShapeDef built without a filter keeps the

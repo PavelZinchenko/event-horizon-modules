@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace CombatView.Effects
 {
-    // One template per record element type and image (migration phase 5b, step 3), as legacy
-    // PrefabCache.GetEffectPrefab: a configured copy of the type's prefab, kept inactive in the pool storage. The
-    // instances of an element come from its template, so the prefab itself never changes.
+    // One template per record element type and image, as legacy PrefabCache.GetEffectPrefab: a configured copy of the
+    // type's prefab, kept inactive in the pool storage. The instances of an element come from its template, so the
+    // prefab itself never changes.
     internal sealed class EffectTemplates
     {
         public EffectTemplates(PrefabPool prefabs)
@@ -32,7 +32,7 @@ namespace CombatView.Effects
             return template;
         }
 
-        // Legacy PrefabCache.GetEffectPrefab, plus the new Laser (owner question 10).
+        // Legacy PrefabCache.GetEffectPrefab, plus the new Laser.
         private static string PrefabPath(EffectKind kind)
         {
             switch (kind)

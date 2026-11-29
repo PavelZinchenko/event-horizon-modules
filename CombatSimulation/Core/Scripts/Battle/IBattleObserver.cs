@@ -17,8 +17,8 @@ namespace CombatSimulation.Core
     {
         public readonly EntityId Entity;
         public readonly long SourceTick, AppliedTick;
-        // IsMissile (P3): a homing projectile, corrected by replacement. The errors are the change of its present
-        // position and angle, Radius is its own, and it has no resources.
+        // IsMissile: a homing projectile, corrected by replacement. The errors are the change of its present position
+        // and angle, Radius is its own, and it has no resources.
         public readonly bool HasHistory, IsDrone, IsMissile;
         public readonly Vec2 PositionError;
         public readonly float AngleError, Radius, ArmorBefore, ArmorAfter, ArmorMax, ShieldBefore, ShieldAfter, ShieldMax;

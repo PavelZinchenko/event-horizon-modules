@@ -58,7 +58,7 @@ namespace CombatSimulation.Runtime
         public bool SubmitModeCommand(int kind, long targetTick, long argument0 = 0, long argument1 = 0) =>
             _battle.Submit(new ModeCommand(BattleId, _nextCommandId++, targetTick, kind, argument0, argument1));
 
-        // Battle continuity (D12), local battles only.
+        // Battle continuity, local battles only.
         public bool Ceasefire(bool enabled, long targetTick) =>
             _battle.Submit(BattleCommand.Ceasefire(BattleId, _nextCommandId++, targetTick, enabled));
 
@@ -120,7 +120,7 @@ namespace CombatSimulation.Runtime
                 }
                 else if (item.Kind == BattleEventKind.Spawn && snapshot.TryGetShip(item.EntityId, out var ship))
                 {
-                    // A decoy has no pilot (phase 5, step 10c).
+                    // A decoy has no pilot.
                     if (!_battle.Setup.IsLocalOwner(ship.Owner) || ship.IsDecoy) continue;
                     var pilot = _provider.CreatePilot(snapshot, ship, out var schedule);
                     if (pilot == null) continue;

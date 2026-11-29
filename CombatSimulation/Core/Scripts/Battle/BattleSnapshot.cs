@@ -27,7 +27,7 @@ namespace CombatSimulation.Core
         public BattleResult CandidateResult { get; private set; }
         public bool IsCompleted => Result.IsCompleted;
 
-        // The ceasefire after this tick's battle commands (battle continuity, D12).
+        // The ceasefire after this tick's battle commands (battle continuity).
         public bool Ceasefire { get; private set; }
 
         // Active roster ships in roster order, then drones and decoys in entity ID order.
@@ -36,17 +36,17 @@ namespace CombatSimulation.Core
         // Live bullets in storage order; the order has no meaning.
         public ReadOnlySpan<BulletState> Bullets => new ReadOnlySpan<BulletState>(_bullets, 0, _bulletCount);
 
-        // Live worm tail segments in storage order; the order has no meaning (phase 5, step 7d).
+        // Live worm tail segments in storage order; the order has no meaning.
         public ReadOnlySpan<RepairBotState> RepairBots => new ReadOnlySpan<RepairBotState>(_repairBots, 0, _repairBotCount);
 
-        // The shield devices of the ships, in ship and device order (phase 5, step 10d).
+        // The shield devices of the ships, in ship and device order.
         public ReadOnlySpan<ShieldState> Shields => new ReadOnlySpan<ShieldState>(_shields, 0, _shieldCount);
         public ReadOnlySpan<TailSegmentState> Segments => new ReadOnlySpan<TailSegmentState>(_segments, 0, _segmentCount);
 
-        // Live asteroids in setup order (phase 5, step 14).
+        // Live asteroids in setup order.
         public ReadOnlySpan<AsteroidState> Asteroids => new ReadOnlySpan<AsteroidState>(_asteroids, 0, _asteroidCount);
 
-        // Live pickups in storage order; the order has no meaning (loot plan, L7).
+        // Live pickups in storage order; the order has no meaning.
         public ReadOnlySpan<PickupState> Pickups => new ReadOnlySpan<PickupState>(_pickups, 0, _pickupCount);
 
         // Live static obstacles in storage order (Frontier's island).
@@ -72,7 +72,7 @@ namespace CombatSimulation.Core
         public ReadOnlySpan<BarrelState> GetBarrels(in ShipState ship) =>
             new ReadOnlySpan<BarrelState>(_barrels, ship.BarrelStart, ship.Definition.Barrels.Count);
 
-        // In Definition.Satellites order (phase 5, step 12c).
+        // In Definition.Satellites order.
         public ReadOnlySpan<SatelliteState> GetSatellites(in ShipState ship) =>
             new ReadOnlySpan<SatelliteState>(_satellites, ship.SatelliteStart, ship.Definition.Satellites.Count);
 
@@ -89,8 +89,8 @@ namespace CombatSimulation.Core
             return false;
         }
 
-        // A copy for a reader on another thread (phase 7, step 5): the battle never writes it. Pass a copy of the same
-        // battle to reuse its arrays; it allocates only to grow them. The state structs hold only immutable definitions.
+        // A copy for a reader on another thread: the battle never writes it. Pass a copy of the same battle to reuse
+        // its arrays; it allocates only to grow them. The state structs hold only immutable definitions.
         public BattleSnapshot CopyTo(BattleSnapshot target = null)
         {
             target ??= new BattleSnapshot(BattleId, _unitCount);

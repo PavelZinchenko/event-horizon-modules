@@ -4,8 +4,8 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // The battle mode's hooks and actions (battle modes, phase 2). The mode runs at stage 1 before the queued commands,
-    // and at stage 13. It never runs inside a stage.
+    // The battle mode's hooks and actions (battle modes). The mode runs at stage 1 before the queued commands, and at
+    // stage 13. It never runs inside a stage.
     public sealed partial class Battle
     {
         public bool Submit(in ModeCommand command)

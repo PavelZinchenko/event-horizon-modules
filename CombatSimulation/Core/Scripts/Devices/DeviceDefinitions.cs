@@ -43,7 +43,7 @@ namespace CombatSimulation.Core
         public bool IsTurret { get; }
         public float MuzzleOffset { get; }
 
-        // The carrier: Hull, or an index in ShipDefinition.Satellites (phase 5, step 12c).
+        // The carrier: Hull, or an index in ShipDefinition.Satellites.
         public int Satellite { get; }
 
         // Position remains the rest muzzle for fixed-barrel callers. The offset rotates around its pivot.
@@ -53,22 +53,21 @@ namespace CombatSimulation.Core
         private static Vec2 Direction(float angle) => new Vec2((float)Math.Cos(angle), (float)Math.Sin(angle));
     }
 
-    // Immutable parameters of one ship device. Each device class is explicit code; from phase 5, step 7 (H2) the gate
-    // devices compose the shared ActivationPolicy, ShipStatus and lethal damage condition. The device index in
-    // ShipDefinition.Devices is also its control bit.
+    // Immutable parameters of one ship device. Each device class is explicit code; the gate devices compose the shared
+    // ActivationPolicy, ShipStatus and lethal damage condition. The device index in ShipDefinition.Devices is also its
+    // control bit.
     public abstract class DeviceDefinition
     {
         private protected DeviceDefinition() { }
 
-        // The ship this device launches: a drone, or a clone (phase 5, step 7c); null for other devices. A launched
-        // ship launches none.
+        // The ship this device launches: a drone, or a clone; null for other devices. A launched ship launches none.
         public virtual ShipDefinition ChildShip => null;
 
         internal abstract void Validate(int barrelCount);
         internal abstract ShipDevice CreateDevice(int index);
     }
 
-    // Legacy weapon classes that fire projectiles from a held key (phase 5, step 4a).
+    // Legacy weapon classes that fire projectiles from a held key.
     public enum CannonMode : byte
     {
         // Legacy CommonCannon: one bullet per shot.
@@ -81,23 +80,22 @@ namespace CombatSimulation.Core
         // count of the magazine.
         MachineGun,
 
-        // Legacy ManageableCannon (phase 5, step 4b): one bullet at a time. Releasing the key detonates it; the barrel
-        // and the weapon cooldown start in the tick after its loss.
+        // Legacy ManageableCannon: one bullet at a time. Releasing the key detonates it; the barrel and the weapon
+        // cooldown start in the tick after its loss.
         Manageable,
 
-        // Legacy ChargeableCannon (phase 5, step 4f): the held key charges the weapon; the release fires one bullet with
-        // the charge (WeaponCharge). Built with CannonDefinition.Charged.
+        // Legacy ChargeableCannon: the held key charges the weapon; the release fires one bullet with the charge
+        // (WeaponCharge). Built with CannonDefinition.Charged.
         Charging,
 
-        // Legacy ContinuousCannon with a bullet that is not a beam (phase 5, step 4g): one bullet at a time. The held key
-        // renews its lifetime for EnergyCost per second; the shot costs EnergyCost (legacy ActivationCost of a bullet
-        // without a continuous controller).
+        // Legacy ContinuousCannon with a bullet that is not a beam: one bullet at a time. The held key renews its
+        // lifetime for EnergyCost per second; the shot costs EnergyCost (legacy ActivationCost of a bullet without a
+        // continuous controller).
         Continuous,
     }
 
-    // Legacy CommonCannon (Q1): fires while the control bit is held, every cooldown, while energy allows. Phase 5, step
-    // 4a adds the multi-shot and machine gun modes; step 4b the manageable mode; step 4f the charging mode; step 4g the
-    // continuous mode.
+    // Legacy CommonCannon: fires while the control bit is held, every cooldown, while energy allows. It also has the
+    // multi-shot, machine gun, manageable, charging and continuous modes.
     public sealed class CannonDefinition : DeviceDefinition
     {
         public CannonDefinition(int barrelIndex, float cooldown, float energyCost, float spread, BulletDefinition bullet,
@@ -187,8 +185,8 @@ namespace CombatSimulation.Core
         internal override ShipDevice CreateDevice(int index) => new CannonDevice(this, index);
     }
 
-    // A device the core cannot run yet (phase 4, D1). It keeps its index and control bit and does nothing: it spends
-    // no energy and spawns nothing. Its weight and passive energy use are already in the ship stats.
+    // A device the core cannot run yet. It keeps its index and control bit and does nothing: it spends no energy and
+    // spawns nothing. Its weight and passive energy use are already in the ship stats.
     public sealed class InertDeviceDefinition : DeviceDefinition
     {
         internal override void Validate(int barrelCount) { }

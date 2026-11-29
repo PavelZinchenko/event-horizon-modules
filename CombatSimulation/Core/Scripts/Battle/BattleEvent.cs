@@ -15,45 +15,45 @@ namespace CombatSimulation.Core
         Hit = 5,
         Disarm = 6,
 
-        // Network only (P2): a predicted copy of a remote bullet takes its owner's ID. EntityId is the new ID and
-        // PreviousId the copy's; the body and its view stay.
+        // Network only: a predicted copy of a remote bullet takes its owner's ID. EntityId is the new ID and PreviousId
+        // the copy's; the body and its view stay.
         Rename = 7,
 
-        // For presentation (phase 5, step 11b): a teleporter jump. EntityId is the ship, Point the start and Destination
-        // the end, DeviceIndex the teleporter.
+        // For presentation: a teleporter jump. EntityId is the ship, Point the start and Destination the end,
+        // DeviceIndex the teleporter.
         Teleport = 8,
 
-        // For presentation (phase 5, step 11c): a gravity generator use. EntityId is the ship, Point the centre of the
-        // wave, DeviceIndex the generator.
+        // For presentation: a gravity generator use. EntityId is the ship, Point the centre of the wave, DeviceIndex
+        // the generator.
         GravityWave = 9,
 
-        // For presentation (phase 5, step 14): an asteroid left. EntityId is the asteroid, Point its last position, Tag
-        // its AsteroidSetup.Tag (exploration objects). Side is -1: an asteroid belongs to no side. RemovalReason is Death,
+        // For presentation: an asteroid left. EntityId is the asteroid, Point its last position, Tag its
+        // AsteroidSetup.Tag (exploration objects). Side is -1: an asteroid belongs to no side. RemovalReason is Death,
         // or Vanish when a mode removed it (ModeContext.VanishAsteroid): no explosion and no loot.
         AsteroidRemoval = 10,
 
-        // For presentation (phase 5b, step 4): what one ship lost at stage 10 of the tick, for the damage text.
+        // For presentation: what one ship lost at stage 10 of the tick, for the damage text.
         // EntityId is the ship, Damage the amount and DeviceIndex the damage type, or -1 for the shield. Armor
         // damage is after the shield and the armor resistance, by type; one event per type with damage. They come last
         // in the batch, after the result.
         Damage = 11,
 
-        // For presentation (phase 5b, step 7b): a repair bot or a tail segment left the battle. EntityId is the object,
-        // ParentId its ship, Point its last position and RemovalReason the reason. The views of these objects live by
-        // the snapshot; this tells a death from an expiry or a vanish.
+        // For presentation: a repair bot or a tail segment left the battle. EntityId is the object, ParentId its ship,
+        // Point its last position and RemovalReason the reason. The views of these objects live by the snapshot; this
+        // tells a death from an expiry or a vanish.
         AuxiliaryRemoval = 12,
 
-        // For presentation (satellite plan, phase 6): a destructible satellite died or respawned. EntityId is its ship,
-        // DeviceIndex the satellite index, Point its position, and RemovalReason Death for a death or None for a respawn.
+        // For presentation: a destructible satellite died or respawned. EntityId is its ship, DeviceIndex the satellite
+        // index, Point its position, and RemovalReason Death for a death or None for a respawn.
         SatelliteChange = 13,
 
         // For the application (battle modes): an event that the mode published (ModeContext.Publish). ModeEvent has the
         // mode's code and values.
         Mode = 14,
 
-        // A pickup left (loot plan, L7). EntityId is the pickup, Tag its reward ID, Point its last position, and
-        // RemovalReason Collected (ParentId is the collecting ship), Expiry or Vanish. Side is -1. Views read the pickups
-        // from the snapshot, so a pickup has no spawn event.
+        // A pickup left. EntityId is the pickup, Tag its reward ID, Point its last position, and RemovalReason
+        // Collected (ParentId is the collecting ship), Expiry or Vanish. Side is -1. Views read the pickups from the
+        // snapshot, so a pickup has no spawn event.
         PickupRemoval = 15,
     }
 
@@ -68,23 +68,24 @@ namespace CombatSimulation.Core
         // A remote bullet that its owner's fire confirmations do not list. Never sent by an owner.
         Unconfirmed,
 
-        // A ship left without a death (vanish command, D12). The roster records a retreat.
+        // A ship left without a death (vanish command). The roster records a retreat.
         Vanish,
 
-        // A ship took a pickup (loot plan, L7). Pickups only; never sent.
+        // A ship took a pickup. Pickups only; never sent.
         Collected,
     }
 
-    // Presentation only (step 6f-f, TODO/black_hole.md): whether the view plays the death effects of a ship, a part of
-    // a ship or an asteroid that died. None: no explosion, wreck or explosion sound; the detonator's burst or the black
-    // hole's shrink is the visual. The reason stays Death for the roster, the ledger and the triggers.
+    // Presentation only (docs/combat_simulator/core_weapons.md, "Black hole pull"): whether the view plays the death
+    // effects of a ship, a part of a ship or an asteroid that died. None: no explosion, wreck or explosion sound; the
+    // detonator's burst or the black hole's shrink is the visual. The reason stays Death for the roster, the ledger and
+    // the triggers.
     public enum DeathEffect : byte
     {
         Normal,
         None,
     }
 
-    // The same set as the application's roster change reasons (phase 3a).
+    // The same set as the application's roster change reasons.
     public enum UnitTransitionReason : byte
     {
         None,
@@ -124,7 +125,7 @@ namespace CombatSimulation.Core
         public readonly DroneBayKey? BayKey;
         public bool IsDrone => BayKey.HasValue;
 
-        // Spawn and removal of a decoy (phase 5, step 10c): Definition is its DecoyDefinition.Ship.
+        // Spawn and removal of a decoy: Definition is its DecoyDefinition.Ship.
         public readonly bool IsDecoy;
         public readonly int Side;
         public readonly int Owner;
@@ -135,12 +136,12 @@ namespace CombatSimulation.Core
 
         public readonly RemovalReason RemovalReason;
 
-        // Removal of a ship, an auxiliary object or an asteroid with reason Death (step 6f-f). Normal otherwise.
+        // Removal of a ship, an auxiliary object or an asteroid with reason Death. Normal otherwise.
         public readonly DeathEffect DeathEffect;
 
-        // Bullet removal (phase 5b, step 6, owner question 7 (a)): the trigger conditions of the removal, for the sound
-        // and effect triggers of the view. Presentation only. The owner gives the conditions that fired; another device
-        // derives them from the reason and the definition (BulletTriggers.RemovalConditions).
+        // Bullet removal: the trigger conditions of the removal, for the sound and effect triggers of the view.
+        // Presentation only. The owner gives the conditions that fired; another device derives them from the reason and
+        // the definition (BulletTriggers.RemovalConditions).
         public readonly BulletTriggerConditions RemovalConditions;
 
         public readonly UnitStatus PreviousStatus;
@@ -148,14 +149,14 @@ namespace CombatSimulation.Core
         public readonly UnitTransitionReason TransitionReason;
         public readonly int Revision;
 
-        // Roster transition: the deficits the slot retains after it (B4).
+        // Roster transition: the deficits the slot retains after it.
         public readonly float ArmorDeficit;
         public readonly float ShieldDeficit;
 
         public readonly BattleResult Result;
 
         // Hit: the attacker, the damage before the shield, and the contact point (zero for a ship touch). Ship removal:
-        // the ship's last position, and Velocity its linear velocity (loot plan, L2: the mode places the drop).
+        // the ship's last position, and Velocity its linear velocity (the mode places the drop).
         public readonly EntityId AttackerId;
         public readonly float Damage;
         public readonly Vec2 Point;

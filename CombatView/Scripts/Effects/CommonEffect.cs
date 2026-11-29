@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace CombatView.Effects
 {
-    // Copied from legacy Combat.Effects.CommonEffect (migration phase 5b, step 3). As a record element (Flash,
-    // FlashAdditive, Sprite) it takes the element image, as legacy SpriteEffectInitializer did.
+    // Copied from legacy Combat.Effects.CommonEffect. As a record element (Flash, FlashAdditive, Sprite) it takes the
+    // element image, as legacy SpriteEffectInitializer did.
     [RequireComponent(typeof(Renderer))]
     public class CommonEffect : EffectBase, IEffectElement
     {

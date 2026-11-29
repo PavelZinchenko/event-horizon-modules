@@ -3,11 +3,10 @@ using UnityEngine;
 
 namespace CombatView.Effects
 {
-    // Copied from legacy Combat.Effects.LightningEffect (migration phase 5b, step 3): a Lightning or LightningStrike
-    // element. Lightning draws a new line in a new direction every frame; LightningStrike draws one line that fades.
-    // Size is the diameter, so the line is half of it long; the particle size is its width. The element image goes to
-    // the line through a property block, so the instances share the prefab material, as legacy instances shared the
-    // template's.
+    // Copied from legacy Combat.Effects.LightningEffect: a Lightning or LightningStrike element. Lightning draws a new
+    // line in a new direction every frame; LightningStrike draws one line that fades. Size is the diameter, so the line
+    // is half of it long; the particle size is its width. The element image goes to the line through a property block,
+    // so the instances share the prefab material, as legacy instances shared the template's.
     [RequireComponent(typeof(LightningView), typeof(LineRenderer))]
     public class LightningEffect : ViewEffect, IEffectElement
     {

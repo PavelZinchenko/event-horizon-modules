@@ -188,7 +188,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(3, driver.Battle.Snapshot.CopyTo(copy).Units.Length);
         }
 
-        // TODO/captain_perks.md, C11: the mode's teleport wraps the position, sets the angle, stops the ship, and adds a
+        // Frontier's cheater: the mode's teleport wraps the position, sets the angle, stops the ship, and adds a
         // Teleport event with device index -1.
         [Test]
         public void TeleportMovesAndStopsTheShip()
@@ -376,8 +376,8 @@ namespace CombatSimulation.Core.Tests
             Assert.AreNotEqual(ship, driver.Entity(1));
         }
 
-        // Frontier's preparation clears the enemy's bullets (TODO/core_results.md, play check): a disposal without the
-        // bullet's triggers.
+        // Frontier's preparation clears the enemy's bullets (docs/combat_simulator/battle_modes.md, "Mode context"): a
+        // disposal without the bullet's triggers.
         [Test]
         public void AModeVanishesABulletWithoutItsTriggers()
         {

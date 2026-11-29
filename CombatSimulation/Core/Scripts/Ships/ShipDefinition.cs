@@ -4,7 +4,8 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // Immutable ship parameters built at setup. Phase 2 builds them from code fixtures; phase 4 from the database.
+    // Immutable ship parameters built at setup. Tests build them from code fixtures; the game's mapper from the
+    // database.
     public sealed class ShipDefinition
     {
         // ControlFrame.Systems has one bit per device.
@@ -137,37 +138,36 @@ namespace CombatSimulation.Core
         // Distance from the body origin to the farthest hull point. For a circle hull at the origin, its radius.
         public float HullRadius { get; }
 
-        // Legacy Body.WorldScale (ShipModel.ModelScale): the target size in the area falloff (phase 5, step 3, E6).
+        // Legacy Body.WorldScale (ShipModel.ModelScale): the target size in the area falloff.
         // 2 x HullRadius unless set.
         public float Scale { get; }
 
         // Legacy TeleportAction excludes Starbase and Special ship types, including their drones and clones.
         public bool TeleportImmune { get; }
 
-        // Legacy prefab constraints (exploration plan, E15): a starbase has a fixed position, a turret also a fixed
-        // rotation. The ship's body has these flags; contacts and impulses do not move it.
+        // Legacy prefab constraints: a starbase has a fixed position, a turret also a fixed rotation. The ship's body
+        // has these flags; contacts and impulses do not move it.
         public BodyFlags BodyFlags { get; }
 
-        // Loot plan, L5: a drone with it collects pickups (Frontier's salvage drone). A roster ship collects by
+        // A drone with it collects pickups (Frontier's salvage drone). A roster ship collects by
         // ModeContext.SetCollector instead.
         public bool CollectsPickups { get; }
 
-        // Loot plan, L9: stage 3 adds these flags to the ship's status every tick, from its spawn on, as BodyFlags do for
-        // the body (Frontier's salvage drone: NoContacts, legacy UntouchableSystem).
+        // Stage 3 adds these flags to the ship's status every tick, from its spawn on, as BodyFlags do for the body
+        // (Frontier's salvage drone: NoContacts, legacy UntouchableSystem).
         public ShipStatusFlags PermanentStatus { get; }
 
         public TargetPriority TargetPriority { get; }
 
-        // Legacy Features.ChanceToAvoidMissile (missile camouflage, phase 5, step 9a): a homing search skips the ship
-        // with this chance.
+        // Legacy Features.ChanceToAvoidMissile (missile camouflage): a homing search skips the ship with this chance.
         public float ChanceToAvoidMissile { get; }
 
         // Physics parts in hull shape order, each shape's parts in its own order. The order is the shape order
         // within the entity (contact ordering, key 6) and the target shape index of hit records.
         public IReadOnlyList<HullPart> HullParts { get; }
 
-        // Hash of the part geometry in order (D5). Both duel peers must build the same hull; the match handshake
-        // compares this value. Every float counts bit by bit, so any difference in the built hull changes it.
+        // Hash of the part geometry in order. Both duel peers must build the same hull; the match handshake compares
+        // this value. Every float counts bit by bit, so any difference in the built hull changes it.
         public ulong HullHash { get; }
 
         public float Mass { get; }
@@ -178,7 +178,7 @@ namespace CombatSimulation.Core
         // The engine while energy is zero. Null: the ship neither thrusts nor turns without energy.
         public EngineDefinition EngineWithoutEnergy { get; }
 
-        // Maximum armor. Armor repairs only at the rate below (Q7; phase 5, step 13).
+        // Maximum armor. Armor repairs only at the rate below.
         public float Armor { get; }
 
         // Armor as a resource, the one source for the armor pool and its correction bits. Rate and delay are legacy
@@ -194,12 +194,12 @@ namespace CombatSimulation.Core
         public ResourceDefinition Shield { get; }
         public ResourceDefinition Energy { get; }
 
-        // Multiplies the ramming damage this ship deals (Q8).
+        // Multiplies the ramming damage this ship deals.
         public float RammingDamageMultiplier { get; }
 
         public IReadOnlyList<BarrelDefinition> Barrels { get; }
 
-        // Bodies steered to their slots (phase 5, step 12c). A barrel names its carrier.
+        // Bodies steered to their slots. A barrel names its carrier.
         public IReadOnlyList<SatelliteDefinition> Satellites { get; }
 
         // The barrel of an aiming satellite, or -1.
@@ -222,10 +222,10 @@ namespace CombatSimulation.Core
         // In control-bit order: device i reads bit i of the control frame.
         public IReadOnlyList<DeviceDefinition> Devices { get; }
 
-        // A correction carries timers for these devices only (network plan, G1).
+        // A correction carries timers for these devices only.
         internal int PointDefenseCount { get; }
 
-        // By damage type (D4). Empty: every type takes full damage. Otherwise one entry per battle damage type.
+        // By damage type. Empty: every type takes full damage. Otherwise one entry per battle damage type.
         public IReadOnlyList<DamageResistance> Resistances { get; }
 
         internal DamageResistance Resistance(int type) => type < _resistances.Length ? _resistances[type] : default;

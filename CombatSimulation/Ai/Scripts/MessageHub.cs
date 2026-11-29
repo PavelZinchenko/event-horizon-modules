@@ -3,9 +3,9 @@ using CombatSimulation.Core;
 
 namespace CombatSimulation.Ai
 {
-    // One hub per battle (T5). A sender reaches every listener of the message that is still in the snapshot, not
-    // hostile to the sender (legacy IsAlly on the current allegiances, D13) and not the sender. Listeners subscribe at
-    // their first evaluation, so delivery follows the pilot registration order.
+    // One hub per battle. A sender reaches every listener of the message that is still in the snapshot, not hostile to
+    // the sender (legacy IsAlly on the current allegiances) and not the sender. Listeners subscribe at their first
+    // evaluation, so delivery follows the pilot registration order.
     public sealed class MessageHub
     {
         public int GetMessageId(string name) => _messageIds.GetId(name);

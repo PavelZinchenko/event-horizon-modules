@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace CombatView.Effects
 {
-    // The camera shake of the combat scene (migration phase 5b, step 3), legacy Scene.Shake and Scene.ViewRect: the
-    // strongest shake wins, it decays by 2 x the real time, and the camera rect moves by it in a new random direction on
-    // each read. The adapter adds Offset to the camera rect.
+    // The camera shake of the combat scene, legacy Scene.Shake and Scene.ViewRect: the strongest shake wins, it decays
+    // by 2 x the real time, and the camera rect moves by it in a new random direction on each read. The adapter adds
+    // Offset to the camera rect.
     public sealed class CameraShake
     {
         // The camera centre, in the drawn space of the views.
@@ -28,8 +28,8 @@ namespace CombatView.Effects
         private float _disturbance;
     }
 
-    // Copied from legacy Combat.Effects.ShakeEffect (migration phase 5b, step 3): a Shake element shakes the camera once,
-    // when it becomes visible, by its world size.
+    // Copied from legacy Combat.Effects.ShakeEffect: a Shake element shakes the camera once, when it becomes visible,
+    // by its world size.
     public sealed class ShakeEffect : IEffect
     {
         public ShakeEffect(CameraShake shake, Transform parent)
@@ -45,7 +45,7 @@ namespace CombatView.Effects
             {
                 if (_active == value) return;
 
-                // World size: a record on a bullet scales with the bullet (mapping table, S1).
+                // World size: a record on a bullet scales with the bullet (mapping table).
                 if (value && _parent)
                     _shake.Shake(_parent.position, _parent.lossyScale.z * Size);
 

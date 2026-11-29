@@ -4,10 +4,9 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // One static obstacle that a mode adds (Frontier's island, TODO/other_modes.md, O8; legacy
-    // SpaceObjectFactory.CreateAsteroidPlatform and StaticPlatform). The outline is in body units around the origin,
-    // concave allowed; the constructor splits it into convex parts, so an obstacle that exists is valid. Allocates; for
-    // setup, not for the step.
+    // One static obstacle that a mode adds (Frontier's island; legacy SpaceObjectFactory.CreateAsteroidPlatform and
+    // StaticPlatform). The outline is in body units around the origin, concave allowed; the constructor splits it into
+    // convex parts, so an obstacle that exists is valid. Allocates; for setup, not for the step.
     public sealed class ObstacleSetup
     {
         public ObstacleSetup(IReadOnlyList<Vec2> outline, Vec2 position, float angle, Allegiance allegiance, float mass,
@@ -72,7 +71,7 @@ namespace CombatSimulation.Core
         public BodyId Body;
         public ShapeId[] Shapes;
 
-        // A local owner: only a mode adds an obstacle, and a battle with remote owners has no mode actions (D10).
+        // A local owner: only a mode adds an obstacle, and a battle with remote owners has no mode actions.
         public int Owner;
 
         // ModeContext.RemoveObstacle: it leaves at stage 12.
@@ -106,10 +105,11 @@ namespace CombatSimulation.Core
         }
     }
 
-    // The island (TODO/other_modes.md, O8). A body with a fixed position and rotation and one shape for each convex part.
-    // Legacy layer Platform: it blocks asteroids and the ships that are hostile to it, and ignores bullets, missiles,
-    // drones and its friends (CollisionFilters.Obstacle). It takes no damage and no push. It rams a hostile ship or an
-    // asteroid as a ship does (RammingTracker); a ship that touches it deals it nothing. Local battles only.
+    // The island (docs/combat_simulator/battle_modes.md, "Obstacles"). A body with a fixed position and rotation and
+    // one shape for each convex part. Legacy layer Platform: it blocks asteroids and the ships that are hostile to it,
+    // and ignores bullets, missiles, drones and its friends (CollisionFilters.Obstacle). It takes no damage and no
+    // push. It rams a hostile ship or an asteroid as a ship does (RammingTracker); a ship that touches it deals it
+    // nothing. Local battles only.
     internal sealed class Obstacles
     {
         public Obstacles(BattleWorld world) => _world = world;

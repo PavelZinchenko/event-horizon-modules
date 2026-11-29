@@ -6,8 +6,9 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Phase 5, step 13: legacy armor repair (ArmorRepairRate, ArmorRepairCooldown), the examples of "Ship stats (13)"
-    // in TODO/battle_simulator_phase5_part2.md. A bionic ship with armor 1,000: 10 per second (0.2 per tick) after 1 s.
+    // Phase 5, step 13: legacy armor repair (ArmorRepairRate, ArmorRepairCooldown), the examples of
+    // docs/combat_simulator/core.md, "Ship resources". A bionic ship with armor 1,000: 10 per second (0.2 per tick)
+    // after 1 s.
     public class ArmorRepairTests
     {
         private const float Tolerance = 1e-3f;

@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace CombatView.Effects
 {
-    // Copied from legacy Combat.Effects.FlickerEffect (migration phase 5b, step 3). The flicker uses the effect random
-    // source instead of UnityEngine.Random.
+    // Copied from legacy Combat.Effects.FlickerEffect. The flicker uses the effect random source instead of
+    // UnityEngine.Random.
     [RequireComponent(typeof(Renderer))]
     public class FlickerEffect : EffectBase
     {

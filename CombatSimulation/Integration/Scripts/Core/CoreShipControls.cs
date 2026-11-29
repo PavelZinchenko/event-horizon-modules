@@ -7,7 +7,7 @@ using GameDatabase.Model;
 namespace Combat.Integration.Core
 {
     // Describes the controllable systems of one core ship. Key groups follow legacy GetKeyBindings: device indices
-    // grouped by key binding, sorted by key; devices with a key below 0 have no button (phase 4, step 3a).
+    // grouped by key binding, sorted by key; devices with a key below 0 have no button.
     public sealed class CoreShipControls : IShipControlDescription
     {
         public CoreShipControls(CoreShipMapping mapping)
@@ -41,7 +41,7 @@ namespace Combat.Integration.Core
         public IReadOnlyList<int> DroneBays { get; }
 
         public SpriteId GetButtonIcon(int system) => _mapping.Devices[system].Icon;
-        // Legacy ShouReleaseButtonImmediately over the group (phase 5, step 11b, finding 7).
+        // Legacy ShouReleaseButtonImmediately over the group.
         public bool ReleaseImmediately(int keyGroup) => _releaseImmediately[keyGroup];
 
         public float GetCooldown(int system) => _devices[system].Cooldown;

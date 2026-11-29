@@ -68,7 +68,7 @@ namespace CombatSimulation.Core
         public readonly SpawnPose Pose;
         public readonly RemovalReason RemovalReason;
 
-        // A unit's Killed change or a removal with reason Death (step 6f-f): the view's death effect. Normal otherwise.
+        // A unit's Killed change or a removal with reason Death: the view's death effect. Normal otherwise.
         public readonly DeathEffect DeathEffect;
 
         // Bullet spawns: the identity inputs of SpawnIdentity.CreateChild besides parent and tick. Device uses: the device.
@@ -76,21 +76,21 @@ namespace CombatSimulation.Core
         public readonly int BarrelIndex;
         public readonly uint SpawnSequence;
 
-        // Plain projectile spawns only (network plan, P1): Pose holds the owner's muzzle position and launch angle.
+        // Plain projectile spawns only: Pose holds the owner's muzzle position and launch angle.
         public readonly bool HasLaunchPose;
 
         // Missile or turret target changes: the new target, or null. A sticky bullet may name a
-        // tail segment (phase 5, step 5a).
+        // tail segment.
         public readonly EntityId TargetId;
         public readonly bool TargetIsSegment;
 
-        // Allegiance changes only (D13).
+        // Allegiance changes only.
         public readonly Allegiance Allegiance;
 
-        // Device uses only (phase 5, step 7): the use started at the tick, else it ended.
+        // Device uses only: the use started at the tick, else it ended.
         public readonly bool UseStarted;
 
-        // Bullet spawns of a charging weapon only (phase 5, step 4f, H7): the charge ticks of the shot; 0 otherwise.
+        // Bullet spawns of a charging weapon only: the charge ticks of the shot; 0 otherwise.
         public readonly int ChargeTicks;
 
         private OwnerOperation(BattleId battleId, int owner, ulong sequence, long tick, OwnerOperationKind kind,
@@ -140,7 +140,7 @@ namespace CombatSimulation.Core
                 bayKey: bayKey, removalReason: reason, deathEffect: deathEffect);
 
         // A fire confirmation: one projectile or beam the owner created. A plain projectile carries its launch: the
-        // muzzle position and the launch angle (P1); the receiver aims its copy with them. Beams and homing projectiles
+        // muzzle position and the launch angle; the receiver aims its copy with them. Beams and homing projectiles
         // carry none; the receiver places a missing one from its own spawn history of the parent.
         public static OwnerOperation BulletFired(BattleId battleId, int owner, ulong sequence, long tick,
             EntityId entityId, EntityId parentId, int deviceIndex, int barrelIndex, uint spawnSequence,
@@ -156,24 +156,24 @@ namespace CombatSimulation.Core
                 parentId: parentId, pose: new SpawnPose(muzzle, angle, Vec2.Zero), deviceIndex: deviceIndex,
                 barrelIndex: barrelIndex, spawnSequence: spawnSequence, hasLaunchPose: true, chargeTicks: chargeTicks);
 
-        // A roster ship started its retreat at tick (network plan, G1). It completes Battle.RetreatTicks later.
+        // A roster ship started its retreat at tick. It completes Battle.RetreatTicks later.
         // A retreat happens at most once per ship and cannot be cancelled.
         public static OwnerOperation RetreatStarted(BattleId battleId, int owner, ulong sequence, long tick, EntityId entityId) =>
             new OwnerOperation(battleId, owner, sequence, tick, OwnerOperationKind.Retreat, entityId);
 
-        // A homing projectile's search at tick chose another target, or none (network plan, P3). The receiver's copy
-        // takes it and the owner's search schedule; between the owner's records the copy searches locally.
+        // A homing projectile's search at tick chose another target, or none. The receiver's copy takes it and the
+        // owner's search schedule; between the owner's records the copy searches locally.
         public static OwnerOperation MissileTargetChanged(BattleId battleId, int owner, ulong sequence, long tick,
             EntityId entityId, EntityId targetId, bool targetIsSegment = false) =>
             new OwnerOperation(battleId, owner, sequence, tick, OwnerOperationKind.MissileTarget, entityId, targetId: targetId,
                 targetIsSegment: targetIsSegment);
 
-        // A ship took another allegiance at stage 1 of tick (D13); its bullets and beams take it too.
+        // A ship took another allegiance at stage 1 of tick; its bullets and beams take it too.
         public static OwnerOperation AllegianceChanged(BattleId battleId, int owner, ulong sequence, long tick,
             EntityId entityId, Allegiance allegiance) =>
             new OwnerOperation(battleId, owner, sequence, tick, OwnerOperationKind.Allegiance, entityId, allegiance: allegiance);
 
-        // A device of the ship started or ended a use at stage 2 of tick (phase 5, step 7, H8): InfinityStone, WarpDrive.
+        // A device of the ship started or ended a use at stage 2 of tick: InfinityStone, WarpDrive.
         public static OwnerOperation DeviceUsed(BattleId battleId, int owner, ulong sequence, long tick,
             EntityId entityId, int deviceIndex, bool started) =>
             new OwnerOperation(battleId, owner, sequence, tick, OwnerOperationKind.DeviceUse, entityId,

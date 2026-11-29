@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace CombatSimulation.Core
 {
-    // One damage type (D4). Its behaviour is data; the damage stage has no per-type branch.
+    // One damage type. Its behaviour is data; the damage stage has no per-type branch.
     public sealed class DamageTypeDefinition
     {
         public DamageTypeDefinition(int shieldOrder, float resistanceCeiling = 1f)

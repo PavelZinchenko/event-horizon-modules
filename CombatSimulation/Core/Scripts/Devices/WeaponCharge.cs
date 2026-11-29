@@ -2,11 +2,11 @@ using System;
 
 namespace CombatSimulation.Core
 {
-    // Legacy ChargeableCannon (phase 5, step 4f, H7), shared by the cannon and the beam device. A held key starts the
-    // charge when the barrel is ready and the energy is at least half the full cost; the start spends nothing. Each
-    // later tick with the key held spends the full cost / the charge time and adds one charge tick; above the full
-    // charge the key holds it without cost. A released key, or energy that runs out, fires the charge when it is more
-    // than 0.1 s, else drops it. Legacy keeps no weapon cooldown: after the shot only the barrel cooldown waits.
+    // Legacy ChargeableCannon, shared by the cannon and the beam device. A held key starts the charge when the barrel
+    // is ready and the energy is at least half the full cost; the start spends nothing. Each later tick with the key
+    // held spends the full cost / the charge time and adds one charge tick; above the full charge the key holds it
+    // without cost. A released key, or energy that runs out, fires the charge when it is more than 0.1 s, else drops
+    // it. Legacy keeps no weapon cooldown: after the shot only the barrel cooldown waits.
     internal sealed class WeaponCharge
     {
         // Legacy fires only a charge above 0.1 s.

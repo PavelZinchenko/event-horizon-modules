@@ -8,11 +8,11 @@ using static CombatView.CombatViewAssets;
 
 namespace CombatView
 {
-    // The sounds and effects of one ship's weapons, devices and drone bays (migration phase 5b, step 7a), as legacy
-    // WeaponFactory, DeviceFactory and DroneBayFactory added them as triggers. The core's device states drive the ones
-    // legacy ran on activation edges; the renderer passes the shots, launches and device events. Effects that follow
-    // the ship sit under an unscaled child of the ship view, so their sizes stay in world units as legacy FlashEffect
-    // set them; a weapon's flash sits on its barrel. Dispose gives every effect and sound back before the view goes.
+    // The sounds and effects of one ship's weapons, devices and drone bays, as legacy WeaponFactory, DeviceFactory and
+    // DroneBayFactory added them as triggers. The core's device states drive the ones legacy ran on activation edges;
+    // the renderer passes the shots, launches and device events. Effects that follow the ship sit under an unscaled
+    // child of the ship view, so their sizes stay in world units as legacy FlashEffect set them; a weapon's flash sits
+    // on its barrel. Dispose gives every effect and sound back before the view goes.
     internal sealed class DeviceEffects
     {
         public DeviceEffects(IReadOnlyList<DeviceLook> devices, IReadOnlyList<EngineLook> engines, Transform view,
@@ -145,7 +145,7 @@ namespace CombatView
             _captured = true;
         }
 
-        // A weapon's bullet spawn with no parent bullet (owner question 8 (b)): one shot per weapon per tick.
+        // A weapon's bullet spawn with no parent bullet: one shot per weapon per tick.
         public void Shot(int index, long tick)
         {
             var device = Get(index, DeviceViewKind.Weapon);

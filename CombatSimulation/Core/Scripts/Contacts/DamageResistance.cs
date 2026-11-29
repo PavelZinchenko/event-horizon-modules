@@ -2,7 +2,7 @@ using System;
 
 namespace CombatSimulation.Core
 {
-    // A ship's response to one damage type (D4). The default value takes the damage in full and gains nothing.
+    // A ship's response to one damage type. The default value takes the damage in full and gains nothing.
     public readonly struct DamageResistance
     {
         public DamageResistance(float armor, float shield = 0f, float energyGain = 0f)

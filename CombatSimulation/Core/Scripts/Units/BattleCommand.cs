@@ -2,10 +2,10 @@ namespace CombatSimulation.Core
 {
     public enum BattleCommandKind : byte
     {
-        // Sets or clears the ceasefire (battle continuity, D12): every ship's control bits and turret requests are masked.
+        // Sets or clears the ceasefire (battle continuity): every ship's control bits and turret requests are masked.
         Ceasefire,
 
-        // Replaces the battle mode (battle continuity, D12): the result, the ceasefire and the unit performance reset.
+        // Replaces the battle mode (battle continuity): the result, the ceasefire and the unit performance reset.
         ChangeRules,
     }
 

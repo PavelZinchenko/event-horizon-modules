@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Combat.Integration.Core
 {
-    // The combat view's sound output on the game's ISoundPlayer (migration phase 5b, step 2, owner question 12 (a)).
+    // The combat view's sound output on the game's ISoundPlayer.
     // It also resolves database clip names, as the adapter resolves sprites.
     public sealed class CoreSoundOutput : ISoundOutput
     {

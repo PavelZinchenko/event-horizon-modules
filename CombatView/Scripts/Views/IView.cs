@@ -3,8 +3,8 @@ using UnityEngine;
 
 namespace CombatView.Views
 {
-    // Copied from legacy Combat.Component.View.IView (migration phase 5b, step 2). ApplyHsv stays out: only the ship
-    // view uses it, and it comes with the ship prefab (step 4).
+    // Copied from legacy Combat.Component.View.IView. ApplyHsv stays out: only the ship view uses it, and it comes with
+    // the ship prefab.
     public interface IView : IDisposable
     {
         Vector2 Position { get; set; }

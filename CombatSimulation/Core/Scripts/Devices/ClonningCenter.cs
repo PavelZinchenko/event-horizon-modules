@@ -1,7 +1,7 @@
 namespace CombatSimulation.Core
 {
-    // Legacy ClonningDevice (DeviceClass.ClonningCenter; phase 5, step 7c). While no clone of the device lives and the
-    // cooldown has passed, a held bit spends the energy cost and launches a clone. The mapper builds the clone as legacy
+    // Legacy ClonningDevice (DeviceClass.ClonningCenter). While no clone of the device lives and the cooldown has
+    // passed, a held bit spends the energy cost and launches a clone. The mapper builds the clone as legacy
     // ShipSpecDecorator does: the ship without drone bays and clonning centers, with 90% armor, shield and shield
     // recharge. The clone is a drone of the mothership's slot (legacy UnitClass.Drone): it stays when the mothership dies
     // or retreats, and it does not keep its side alive. Its loss starts the full cooldown. Deployment starts the timer
@@ -29,7 +29,7 @@ namespace CombatSimulation.Core
     }
 
     // Only the owner launches. A remote copy links the clone from the owner's launch record and hears its loss from the
-    // owner's removal record (H8).
+    // owner's removal record.
     internal sealed class ClonningCenterDevice : ShipDevice
     {
         public ClonningCenterDevice(ClonningCenterDefinition definition, int index) : base(index) => Definition = definition;

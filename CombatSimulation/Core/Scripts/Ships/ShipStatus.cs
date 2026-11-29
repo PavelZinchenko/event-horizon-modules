@@ -3,8 +3,8 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // The modifiers of a ship's active devices in a tick (phase 5, step 7). Stage 3 collects them; later stages and the
-    // snapshot read them.
+    // The modifiers of a ship's active devices in a tick. Stage 3 collects them; later stages and the snapshot read
+    // them.
     [Flags]
     public enum ShipStatusFlags : byte
     {
@@ -23,10 +23,10 @@ namespace CombatSimulation.Core
         // rate, propulsion and throttle 0).
         Drift = 8,
 
-        // Legacy StealthDevice (phase 5, step 9b): target priority None; the view fades the ship by the viewer's side.
+        // Legacy StealthDevice: target priority None; the view fades the ship by the viewer's side.
         Stealth = 16,
 
-        // Legacy AcceleratorDevice (phase 5, step 9c): throttle 1, so the brake does not act. EngineOff wins over it.
+        // Legacy AcceleratorDevice: throttle 1, so the brake does not act. EngineOff wins over it.
         FullThrottle = 32,
     }
 
@@ -42,11 +42,11 @@ namespace CombatSimulation.Core
         public float Tint;
 
         // From 0 to 1: each armor resistance r of the ship becomes r + share x (ceiling - r), the ceiling of its damage
-        // type (legacy IStatsModification on Resistance: worm tail, step 7d).
+        // type (legacy IStatsModification on Resistance: worm tail).
         public float ResistanceShare;
 
-        // Legacy BrakeDevice (phase 5, step 9c): the sum of the brakes, in units per second squared. The engine applies it
-        // while the throttle is 0.001 or less.
+        // Legacy BrakeDevice: the sum of the brakes, in units per second squared. The engine applies it while the
+        // throttle is 0.001 or less.
         public float Deceleration;
 
         // Legacy applies each modification in turn, so two shares p and q give 1 - (1 - p)(1 - q).
@@ -55,7 +55,7 @@ namespace CombatSimulation.Core
             if (share > 0f) ResistanceShare = 1f - (1f - ResistanceShare) * (1f - Math.Min(share, 1f));
         }
 
-        // Legacy AcceleratorDevice (phase 5, step 9c): propulsion and velocity x power; two accelerators multiply.
+        // Legacy AcceleratorDevice: propulsion and velocity x power; two accelerators multiply.
         public readonly float EngineScale => _scalesEngine ? _engineScale : 1f;
 
         public void ScaleEngine(float power)
@@ -68,9 +68,9 @@ namespace CombatSimulation.Core
         private bool _scalesEngine;
     }
 
-    // Legacy GhostDevice and FortificationDevice OnUpdateView (phase 5, step 9d): the colour moves toward the device
-    // colour while the use runs, and back after it, by 5 x the elapsed time of the remaining distance. The core steps
-    // it once per tick; the last thousandth snaps.
+    // Legacy GhostDevice and FortificationDevice OnUpdateView: the colour moves toward the device colour while the use
+    // runs, and back after it, by 5 x the elapsed time of the remaining distance. The core steps it once per tick; the
+    // last thousandth snaps.
     internal struct DeviceTint
     {
         private const float Rate = 5f;

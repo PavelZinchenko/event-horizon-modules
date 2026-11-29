@@ -2,14 +2,14 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // Legacy StickyController (phase 5, step 4b), at stage 4. Stage 8 records the first ship, drone, tail segment or
-    // asteroid (step 14) that a sticky bullet touches. At the next stage 4 the bullet sticks to it, if it is still in the battle: it rides
-    // on the target's body at its pose in the target frame, with the offset x 0.9 (legacy). Its lifetime grows by the
-    // sticky lifetime, and it detonates at stage 4 of the tick StickyTicks - 1 after the stick tick, before it moves
-    // (legacy cooldown). If the target leaves first, the bullet vanishes without triggers. Physics never hits the body
-    // a bullet rides on, so BulletStore.CollectStuckHits adds the stuck bullet's damage over time on its target.
+    // Legacy StickyController, at stage 4. Stage 8 records the first ship, drone, tail segment or asteroid that a
+    // sticky bullet touches. At the next stage 4 the bullet sticks to it, if it is still in the battle: it rides on the
+    // target's body at its pose in the target frame, with the offset x 0.9 (legacy). Its lifetime grows by the sticky
+    // lifetime, and it detonates at stage 4 of the tick StickyTicks - 1 after the stick tick, before it moves (legacy
+    // cooldown). If the target leaves first, the bullet vanishes without triggers. Physics never hits the body a bullet
+    // rides on, so BulletStore.CollectStuckHits adds the stuck bullet's damage over time on its target.
     //
-    // Only the owner sticks and detonates (H8). It sends the target in a MissileTarget record; the copy sticks to that
+    // Only the owner sticks and detonates. It sends the target in a MissileTarget record; the copy sticks to that
     // target at its own pose when the record applies, so it sits off by its flight in one network delay. A tail segment
     // travels with the record's segment flag (SessionCodec version 11).
     internal static class StickyMine

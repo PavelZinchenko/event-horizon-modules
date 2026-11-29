@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace CombatView.Views
 {
-    // Copied from legacy Combat.Component.Helpers.DistanceJointVisualizer (migration phase 5b, step 5): the harpoon
-    // rope from the hook to its ship. Changes: the renderer passes the ship's drawn position each frame and the rope
-    // length at the start (legacy read the joint and its connected body in Update).
+    // Copied from legacy Combat.Component.Helpers.DistanceJointVisualizer: the harpoon rope from the hook to its ship.
+    // Changes: the renderer passes the ship's drawn position each frame and the rope length at the start (legacy read
+    // the joint and its connected body in Update).
     [RequireComponent(typeof(LineRenderer))]
     public class RopeView : MonoBehaviour
     {

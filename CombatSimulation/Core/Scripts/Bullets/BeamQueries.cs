@@ -98,8 +98,8 @@ namespace CombatSimulation.Core
                         candidate.TargetPriority = target.Priority;
                         candidate.TargetShapeOrder = target.Order;
                     }
-                    // Legacy ProgressiveDamageAction (phase 5, step 5c): the ramp grows while the first body stays
-                    // the same; a new first body starts at 0. Any target takes it, as damage of the beam's type.
+                    // Legacy ProgressiveDamageAction: the ramp grows while the first body stays the same; a new first
+                    // body starts at 0. Any target takes it, as damage of the beam's type.
                     if (effects.Ramp > 0f)
                         candidate.Damage += ImpactEffects.RampTick(effects.Ramp, effects.RampTime,
                             candidate.Target == beam.RampTargetId ? battle.Tick - beam.RampTick : 0);
@@ -112,10 +112,10 @@ namespace CombatSimulation.Core
             }
         }
 
-        // Phase 5, step 4d. Legacy LookAtTargetController: a tracking beam points at the centre of the target it touched
-        // in the previous tick, at most TrackingAngle from the barrel; without one it turns by up to the full spread
-        // either way. Legacy BeamController: up to half the spread either way. The draw is counter-based on the beam ID,
-        // so a remote copy draws the same angle; no spread draws nothing.
+        // Legacy LookAtTargetController: a tracking beam points at the centre of the target it touched in the previous
+        // tick, at most TrackingAngle from the barrel; without one it turns by up to the full spread either way. Legacy
+        // BeamController: up to half the spread either way. The draw is counter-based on the beam ID, so a remote copy
+        // draws the same angle; no spread draws nothing.
         private static float Aim(Battle battle, in BulletEntity beam, float barrelAngle)
         {
             var definition = beam.BeamDefinition;

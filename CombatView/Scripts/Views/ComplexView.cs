@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace CombatView.Views
 {
-    // Copied from legacy Combat.Component.View.ComplexView (migration phase 5b, step 5): passes the life and colour to
-    // its views (the rocket body, engine and trail).
+    // Copied from legacy Combat.Component.View.ComplexView: passes the life and colour to its views (the rocket body,
+    // engine and trail).
     public class ComplexView : BaseView
     {
         [SerializeField] private BaseView[] _views;

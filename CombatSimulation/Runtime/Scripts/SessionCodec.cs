@@ -10,9 +10,9 @@ namespace CombatSimulation.Runtime
     // they only tag the receive queue.
     internal enum SessionMessage : byte { Input = 1, Batch = 4, Correction }
 
-    // The names one owner's reliable stream gives its entities (network plan, G2). Every record travels on the ordered,
-    // exactly-once stream, so both peers build the same tables: ships and drones by control index (spawn-record order),
-    // bullets by bullet index (bullet-spawn-record order). The stream also counts its hits and operation sequences.
+    // The names one owner's reliable stream gives its entities. Every record travels on the ordered, exactly-once
+    // stream, so both peers build the same tables: ships and drones by control index (spawn-record order), bullets by
+    // bullet index (bullet-spawn-record order). The stream also counts its hits and operation sequences.
     internal sealed class StreamNames
     {
         // The ship definition of a spawn record; both peers derive it from the same setup.
@@ -47,7 +47,7 @@ namespace CombatSimulation.Runtime
         }
 
         // Corrections travel unreliably, so the two peers can count different latest indices: they name a bullet by
-        // its absolute index (P3).
+        // its absolute index.
         internal bool TryGetBulletIndex(EntityId entity, out ulong index) => _bulletIndices.TryGetValue(entity, out index);
         internal bool TryGetBulletAt(ulong index, out EntityId entity) => _bulletEntities.TryGetValue(index, out entity);
 
@@ -86,7 +86,7 @@ namespace CombatSimulation.Runtime
         private readonly List<EntityId> _removedBullets = new List<EntityId>();
     }
 
-    // Reliable tick batch, a bit stream (BitWriter), network plan G2:
+    // Reliable tick batch, a bit stream (BitWriter):
     //   version (8 bits), batch tick and last operation sequence (both VarUInt), then records until only zero padding
     //   remains. The connection is bound to one battle, so no battle ID travels. The sender owns every record.
     // Record: kind (4 bits, RecordKind; 3 bits before version 8), record tick − batch tick (zigzag VarUInt), then by kind:
@@ -94,32 +94,32 @@ namespace CombatSimulation.Runtime
     //     bullet), target: control index in the receiver's stream (VarUInt) or, for a bullet, its entity ID (64; the
     //     sender may know only a predicted copy, which no stream names), target shape (VarUInt), device index + 1
     //     (VarUInt), contact (2), impact (3), amount (32-bit float), damage type (VarUInt, below
-    //     DamageTypeTable.MaxTypes; D4), impulse flag (1 bit); with the flag, the push impulse (two 32-bit floats;
-    //     phase 4 E4, a projectile's start record on a ship only), effect (4; HitEffect, version 11: a drain names a
-    //     ship target, with damage type 0 and no impulse); a ProgressiveDamage effect (phase 5, step 5c) then has the
-    //     ramp time (32-bit float), on a ship target over time at shape 0, with its damage type and no impulse.
+    //     DamageTypeTable.MaxTypes), impulse flag (1 bit); with the flag, the push impulse (two 32-bit floats; a
+    //     projectile's start record on a ship only), effect (4; HitEffect, version 11: a drain names a ship target,
+    //     with damage type 0 and no impulse); a ProgressiveDamage effect then has the ramp time (32-bit float), on a
+    //     ship target over time at shape 0, with its damage type and no impulse.
     //     Version 12 adds DamageIgnoringShield and ProgressiveDamageIgnoringShield; the latter also carries ramp time.
     //     Version 13 adds Teleport: distance once on entry for a ship, or destruction of a tail segment. Devour (black
-    //     hole, step 6f-b; the version stays 13) kills a drone or a decoy (a contact target) once on entry, with amount 0.
+    //     hole; the version stays 13) kills a drone or a decoy (a contact target) once on entry, with amount 0.
     //     The sequence is the hit's position in the stream.
     //   Roster: entity (64), roster ID (32), revision (VarUInt), previous status (2), status (2), reason (3), for
-    //     Killed the silent flag (1 bit; DeathEffect.None, step 6f-f, the version stays 13), deployment count and order
-    //     (VarUInt), armor deficit, shield deficit, damage fraction (32-bit floats), pose.
+    //     Killed the silent flag (1 bit; DeathEffect.None, the version stays 13), deployment count and order (VarUInt),
+    //     armor deficit, shield deficit, damage fraction (32-bit floats), pose.
     //   Drone launch: entity (64), bay roster ID (32), bay device (VarUInt), parent entity (64), pose.
-    //   Removal: entity kind (1 bit), reason (3; Vanish since version 8), for Death the silent flag (1 bit; step 6f-f),
+    //   Removal: entity kind (1 bit), reason (3; Vanish since version 8), for Death the silent flag (1 bit),
     //     control index or bullet age (VarUInt). A drone's bay is known from its launch.
     //   Bullet spawn: parent kind (1 bit), parent control index or bullet age (VarUInt), device, barrel and spawn
     //     sequence (VarUInt), launch flag (1 bit); with the flag, the muzzle position per axis on the correction grid
-    //     (CorrectionCodec.Arena) and the launch angle (14 bits), network plan P1; charge flag (1 bit; version 10) and
-    //     with it the charge ticks of a charging weapon's shot (VarUInt; phase 5, step 4f, H7). The receiver derives
-    //     the entity ID with SpawnIdentity.CreateChild.
+    //     (CorrectionCodec.Arena) and the launch angle (14 bits); charge flag (1 bit; version 10) and with it the
+    //     charge ticks of a charging weapon's shot (VarUInt). The receiver derives the entity ID with
+    //     SpawnIdentity.CreateChild.
     //   Retreat: ship control index (VarUInt).
-    //   Missile target (P3): missile bullet age (VarUInt), segment flag (1 bit; version 11); with the flag, the tail
+    //   Missile target: missile bullet age (VarUInt), segment flag (1 bit; version 11); with the flag, the tail
     //     segment's entity ID (64; a sticky bullet's target), else the target control index + 1 in the receiver's
     //     stream (VarUInt; 0: no target).
-    //   Allegiance (phase 4, D13; version 8): ship control index (VarUInt), allegiance (3).
-    //   Device use (phase 5, step 7; version 9): ship control index (VarUInt), device index (VarUInt), started (1 bit).
-    //   Turret target (phase 5, step 12b; version remains 13): ship control index and barrel index (VarUInt),
+    //   Allegiance (version 8): ship control index (VarUInt), allegiance (3).
+    //   Device use (version 9): ship control index (VarUInt), device index (VarUInt), started (1 bit).
+    //   Turret target (version remains 13): ship control index and barrel index (VarUInt),
     //     target present (1 bit), then entity ID (64). The target may be an ally or absent from either stream.
     //   Pose: position, angle, linear velocity, angular velocity (six 32-bit floats).
     // Operation sequences are consecutive inside a batch and end at the header's value. Operations come before hits,
@@ -128,7 +128,7 @@ namespace CombatSimulation.Runtime
     {
         internal enum RecordKind : byte { Hit = 1, Unit, DroneLaunch, Removal, BulletSpawn, Retreat, MissileTarget, Allegiance, DeviceUse, TurretTarget }
 
-        // Do not bump before the first release (owner, 2026-11-06; docs/combat_simulator/runtime_session.md, "Tick batch").
+        // Do not bump before the first release (docs/combat_simulator/runtime_session.md, "Tick batch").
         internal const byte Version = 13;
         internal const int MaxBatchBytes = 1 << 20;
         private const int KindBits = 4, StatusBits = 2, ReasonBits = 3, ContactBits = 2, ImpactBits = 3, AllegianceBits = 3,

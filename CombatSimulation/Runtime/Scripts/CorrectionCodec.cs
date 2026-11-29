@@ -17,11 +17,11 @@ namespace CombatSimulation.Runtime
         { Entity = entity; Definition = definition; Bay = bay; }
     }
 
-    // Correction datagram payload (network plan, G1 and P3), a bit stream (BitWriter):
+    // Correction datagram payload, a bit stream (BitWriter):
     //   version (8 bits), battle ID low 32 bits, batch tick and applied hit sequence (both VarUInt), missile count
     //   (VarUInt) and the missiles, then bodies in increasing control index order until only zero padding remains. The
     //   owner of every body and missile is the sending peer.
-    // Missile (P3), in increasing bullet index order: index gap (VarUInt: the absolute bullet index in the sender's
+    // Missile, in increasing bullet index order: index gap (VarUInt: the absolute bullet index in the sender's
     //   stream minus the previous index minus 1; the first: its index), position per axis on the body grid, angle
     //   (14 bits), velocity flag (1 bit) and, with the flag, linear velocity per axis as for a body. Without the flag the
     //   missile flies at full speed along its angle. An index the receiver does not know is skipped.

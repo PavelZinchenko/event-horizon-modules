@@ -5,9 +5,9 @@ using static CombatView.CombatViewAssets;
 
 namespace CombatView
 {
-    // The effects that live on one ship view (migration phase 5b, step 4): legacy EngineLightEffect for each engine's
-    // light and trail, ShieldEffect for the shield outline, the shadow, and ShipRetreatingEffect with its sound loop while the ship
-    // retreats. They are children of the ship view; Dispose gives them back before the view goes.
+    // The effects that live on one ship view: legacy EngineLightEffect for each engine's light and trail, ShieldEffect
+    // for the shield outline, the shadow, and ShipRetreatingEffect with its sound loop while the ship retreats. They
+    // are children of the ship view; Dispose gives them back before the view goes.
     internal sealed class ShipEffects
     {
         public ShipEffects(ShipLook look, Transform view, ShipEffectAssets assets)

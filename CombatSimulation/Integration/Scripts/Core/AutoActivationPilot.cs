@@ -3,9 +3,9 @@ using CombatSimulation.Runtime;
 
 namespace Combat.Integration.Core
 {
-    // Legacy ShipSystems applies the automatic key rule every frame, whatever the controller does ("Ship mapping (3a)",
-    // row 10). A tree pilot submits nothing while its root keeps failing (T7), so this pilot submits the kept frame again
-    // when the automatic bits change. One-shot commands are never sent twice.
+    // Legacy ShipSystems applies the automatic key rule every frame, whatever the controller does. A tree pilot submits
+    // nothing while its root keeps failing, so this pilot submits the kept frame again when the automatic bits change.
+    // One-shot commands are never sent twice.
     public sealed class AutoActivationPilot : IPilot
     {
         public AutoActivationPilot(IPilot pilot, CoreAutoActivation autoActivation)

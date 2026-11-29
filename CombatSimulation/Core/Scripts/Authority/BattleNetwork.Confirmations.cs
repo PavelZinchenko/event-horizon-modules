@@ -4,9 +4,9 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // Fire confirmations (network plan, step 4). The owner sends a BulletSpawn record for each projectile and beam on
-    // the reliable ordered stream, then a watermark. The receiver confirms its matching copies, adds the missing ones,
-    // and removes remote bullets that the watermark covers but no record confirms.
+    // Fire confirmations. The owner sends a BulletSpawn record for each projectile and beam on the reliable ordered
+    // stream, then a watermark. The receiver confirms its matching copies, adds the missing ones, and removes remote
+    // bullets that the watermark covers but no record confirms.
     internal sealed partial class BattleNetwork
     {
         internal bool Submit(int senderOwner, in OwnerWatermark watermark)
@@ -42,10 +42,10 @@ namespace CombatSimulation.Core
             }
         }
 
-        // A plain projectile sends its launch (P1): the receiver's copy of the shooter aims a little differently, and
-        // the error grows with flight time.
+        // A plain projectile sends its launch: the receiver's copy of the shooter aims a little differently, and the
+        // error grows with flight time.
         // The source is the device index, or the trigger index for a child bullet; a child always sends its launch.
-        // A charging weapon's shot sends its charge ticks (phase 5, step 4f, H7); a child takes its parent's charge.
+        // A charging weapon's shot sends its charge ticks; a child takes its parent's charge.
         internal void CaptureBulletSpawn(in BulletEntity bullet, int source, int barrelIndex, uint sequence, long spawnTick,
             bool sendLaunch = false, Vec2 muzzle = default, float angle = 0f, int chargeTicks = 0)
         {
@@ -58,12 +58,12 @@ namespace CombatSimulation.Core
                     bullet.ParentId, source, barrelIndex, sequence, chargeTicks));
         }
 
-        // Confirms the local copy, adopts a copy fired at another tick (P2), or adds the missing bullet at its spawn
-        // tick. A bullet this device already removed by prediction, or a projectile that has expired, stays gone. The
-        // confirmed shot re-syncs the shooter's cannon and barrel timers (G1): an overdue fire input shifts a held
-        // weapon's cooldown phase for the whole burst. Energy and recoil are left to corrections.
-        // A record whose parent is not a ship names a child bullet (phase 5, step 2). A charging weapon's record names
-        // the charge (step 4f): the copy builds the bullet or beam of the owner's charge, or gives it to its own copy.
+        // Confirms the local copy, adopts a copy fired at another tick, or adds the missing bullet at its spawn tick. A
+        // bullet this device already removed by prediction, or a projectile that has expired, stays gone. The confirmed
+        // shot re-syncs the shooter's cannon and barrel timers: an overdue fire input shifts a held weapon's cooldown
+        // phase for the whole burst. Energy and recoil are left to corrections.
+        // A record whose parent is not a ship names a child bullet. A charging weapon's record names the charge: the
+        // copy builds the bullet or beam of the owner's charge, or gives it to its own copy.
         private bool ApplyRemoteBulletSpawn(in OwnerOperation operation)
         {
             var ship = _world.FindShip(operation.ParentId);
@@ -131,7 +131,7 @@ namespace CombatSimulation.Core
             if (cannon != null)
             {
                 // A continuous cannon's owner lost its earlier bullet before this one, so a bullet still held here is a
-                // prediction (phase 5, step 4g).
+                // prediction.
                 if (cannon.Definition.Mode == CannonMode.Continuous && cannon.TryGetHeldBullet(out var held) &&
                     _world.Bullets.TryGet(held, out var heldIndex))
                     RemoveBulletNow(heldIndex, _world.Bullets[heldIndex].Confirmed ? RemovalReason.Disposal : RemovalReason.Unconfirmed);
@@ -160,8 +160,8 @@ namespace CombatSimulation.Core
             return true;
         }
 
-        // Phase 5, step 7b (H8): a remote Detonator's explosion at the owner's ship centre. The copy never derives it, so
-        // it appears one network delay late; an explosion that has expired here is skipped.
+        // A remote Detonator's explosion at the owner's ship centre. The copy never derives it, so it appears one
+        // network delay late; an explosion that has expired here is skipped.
         private bool ApplyRemoteExplosion(ShipEntity ship, DetonatorDevice detonator, in OwnerOperation operation)
         {
             var explosion = detonator.Definition.Explosion;
@@ -177,9 +177,9 @@ namespace CombatSimulation.Core
             return true;
         }
 
-        // Phase 5, step 11a (H8): a remote death-spawn device's bullet at the owner's launch pose, with the velocity of this
-        // ship copy. The record precedes the owner's removal record of the ship, so the copy is still here. A bullet that
-        // has expired here is skipped, but its children may still arrive.
+        // A remote death-spawn device's bullet at the owner's launch pose, with the velocity of this ship copy. The
+        // record precedes the owner's removal record of the ship, so the copy is still here. A bullet that has expired
+        // here is skipped, but its children may still arrive.
         private bool ApplyRemoteDeathSpawn(ShipEntity ship, DeathSpawnDevice device, in OwnerOperation operation)
         {
             var bullet = device.Definition.Bullet;
@@ -204,12 +204,12 @@ namespace CombatSimulation.Core
             return true;
         }
 
-        // P1: the copy of a plain projectile takes the owner's launch, on its own line from the spawn tick to the present,
+        // The copy of a plain projectile takes the owner's launch, on its own line from the spawn tick to the present,
         // without hit tests. Contacts the copy made before are not undone; a copy already removed is not re-added.
         private void Reaim(ShipEntity ship, CannonDevice cannon, int index, in OwnerOperation launch)
         {
             ref readonly var bullet = ref _world.Bullets[index];
-            // An attached copy rides on its own ship copy (phase 5, step 3).
+            // An attached copy rides on its own ship copy.
             if (bullet.IsBeam || bullet.Definition.IsHoming || bullet.Definition.AttachedToParent) return;
             if (!ship.TryGetSpawnSample(launch.Tick, out var sample)) sample = _world.ReadSpawnSample(ship);
             _world.Launch(ship, launch.BarrelIndex, bullet.Id, bullet.Definition, cannon.Definition.Spread,
@@ -218,11 +218,11 @@ namespace CombatSimulation.Core
             Physics.SetBulletVelocity(bullet.Body, velocity);
         }
 
-        // P2: an unconfirmed copy of the confirmed shot from the same device, barrel and spawn sequence, at another spawn
+        // An unconfirmed copy of the confirmed shot from the same device, barrel and spawn sequence, at another spawn
         // tick (an overdue fire input fires it late).
         // - Continuous beam: the device's attached beam at any tick. The owner stopped any earlier beam before this one,
         //   so the attached beam is a prediction; if it was really a later beam, that beam's records restart it.
-        // - Continuous cannon (phase 5, step 4g): its held bullet at any tick, as a continuous beam.
+        // - Continuous cannon: its held bullet at any tick, as a continuous beam.
         // - Projectile or shot beam: the window is shorter than the weapon's shortest spacing between two shots, so the
         //   copy can be no other shot of the owner (a wider window would shift every copy of a held burst). The nearest
         //   spawn tick wins, then the earlier one.
@@ -265,7 +265,7 @@ namespace CombatSimulation.Core
             bullet.Id == SpawnIdentity.CreateChild(bullet.ParentId, bullet.SpawnTick, (uint)operation.DeviceIndex,
                 (uint)operation.BarrelIndex, operation.SpawnSequence);
 
-        // Only the owner's removal record ends an aura (phase 5, step 4g) or a restoring bullet (step 5d).
+        // Only the owner's removal record ends an aura or a restoring bullet.
         private bool HasExpired(CannonDevice cannon, BulletDefinition definition, in OwnerOperation operation)
         {
             if (definition.HasOwnerLifetime) return false;
@@ -285,9 +285,8 @@ namespace CombatSimulation.Core
             return Math.Max(1, spacing) - 1;
         }
 
-        // Phase 5, step 4f: a copy fired from this device's prediction of the charge takes the owner's charge. Adopt
-        // then sets the expiry of a copy fired at another tick. The body keeps the radius of the predicted charge, and
-        // contacts so far stay.
+        // A copy fired from this device's prediction of the charge takes the owner's charge. Adopt then sets the expiry
+        // of a copy fired at another tick. The body keeps the radius of the predicted charge, and contacts so far stay.
         private void TakeCharge(CannonDevice cannon, int index, BulletDefinition bulletDefinition,
             BeamDefinition beamDefinition)
         {
@@ -308,8 +307,8 @@ namespace CombatSimulation.Core
             bullet.ExpiryTick = bullet.SpawnTick + lifetimeTicks - 1;
         }
 
-        // The copy takes the owner's ID, spawn tick and expiry; a plain projectile also takes the owner's launch (P1).
-        // The body, beam attachment and contacts so far stay. The Rename event lets the scene keep the copy's view.
+        // The copy takes the owner's ID, spawn tick and expiry; a plain projectile also takes the owner's launch. The
+        // body, beam attachment and contacts so far stay. The Rename event lets the scene keep the copy's view.
         private void Adopt(ShipEntity ship, CannonDevice cannon, int index, in OwnerOperation operation)
         {
             ref var bullet = ref _world.Bullets[index];
@@ -317,12 +316,12 @@ namespace CombatSimulation.Core
             _world.Entities.Remove(previous);
             _world.TryRegister(operation.EntityId, _world.Bullets.GetHandle(index));
             bullet.Id = operation.EntityId;
-            // A homing copy keeps its search phase relative to the owner's spawn tick (P3).
+            // A homing copy keeps its search phase relative to the owner's spawn tick.
             bullet.NextSearchTick += operation.Tick - bullet.SpawnTick;
             bullet.SpawnTick = operation.Tick;
             if (!bullet.IsBeam)
             {
-                // The owner's identity draws the speed and lifetime of a shot with a random factor (step 4a).
+                // The owner's identity draws the speed and lifetime of a shot with a random factor.
                 _world.DrawShot(operation.EntityId, operation.Tick, bullet.Definition, cannon?.Definition.RandomFactor ?? 0f,
                     out var speedScale, out var lifetimeTicks, out _, out bullet.FlightLifetime);
                 bullet.SpeedScale = speedScale;
@@ -402,7 +401,7 @@ namespace CombatSimulation.Core
                 device.Detach(handle, stopTick);
         }
 
-        // A remote bullet that this device removed before its owner confirmed it (N2, expiry, beam stop).
+        // A remote bullet that this device removed before its owner confirmed it (expiry, beam stop).
         internal void RecordPredictedRemoval(in BulletEntity bullet)
         {
             if (_predictedRemovalIds.Add(bullet.Id))

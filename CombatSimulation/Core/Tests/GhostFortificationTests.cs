@@ -5,7 +5,7 @@ using NUnit.Framework;
 namespace CombatSimulation.Core.Tests
 {
     // Phase 5, step 9d: legacy GhostDevice and FortificationDevice, their tint and their owner records (H8). Rows:
-    // TODO/battle_simulator_phase5.md, "Statuses (9)".
+    // docs/combat_simulator/core_devices.md, "Device examples".
     public class GhostFortificationTests
     {
         private const float Tolerance = 1e-3f;

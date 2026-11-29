@@ -10,28 +10,31 @@ using GameDatabase.Model;
 
 namespace Combat.Integration.Core
 {
-    // Maps one weapon with new-format ammunition to a core cannon or beam (phase 4, step 3a, "Ship mapping (3a)",
-    // rows 3-5). A weapon with any part the core cannot run is inert as a whole (D1); the reason names that part.
-    // Phase 4, step 4b: cannons also take recoil (E1), push and several damage effects (E4).
-    // Phase 5, step 2: SpawnBullet and Detonate triggers, with child bullets mapped as cannon bullets. A child the core
-    // cannot run makes the weapon inert with the child's own reason.
-    // Phase 5, step 3: HitAllTargets and DamageOverTime impacts, falloff and radial push effects, bullets without a
-    // prefab (the legacy area bullet) and bullets attached to their ship.
-    // Phase 5, step 4a: MultiShot and MashineGun weapons, the Rocket controller. Step 4b: Manageable weapons, the
-    // StickyMine controller. Step 4d: shot beams (a beam controller on a Common weapon), beam spread and tracking.
-    // Step 4e: beam bolts (a beam shape with the Projectile controller). Step 4f: RequiredCharging weapons, as a
-    // charging cannon or a charged beam; the cooldown of the fire rate is the time of a full charge. Step 4g: the
-    // AuraEmitter controller, and a Continuous weapon with it as a continuous cannon. Step 5a: DrainEnergy, DrainShield
-    // and SiphonHitPoints effects (ImpactEffects); step 5b adds SlowDown and Roll; step 5c ProgressiveDamage on a beam.
-    // Black hole (TODO/black_hole.md, step 6f-c): the GravityField trigger and the Devour effect.
+    // Maps one weapon with new-format ammunition to a core cannon or beam. A weapon with any part the core cannot run
+    // is inert as a whole; the reason names that part. The mapper covers:
+    // - recoil, push and several damage effects on cannons;
+    // - SpawnBullet and Detonate triggers, with child bullets mapped as cannon bullets. A child the core cannot run
+    //   makes the weapon inert with the child's own reason;
+    // - HitAllTargets and DamageOverTime impacts, falloff and radial push effects, bullets without a prefab (the legacy
+    //   area bullet) and bullets attached to their ship;
+    // - MultiShot and MashineGun weapons; the Rocket, StickyMine and AuraEmitter controllers; Manageable weapons;
+    // - shot beams (a beam controller on a Common weapon), beam spread and tracking; beam bolts (a beam shape with the
+    //   Projectile controller);
+    // - RequiredCharging weapons, as a charging cannon or a charged beam; the cooldown of the fire rate is the time of
+    //   a full charge;
+    // - a Continuous weapon with the AuraEmitter controller, as a continuous cannon;
+    // - DrainEnergy, DrainShield and SiphonHitPoints effects (ImpactEffects), SlowDown and Roll, ProgressiveDamage on a
+    //   beam;
+    // - the black hole's GravityField trigger and Devour effect (docs/combat_simulator/core_weapons.md, "Black hole
+    //   pull").
     public static class CoreWeaponMapper
     {
         // A child bullet the mapper made, with its modifiers (the trigger colour among them): the ship mapper records its
         // view source.
         public delegate void ChildBullet(BulletDefinition bullet, Ammunition ammunition, WeaponStatModifier stats);
 
-        // A SpawnBullet trigger the mapper made, with its database record, for the view's spawn sound (phase 5b, step 6).
-        // A trigger past its nesting limit has none, as legacy built no action for it.
+        // A SpawnBullet trigger the mapper made, with its database record, for the view's spawn sound. A trigger past
+        // its nesting limit has none, as legacy built no action for it.
         public delegate void SpawnTrigger(BulletTriggerDefinition trigger, BulletTrigger_SpawnBullet source);
 
         public static DeviceDefinition Map(IWeaponData weapon, int barrelIndex, float armorMultiplier, out string inertReason) =>
@@ -133,8 +136,8 @@ namespace Combat.Integration.Core
             }
         }
 
-        // Phase 5, step 11a: the bullet of a device without a weapon, as legacy BulletFactory builds it from the device's
-        // modifier at power level 1. A beam, or a bullet that needs its live ship, cannot be a death spawn.
+        // The bullet of a device without a weapon, as legacy BulletFactory builds it from the device's modifier at
+        // power level 1. A beam, or a bullet that needs its live ship, cannot be a death spawn.
         public static BulletDefinition MapDeviceBullet(Ammunition ammunition, WeaponStatModifier modifier,
             float armorMultiplier, ChildBullet children, SpawnTrigger spawns, out string inertReason)
         {
@@ -154,7 +157,7 @@ namespace Combat.Integration.Core
             return bullet;
         }
 
-        // Step 5f adds Hit spawn triggers and one hit per target to Common shot beams.
+        // Common shot beams also take Hit spawn triggers and one hit per target.
         private static bool TryCheckBeam(Ammunition ammunition, bool hasGameplayTriggers, in Effects effects, float range,
             out string inertReason, bool shot = false)
         {
@@ -162,7 +165,7 @@ namespace Combat.Integration.Core
                 inertReason = $"beam with trigger {FirstGameplayTrigger(ammunition)}";
             else if (effects.Damage.Count > 1)
                 inertReason = "beam with several damage effects";
-            // The ramp (step 5c) adds to the beam's one damage type.
+            // The ramp adds to the beam's one damage type.
             else if (effects.Ramp > 0f && effects.Damage.Count > 0 && effects.Damage[0].DamageType != effects.RampType)
                 inertReason = "progressive damage of another type";
             else if (effects.Push != 0f || effects.RadialPush != 0f || effects.RadialPushWithFalloff != 0f)
@@ -242,7 +245,7 @@ namespace Combat.Integration.Core
                 case BulletController_Projectile _:
                     break;
                 case BulletController_Homing controller:
-                    // SmartAim is deferred (owner, 2026-11-03, H4): no built-in ammunition sets it.
+                    // SmartAim is not supported: no built-in ammunition sets it.
                     if (controller.SmartAim)
                         return InertBullet("homing with smart aim", out inertReason);
                     homing = true;
@@ -279,7 +282,7 @@ namespace Combat.Integration.Core
             if (aura && effects.Restore > 0f)
                 return InertBullet("aura with restore lifetime", out inertReason);
 
-            // Phase 5, step 3: area and over-time impacts. A damage-over-time contact is one interval at a fixed rate.
+            // Area and over-time impacts. A damage-over-time contact is one interval at a fixed rate.
             var impact = ToImpact(ammunition.ImpactType);
             if (impact == BulletImpact.OverTime)
             {
@@ -290,14 +293,14 @@ namespace Combat.Integration.Core
                 if (effects.Damage.Count > 1)
                     return InertBullet("several damage types over time", out inertReason);
                 // Legacy shares one ramp among every target of the bullet, and any new contact restarts it. No built-in
-                // bullet has it (phase 5, step 5c).
+                // bullet has it.
                 if (effects.Ramp > 0f)
                     return InertBullet("progressive damage on a bullet", out inertReason);
             }
 
-            // Without a prefab legacy uses the area-of-effect bullet (BulletFactory.BulletShape: Mine). Step 4e: a beam
-            // shape on a cannon is a beam bolt (legacy MovingBeamController). Its body touches nothing, so its circle
-            // carries only the pose.
+            // Without a prefab legacy uses the area-of-effect bullet (BulletFactory.BulletShape: Mine). A beam shape on
+            // a cannon is a beam bolt (legacy MovingBeamController). Its body touches nothing, so its circle carries
+            // only the pose.
             var shape = body.BulletPrefab != null ? body.BulletPrefab.Shape : BulletShape.Mine;
             var beamBolt = IsBeamShape(shape);
             WaveDefinition wave = null;
@@ -424,8 +427,9 @@ namespace Combat.Integration.Core
 
         // Legacy BulletFactory.BulletTriggerBuilder.Build: triggers in order, then the OutOfAmmo triggers with the
         // conditions of the spawn triggers that reached the nesting limit. A Detonate trigger acts only on Hit or Expired;
-        // on any other condition legacy ignores its result. Behaviour change (owner, 2026-11-02): legacy builds an
-        // OutOfAmmo Detonate with the OutOfAmmo condition itself, so it does nothing; the core gives it the conditions too.
+        // on any other condition legacy ignores its result. Differs from legacy on purpose
+        // (docs/combat_simulator/behaviour_changes.md, "OutOfAmmo detonation"): legacy builds an OutOfAmmo Detonate
+        // with the OutOfAmmo condition itself, so it does nothing; the core gives it the conditions too.
         private static List<BulletTriggerDefinition> MapTriggers(Ammunition ammunition, WeaponStatModifier modifier,
             int level, Context context, out string inertReason)
         {
@@ -605,9 +609,9 @@ namespace Combat.Integration.Core
             }
         }
 
-        // Sound and static visual triggers are ignored (owner, 2026-10-29). SpawnBullet and Detonate run in the core,
-        // except on the Cooldown condition. GravityField is the pull field (step 6f-c): one, on Created only, as the
-        // built-in black hole; legacy creates the field on other conditions too.
+        // Sound and static visual triggers are ignored. SpawnBullet and Detonate run in the core, except on the
+        // Cooldown condition. GravityField is the pull field: one, on Created only, as the built-in black hole; legacy
+        // creates the field on other conditions too.
         private static bool TryCheckTriggers(Ammunition ammunition, out bool hasGameplayTriggers, out string inertReason)
         {
             hasGameplayTriggers = false;
@@ -661,8 +665,7 @@ namespace Combat.Integration.Core
         }
 
         // Damage effects summed per damage type and falloff in first-seen order, the summed push and drain powers, and
-        // the siphon factor of the only damage effect (step 5a), the restore (5d). Powers are raw; ToCore applies the
-        // modifiers.
+        // the siphon factor of the only damage effect, the restore. Powers are raw; ToCore applies the modifiers.
         private readonly struct Effects
         {
             public readonly List<DamageAmount> Damage;
@@ -738,13 +741,12 @@ namespace Combat.Integration.Core
             }
         }
 
-        // Damage and push effects (phase 5, step 3: falloff and radial push, legacy BulletFactory), drains and siphon
-        // (step 5a), slow-down and roll (5b), the progressive ramp (5c), the restore (5d). At least one damage, ship or
-        // restore effect, unless there is a gameplay
-        // trigger. The core heals from the first damage effect, so a siphon must be the only one. Legacy
-        // ProgressiveDamageAction acts over time only; any other impact ignores it. Devour (step 6f-c) is the bullet's
-        // damage, x DamageMultiplier (legacy BulletFactory); the core applies it once per new contact, so it needs
-        // HitAllTargets, and it must be the only damage effect: legacy deals no Devour damage to drones and bullets.
+        // Damage and push effects (falloff and radial push, legacy BulletFactory), drains and siphon, slow-down and
+        // roll, the progressive ramp, the restore. At least one damage, ship or restore effect, unless there is a
+        // gameplay trigger. The core heals from the first damage effect, so a siphon must be the only one. Legacy
+        // ProgressiveDamageAction acts over time only; any other impact ignores it. Devour is the bullet's damage, x
+        // DamageMultiplier (legacy BulletFactory); the core applies it once per new contact, so it needs HitAllTargets,
+        // and it must be the only damage effect: legacy deals no Devour damage to drones and bullets.
         private static bool TryGetEffects(Ammunition ammunition, bool hasGameplayTriggers, out Effects effects,
             out string inertReason)
         {
@@ -976,7 +978,7 @@ namespace Combat.Integration.Core
                 case BulletShape.Harpoon:
                     radius = 0.5f;
                     return true;
-                // Step 6f-e: the prefab record's Margins, or the legacy WormHole circle.
+                // The prefab record's Margins, or the legacy WormHole circle.
                 case BulletShape.BlackHole:
                     radius = BlackHoleRadius(prefab);
                     return true;
@@ -988,8 +990,9 @@ namespace Combat.Integration.Core
 
         private const float BeamBoltRadius = 0.25f;
 
-        // Step 6f-e (TODO/black_hole.md): the collider and horizon radius of a black hole at body size 1. A record
-        // without Margins (0) keeps the legacy WormHole circle, 0.2. The view draws the horizon at the same radius.
+        // The collider and horizon radius (docs/combat_simulator/core_weapons.md, "Black hole pull") of a black hole at
+        // body size 1. A record without Margins (0) keeps the legacy WormHole circle, 0.2. The view draws the horizon
+        // at the same radius.
         internal static float BlackHoleRadius(BulletPrefab prefab) =>
             prefab != null && prefab.Margins > 0f ? prefab.Margins : LegacyBlackHoleRadius;
 

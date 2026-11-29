@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace CombatView.Effects
 {
-    // Copied from legacy Combat.Effects.SparkEffect (migration phase 5b, step 3): one spark of a Spark element. It flies
-    // out in a random direction at the element size per lifetime, shrinks and fades, and turns by the turn rate. The
-    // randomness uses the effect random source.
+    // Copied from legacy Combat.Effects.SparkEffect: one spark of a Spark element. It flies out in a random direction
+    // at the element size per lifetime, shrinks and fades, and turns by the turn rate. The randomness uses the effect
+    // random source.
     [RequireComponent(typeof(SpriteRenderer))]
     public class SparkEffect : EffectBase, IEffectElement
     {

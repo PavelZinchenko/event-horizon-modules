@@ -3,8 +3,7 @@ using System;
 namespace CombatSimulation.Physics
 {
     // Joint stages of the soft-step solver. Adapted from Box2D v3 (MIT, Erin Catto):
-    // - hinge: revolute_joint.c, b2WarmStartRevoluteJoint and b2SolveRevoluteJoint, without spring and motor (P4 owner
-    //   decision 2);
+    // - hinge: revolute_joint.c, b2WarmStartRevoluteJoint and b2SolveRevoluteJoint, without spring and motor;
     // - rope: distance_joint.c, b2WarmStartDistanceJoint and b2SolveDistanceJoint with only the upper length limit (no
     //   spring, no lower limit, never rigid). Speculative as the contacts: while slack, it lets the ends reach the rope
     //   length within the substep and no more.

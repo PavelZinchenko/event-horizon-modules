@@ -67,13 +67,13 @@ Phase 5, step 3. `BulletDefinition.Impact` copies legacy `BulletImpactType`. A b
 3. **Falloff (E6).** A `DamageAmount` with `Falloff` (legacy `DamageWithFalloff`) and `RadialPushWithFalloff` scale by `clamp01((R + target scale − d) / R)`: R is half the bullet `Scale`, d the torus distance between the centres after the physics step, and the target scale is `ShipDefinition.Scale` (legacy `ModelScale`) or the target bullet's `Scale`. Stage 8 stores the factor in the candidate; the candidate damage is the total after the falloff.
 4. **Radial push** (legacy `RadialPushAction`: `PushFromCenter`, `PullToCenter`, `PushFromCenterWithFalloff`): an impulse along the line from the bullet centre to the target's origin, negative toward the centre, added to `Push`. Legacy applies it at the bullet centre; that point lies on the same line, so applying it at the origin gives the same spin. Missiles are never pushed. A remote target gets it in the first hit record (phase 4 E4).
 5. **Lifetime.** A positive `lifetime` (legacy `Body.Lifetime`) replaces range / speed; speed and range may then be 0. A child's random factor varies it as before.
-6. **Attached bullets** (`AttachedToParent`): the bullet rides on its ship at the barrel pose (physics `AttachBullet`), without spread, recoil or velocity of its own. Each device attaches its copy to its own ship copy; a fire confirmation does not re-aim it. When the ship leaves (death, retreat, vanish), stage 12 removes the bullet with `Disposal` and runs none of its triggers (owner, 2026-11-02; behaviour changes). A child cannot be attached: physics attaches bullets to bodies only.
+6. **Attached bullets** (`AttachedToParent`): the bullet rides on its ship at the barrel pose (physics `AttachBullet`), without spread, recoil or velocity of its own. Each device attaches its copy to its own ship copy; a fire confirmation does not re-aim it. When the ship leaves (death, retreat, vanish), stage 12 removes the bullet with `Disposal` and runs none of its triggers (owner, 2026-11-02; [behaviour changes](behaviour_changes.md)). A child cannot be attached: physics attaches bullets to bodies only.
 7. **Mapper.** `CoreWeaponMapper` maps `HitAllTargets` and `DamageOverTime`, `DamageWithFalloff`, the three radial push effects, `Body.Lifetime` and `AttachedToParent`. A bullet without a prefab is the legacy area bullet: a circle of radius 0.5 × size. An area with effects scales its size by `AoeRadiusMultiplier` (legacy `BulletStats.BodySize`); `Scale` is that size. Inert reasons: `push over time`, `falloff over time`, `several damage types over time`, `bullet attached to a bullet`, `homing bullet attached to the parent`, `beam with falloff`. No built-in ammunition uses them.
 8. **Views.** A bullet without a prefab has no look of its own in legacy (its trigger effects draw it), so `CoreBulletVisuals` draws the legacy flash glow at the bullet's `Scale`, in its colour at half alpha, until H11 decides the area views.
 
 ## Drains and siphon
 
-Phase 5, step 5a. Examples: `TODO/battle_simulator_phase5.md`, "Drains and siphon (5a)"; tests: `Core/Tests/DrainTests.cs`.
+Phase 5, step 5a. Tests: `Core/Tests/DrainTests.cs`.
 
 1. **Model.** `BulletDefinition.Effects` and `BeamDefinition.Effects` hold one `ImpactEffects`: `EnergyDrain`, `ShieldDrain` and the
    `Siphon` factor. A hit applies each drain once at full power, without falloff (legacy actions); an `OverTime` bullet and a
@@ -96,9 +96,20 @@ Phase 5, step 5a. Examples: `TODO/battle_simulator_phase5.md`, "Drains and sipho
    effect × `DamageMultiplier`, with its `Factor`). A bullet or beam with only drains maps with damage 0. Inert reason: `siphon
    with another damage effect` (the core heals from one damage effect; no built-in ammunition has it).
 
+**Examples.** `EnergySiphon_M`: continuous beam, range 10, 5 energy per second; 1 energy damage and 20 energy drain per second. `EmpTorpedo_M_1`: its explosion child (size 6, 0.5 s, `HitAllTargets`) deals 10 energy damage with falloff, 100 energy drain and 250 shield drain. `VampiricRay_M`: continuous beam, range 10, 10 corrosive per second, siphon `Factor` 1.
+
+| # | Situation | Result |
+| --- | --- | --- |
+| 1 | `EnergySiphon_M` touches an enemy ship | Each tick: energy − 0.4 and 0.02 energy damage (shield first). The drain restarts the target's energy recharge delay. Energy stops at 0; the rest of the drain is lost |
+| 2 | The EMP explosion reaches a ship with shield 100 and energy 80, at half radius | One hit: energy 0, shield 0. The drain takes the shield first, so the damage (10 × falloff) reaches the armor. The drains have no falloff |
+| 3 | In the same tick: the EMP hit and a bolt of 30 damage | The shield drain takes the shield first; the bolt meets the shield that is left |
+| 4 | `VampiricRay_M` on a ship with kinetic, energy and heat resistance 20, 30 and 40 % | The target takes 10 corrosive per second (shield first). The attacker's ship regains 10 × (1 − 0.5 × 0.2) = 9 armor per second, capped at its maximum, also while the target's shield takes all of it |
+| 5 | The siphon on a drone; on a tail segment or a missile | Drone: heal as row 4. Segment or missile: damage only, no heal |
+| 6 | A drain on a tail segment | Nothing (legacy) |
+
 ## Slow-down and roll
 
-Phase 5, step 5b. Examples: `TODO/battle_simulator_phase5.md`, "Slow-down and roll (5b)".
+Phase 5, step 5b.
 Tests extend `Core/Tests/ImpactEffectTests.cs`, `DrainTests.cs`, and `Runtime/Tests/SessionCodecTests.cs`.
 
 1. **Mapping and weight.** `ImpactEffects.SlowDown` and `Roll` use `EffectPowerMultiplier` and scale with charge.
@@ -120,9 +131,20 @@ Tests extend `Core/Tests/ImpactEffectTests.cs`, `DrainTests.cs`, and `Runtime/Te
 5. **Unsupported combinations.** The mapper reports `several slow-down effects` or `slow-down after roll` instead of
    merging non-equivalent action sequences into one power. No built-in ammunition uses either combination.
 
+**Examples.** `StasisField_M_1`: bolt, speed 10, range 20, 4 energy damage, `SlowDown` 3. `PlasmaWeb_M_1`: a `Manageable` bomb; its web (size 8, 10 s) deals 8 heat and `SlowDown` 4 per second. `SingularityCannon_M_1`: bolt, speed 16, 5 energy damage, `Roll` 1.25. The weight is the legacy body weight.
+
+| # | Situation | Result |
+| --- | --- | --- |
+| 1 | A `StasisField_M_1` bolt hits a ship of weight 36 | Velocity and spin × (1 − 3 / 6) = × 0.5 at the hit tick |
+| 2 | The same bolt hits a ship of weight 9 or less | The ship stops (factor 0) |
+| 3 | A ship of weight 16 stays in the web | Each tick × (1 − 4 × 0.02 / 4) = × 0.98: about 36 % of its speed is left after 1 s. Its engine still pushes |
+| 4 | A `SingularityCannon_M_1` bolt hits a ship of weight 16 that spins clockwise | Spin + 1.25 / 4 × 180 = 56.25°/s more, clockwise. A ship that does not spin starts at 56.25°/s counter-clockwise |
+| 5 | The target is a missile or a tail segment | Neither effect acts (legacy `Roll` turns any body) |
+| 6 | One hit with slow-down and push | Slow-down first, then the push: legacy runs the actions before `Affect` applies the impulse |
+
 ## Progressive damage
 
-Phase 5, step 5c. Examples: `TODO/battle_simulator_phase5.md`, "Progressive damage (5c)".
+Phase 5, step 5c.
 Tests: `Core/Tests/ProgressiveDamageTests.cs` and `Runtime/Tests/SessionCodecTests.cs`.
 
 1. **Rule.** Legacy `ProgressiveDamageAction` on a beam: `ImpactEffects.Ramp` (power × `DamageMultiplier`, × charge)
@@ -143,9 +165,18 @@ Tests: `Core/Tests/ProgressiveDamageTests.cs` and `Runtime/Tests/SessionCodecTes
    bullet` (legacy shares one ramp among every target of an over-time bullet), and a siphon beside a ramp (`siphon with
    another damage effect`). No built-in ammunition has any of them. A beam with the ramp only deals no fixed damage.
 
+**Examples.** `LaserBeam_L_2` (`HeavyLaserBeam`): continuous beam, range 20, 50 heat per second; `ProgressiveDamage` 50 heat per second over `Factor` 3 s.
+
+| # | Situation | Result |
+| --- | --- | --- |
+| 1 | The beam touches a ship from tick T | At T: 50 per second only. From T + 1: 50 + 50 × min(1, t / 3) per second, t = (tick − T) × 0.02 s. From T + 150: 100 per second |
+| 2 | The beam moves to another target, or loses the contact for one tick | The ramp restarts at the new contact |
+| 3 | The key is released and pressed again | A new beam; the ramp starts at 0 |
+| 4 | `ProgressiveDamage` on an impact that is not over time | Ignored, as legacy. No built-in user |
+
 ## Restore lifetime
 
-Phase 5, step 5d. Examples: `TODO/battle_simulator_phase5.md`, "Restore lifetime (5d)".
+Phase 5, step 5d.
 Tests: `Core/Tests/RestoreLifetimeTests.cs`.
 
 1. **Spawn.** Legacy `Lifetime.Take(Max × Factor)`: `ImpactEffects.LifetimeLoss` (the effect's `Factor`) is spent at
@@ -164,9 +195,19 @@ Tests: `Core/Tests/RestoreLifetimeTests.cs`.
    `Lifetime.Restore` gives back the full lifetime at power 0), `beam with restore lifetime`, `aura with restore
    lifetime` (the aura's size follows its renewed lifetime). The core definitions reject the last two.
 
+**Examples.** `Parasite`: magnetic homing missile, speed 15, hit points 25, lifetime 12 s; over time 15 corrosive and `SlowDown` 2.5 per second; `RestoreLifetime` 3, `Factor` 0.75. `ParasiteBig`: lifetime 16 s, `RestoreLifetime` 5, `Factor` 0.8.
+
+| # | Situation | Result |
+| --- | --- | --- |
+| 1 | Spawn | 12 × (1 − 0.75) = 3 s left: expiry at spawn + 150 ticks. `ParasiteBig`: 3.2 s (160 ticks) |
+| 2 | Each tick in contact with a ship or a drone | Expiry + 3 ticks (3 s per second). The expiry is at most 600 ticks after the current tick. `ParasiteBig`: + 5 ticks, at most 800 |
+| 3 | No contact | It expires 3 s after the spawn |
+| 4 | Contact with a missile or a tail segment | Damage only, no restore |
+| 5 | Power 2.5 over time | 2, 3, 2, 3 ticks: the fraction carries to the next contact |
+
 ## Friendly fire and repair
 
-Phase 5, step 5e. Examples: `TODO/battle_simulator_phase5.md`, "Friendly fire and repair (5e)".
+Phase 5, step 5e.
 
 1. **Contacts.** `BulletDefinition.FriendlyFire` and `BeamDefinition.FriendlyFire` select a neutral collision filter.
    `CoreWeaponMapper` sets it from the ammunition's `Body.FriendlyFire` or the weapon's
@@ -194,6 +235,18 @@ Phase 5, step 5e. Examples: `TODO/battle_simulator_phase5.md`, "Friendly fire an
    use one quarter of `LimitedRange` before the minimum. The search skips the mothership, as legacy does; another
    node can select it. The existing search/change cooldowns remain. `MainTargetIsAlly` requires a live allied target;
    `MainTargetLowHp` compares its armor fraction strictly below `MinValue`.
+
+**Examples.** `RepairBeam_M_1` (component 202, ammunition `RepairRay`): continuous beam, range 8, 5 energy per second; `Repair` 20 heat, `Factor` 0.2; friendly fire. `ChargerBeam`: continuous beam, range 15; `RechargeShield` 120 and `RechargeEnergy` 20 per second, `Factor` 2; friendly fire.
+
+| # | Situation | Result |
+| --- | --- | --- |
+| 1 | The beam touches an allied ship | Its armor + 20 per second (no resistance), capped at its maximum. The repair nets against damage in the same tick |
+| 2 | The beam touches an enemy ship | 20 × 0.2 = 4 heat damage per second, shield first |
+| 3 | The owner ship, its drones or its bullets lie on the ray | The ray passes through them (legacy `Source` rule) |
+| 4 | An allied drone | Repaired as row 1 |
+| 5 | A missile is the first body on the ray | The ray stops there. A hostile missile takes 20 × 0.2 = 4 heat damage per second; an allied missile takes nothing (legacy) |
+| 6 | `ChargerBeam` on an ally; on an enemy | Ally: shield + 120 and energy + 20 × energy cost multiplier per second. Enemy: shield − 240 and energy − 40 per second |
+| 7 | AI `FindDamagedAlly` | An allied ship (not a drone) with armor at most 99 %, by item 5. Trees: `Ship.Support`, `Drone`, `DefensiveDrone` (behaviors 126, 127, 144) |
 
 ## Shield bypass and CircularSaw
 
@@ -257,7 +310,7 @@ Phase 5, step 6c. `ImpactEffects.Teleport` carries the raw distance; weapon modi
 
 ## Black hole pull
 
-Step 6f-a (`TODO/black_hole.md` in the parent repository). `BulletDefinition.PullRadius` and `PullAcceleration` describe the field of legacy `GravityField`; `PullFields` (`Bullets/PullFields.cs`) runs it.
+Step 6f-a. `BulletDefinition.PullRadius` and `PullAcceleration` describe the field of legacy `GravityField`; `PullFields` (`Bullets/PullFields.cs`) runs it.
 
 1. **Pull.** At the start of stage 4, each field adds `PullAcceleration × (1 − d / PullRadius) × dt` toward its centre to a unit's velocity. `d` is the distance between the centres. The change does not depend on mass, and it is 0 at the radius and beyond. Engines, steering and ramming then see the pulled velocity. A charge leaves both values.
 2. **Targets.** A circle query with the field's own bullet filter finds them, so friendly fire decides the allegiance. With friendly fire, the firing ship, its drones and its bullets are not pulled (`BulletStore.CollectHits` rules). Ships, drones, decoys, asteroids and free bullets are pulled; a shield or several hull parts count once. Beams, beam bolts, zones, attached bullets, tail segments, repair bots and satellites are not. An energy filter skips every energy bolt, so only missiles are pulled among bullets.
@@ -271,14 +324,14 @@ Step 6f-b. `ImpactEffects.Devour` gives a bullet the legacy `Devour` target rule
 1. **Ships.** A ship takes the damage and the teleport; through a shield contact too (legacy `TeleportAction` moves the shield's ship). A starbase or `Special` ship (`TeleportImmune`) takes the damage, and the bullet stops at it (collapses).
 2. **Kills.** A drone or decoy dies, without damage. A bullet takes at least its full hit points as damage, so it dies as by any other damage. The black hole flies on.
 3. **Parts of a ship.** Tail segments, repair bots and destructible satellites take the damage only (owner, 2026-11-28). The teleport destroys no segment either. A part can still die of the damage, by its own rules.
-4. **Asteroids.** An asteroid dies, and the bullet stops at it.
-5. **Collapse.** `BulletStore.CollectHits` makes the contact on a starbase, `Special` ship or asteroid not pass through. The resolver stops the bullet there, and stage 9 removes it with `Death`, so its `Destroyed` and `Detonated` triggers run. The built-in black hole has none.
+4. **Asteroids.** An asteroid dies, and the black hole flies on (legacy `DevourAction`).
+5. **Collapse.** `BulletStore.CollectHits` makes the contact on a starbase or `Special` ship not pass through. The resolver stops the bullet there, and stage 9 removes it with `Death`, so its `Destroyed` and `Detonated` triggers run. The built-in black hole has none.
 6. **Network.** A drone follows the ship rule: the black hole's owner kills a local drone, or sends a `HitEffect.Devour` ship record. A decoy follows the contact rule: its owner kills it at the first copy it sees, and a local black hole sends a `Devour` contact record to a remote owner. Bullets and the parts of a ship use the ordinary damage records. Asteroids are local only. Corrections never replay `Devour`.
 7. **Checks.** `BlackHoleTests` covers each target, the shield teleport, the collapse, segments, bots and satellites that only take damage, and the remote drone and decoy. `SessionCodecTests` covers the `Devour` record.
 
 Step 6f-c. `CoreWeaponMapper` maps both, so `BlackHole_M_1` runs on the core.
 
-1. **Pull.** A `GravityField` trigger on `Created` sets `PullRadius` = `Size` × `AoeRadiusMultiplier` and `PullAcceleration` = `PowerMultiplier`. The power takes no multiplier (legacy multiplies it by `AoeRadiusMultiplier`). The trigger counts as a gameplay trigger, so a bullet with only a field is valid.
+1. **Pull.** A `GravityField` trigger on `Created` sets `PullRadius` = `Size` × `AoeRadiusMultiplier` and `PullAcceleration` = `PowerMultiplier`. The power takes no multiplier (legacy multiplies it by `AoeRadiusMultiplier`). The built-in black hole (ammunition 146) has `PowerMultiplier` 30. The trigger counts as a gameplay trigger, so a bullet with only a field is valid.
 2. **Devour.** The effect power × `DamageMultiplier` is the bullet's damage, of the effect's damage type, and sets `ImpactEffects.Devour`.
 3. **Shape.** `BulletShape.BlackHole` has a circle of radius `BulletPrefab.Margins` at body size 1 (step 6f-e); a record with `Margins` 0 keeps the legacy `WormHole` circle, 0.2 (`CoreWeaponMapper.BlackHoleRadius`). Legacy ignores `Margins` and always uses 0.2.
 4. **Inert.** A field on another condition, two fields, a beam with a field or `Devour`, `Devour` without `HitAllTargets`, and `Devour` with another damage, siphon or repair effect. No built-in ammunition has any of them. Legacy deals no `Devour` damage to drones and bullets, and the core keeps one damage per bullet, so a second damage effect cannot be represented.
@@ -287,7 +340,7 @@ Step 6f-e. The core view of the black hole (legacy keeps its particles).
 
 1. **Horizon.** `BulletViewKind.BlackHole` loads `Bullets/BlackHole`: a quad with the procedural shader `CombatView/BlackHoleHorizon` (black disc, thin glow ring, no texture). `BlackHoleView` keeps the legacy growth: it grows in after the spawn and shrinks to half with its life. The ring takes the look's main colour. The quad scales so that the material's disc (`_HorizonRadius`, 0.4 of the quad half size) has the collider radius: the mapper passes its resolved `Margins` in the look.
 2. **Lens.** `BattleRenderer` passes the 4 drawn black holes nearest to the camera centre to the global array `_BlackHoleLenses` (x, y, radius², Re² in Unity units) and turns on the global keyword `BLACK_HOLE_LENS`. The lens radius is the drawn root scale × growth × `BlackHoleView._lensRadius`. The Einstein radius Re is `_lensStrength` × the lens radius. `BulletPrefab.Size` replaces `_lensRadius` and `Deformation` replaces `_lensStrength` (its absolute value); a `Size` of 0.01 (the database minimum, an unset field) or a `Deformation` of 0 keeps the prefab's value. The renderer reads both fields every frame, so an instance edited in Play mode bends at once. `Dispose` turns the keyword off.
-3. **Background.** `CombatBackground` and `CombatBackgroundHQ` (each game's `Resources/Materials`, with `BlackHoleLens.cginc`) move each layer's sample point toward the lens centre by Re² / r, faded to 0 at the lens radius. Only the background bends; ships, bullets and effects do not.
+3. **Background.** `CombatBackground` and `CombatBackgroundHQ` (each game's `Resources/Materials`, with `BlackHoleLens.cginc`) move each layer's sample point toward the lens centre by Re² / r, faded to 0 at the lens radius. Only the background bends; ships, bullets and effects do not. The lens uses no screen copy (`GrabPass`), so it works on every platform.
 4. **Other games.** A game without `Bullets/BlackHole` or the lens shaders draws no black hole view and no lens; `Tools/Combat/Check View Prefabs` reports the missing prefab.
 
 Step 6f-f (owner, 2026-11-29). Every death has a `DeathEffect`: `Normal`, or `None` for no explosion, wreck or explosion sound. It is presentation only: results, the setup hash and replays do not change, and the reason stays `Death`.
@@ -449,7 +502,19 @@ A `BarrelDefinition` names its carrier: `Hull` or a satellite index. Its positio
    every image. Main's built-in satellites have no hit points, so none of them is destructible. `DestructibleSatelliteTests` covers contacts,
    death, respawn, disabled barrels, the snapshot copy, determinism and both network directions.
 
-`SatelliteTests` covers the plan examples, the arc fix and the remote record. `SatelliteGateTests` is the two-owner gate:
+Examples. `$IronBall` (satellite 24): model scale 1.2, 37 cells, one turret barrel (arc 360, 90°/s). `$Companion_2l` (satellite 4): one fixed barrel at (1, 0).
+
+| # | Situation | Result |
+| --- | --- | --- |
+| 1 | The ship spawns with `IronBall` | The satellite starts at the ship centre and steers to its slot |
+| 2 | The ship turns 90° in place | The satellite swings after its slot with inertia; it never collides |
+| 3 | The ship warps 44 units | The satellite steers after it; beyond 50 units it jumps |
+| 4 | An enemy is behind the ship | The `IronBall` turret turns at 90°/s and fires from the satellite |
+| 5 | `Companion_2l` | It fires along the ship heading from the satellite position |
+| 6 | The ship dies; the ship retreats | The satellite is destroyed (explosion view); it vanishes |
+| 7 | A satellite with a `TargetingUnit` (arc 20, no image) | The whole satellite turns toward targets inside its arc, and keeps its heading for a target outside it |
+
+`SatelliteTests` covers these examples, the arc fix and the remote record. `SatelliteGateTests` is the two-owner gate:
 held delivery, ally targets, clears, duplicate records, and converged satellite poses with zero- and five-tick delays.
 
 ## Weapon classes and rockets

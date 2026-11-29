@@ -98,7 +98,8 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(1, owner.Battle.RejectedCommandCount);
         }
 
-        // Frontier's online duel (Frontier TODO/online_duel.md, step 6a): one ship per side, OnlyOneShip as the record.
+        // Frontier's online duel (docs/combat_simulator/core.md, "Result and timer"): one ship per side, OnlyOneShip as
+        // the record.
         [TestCase(false)]
         [TestCase(true)]
         public void BothCoresEndTheDelayAfterTheLastDeath(bool onlyOneShip)

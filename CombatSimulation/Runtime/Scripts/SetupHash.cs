@@ -7,7 +7,7 @@ using CombatSimulation.Core;
 
 namespace CombatSimulation.Runtime
 {
-    // A content hash of a battle setup (phase 7, step 4). Both players compare it before the first tick.
+    // A content hash of a battle setup. Both players compare it before the first tick.
     // It walks the setup's object graph by reflection, so a new definition field counts without a change here: the
     // public properties and fields of a class, and every field of a struct. A struct's properties are derived from its
     // fields, and some return the struct again (Vec2.Normalized). Floats count by their bits: a mapper that computes a

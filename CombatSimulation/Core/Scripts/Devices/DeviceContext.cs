@@ -2,8 +2,7 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // What a device reads and asks of the battle (phase 5, step 8b, item 8; decision 1). Battle builds one and passes
-    // it to every device call.
+    // What a device reads and asks of the battle. Battle builds one and passes it to every device call.
     internal sealed class DeviceContext
     {
         public DeviceContext(BattleWorld world, Battle battle, SpawnSystem spawns, WormTails tails, BattleNetwork network)
@@ -24,10 +23,10 @@ namespace CombatSimulation.Core
         // Stage 2: a device asks for a ship, a bullet or a beam; stage 5 creates it.
         public void RequestSpawn(in SpawnRequest request) => _spawns.Request(request);
 
-        // Stage 11 marks the ship dead, whatever its armor at the end of stage 10 (phase 5b, step 7c: a detonation).
+        // Stage 11 marks the ship dead, whatever its armor at the end of stage 10 (a detonation).
         public void QueueDeath(ShipEntity ship, DeathEffect effect = DeathEffect.Normal) => _battle.QueueDeath(ship.Id, effect);
 
-        // Stage 12 (phase 5, step 11a): a bullet of the dying ship, created at once.
+        // Stage 12: a bullet of the dying ship, created at once.
         public void SpawnAtDeath(ShipEntity ship, int deviceIndex, BulletDefinition bullet) =>
             _spawns.SpawnAtDeath(ship, deviceIndex, bullet);
 
@@ -35,12 +34,12 @@ namespace CombatSimulation.Core
         public void CaptureDeviceUse(ShipEntity ship, int deviceIndex, bool started, long tick) =>
             _network?.CaptureDeviceUse(ship, deviceIndex, started, tick);
 
-        // A teleporter jump for the view (phase 5, step 11b): the start and end points.
+        // A teleporter jump for the view: the start and end points.
         public void AddTeleport(ShipEntity ship, int deviceIndex, Vec2 from, Vec2 to) =>
             _world.Events.Add(BattleEvent.Teleport(_world.BattleId, _world.Tick, _world.Events.Count, ship, deviceIndex,
                 from, to, _world.Authority(ship.Owner)));
 
-        // A gravity wave for the view (phase 5, step 11c): its centre.
+        // A gravity wave for the view: its centre.
         public void AddGravityWave(ShipEntity ship, int deviceIndex, Vec2 origin) =>
             _world.Events.Add(BattleEvent.GravityWave(_world.BattleId, _world.Tick, _world.Events.Count, ship, deviceIndex,
                 origin, _world.Authority(ship.Owner)));
@@ -52,7 +51,7 @@ namespace CombatSimulation.Core
         private readonly Battle _battle;
         private readonly SpawnSystem _spawns;
         private readonly WormTails _tails;
-        // Null without remote owners (decision 3b).
+        // Null without remote owners.
         private readonly BattleNetwork _network;
     }
 }

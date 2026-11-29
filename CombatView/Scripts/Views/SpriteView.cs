@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CombatView.Views
 {
-    // Copied from legacy Combat.Component.View.SpriteView (migration phase 5b, step 5): the sprite of a bullet prefab.
+    // Copied from legacy Combat.Component.View.SpriteView: the sprite of a bullet prefab.
     // Changes: the local ColorMode, and no material destruction (the renderer shares the prefab material).
     public class SpriteView : BaseView
     {

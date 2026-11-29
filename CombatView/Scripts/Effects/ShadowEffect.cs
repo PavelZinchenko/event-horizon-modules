@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace CombatView.Effects
 {
-    // Copied from legacy Combat.Effects.ShadowEffect (Frontier's TODO/shared_views.md, V7; exploration plan E10): the
-    // parent's sprite, bigger and dark, at a fixed world offset, so it stays below and to the right while the ship turns.
-    // The material blurs it by _Size.
+    // Copied from legacy Combat.Effects.ShadowEffect (docs/combat_simulator/unity_integration.md, "Views"): the
+    // parent's sprite, bigger and dark, at a fixed world offset, so it stays below and to the right while the ship
+    // turns. The material blurs it by _Size.
     [RequireComponent(typeof(SpriteRenderer))]
     public class ShadowEffect : EffectBase
     {

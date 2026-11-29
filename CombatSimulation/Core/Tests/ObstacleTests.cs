@@ -6,9 +6,9 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Frontier's island (TODO/other_modes.md, O8): a static obstacle with legacy StaticPlatform's collisions. The enemy
-    // island is a 10 × 10 square at (100, 50). Slot 1 (player) waits at (50, 50), slot 101 (enemy) at (150, 150), unless
-    // a test moves them.
+    // Frontier's island (docs/combat_simulator/battle_modes.md, "Obstacles"): a static obstacle with legacy
+    // StaticPlatform's collisions. The enemy island is a 10 × 10 square at (100, 50). Slot 1 (player) waits at
+    // (50, 50), slot 101 (enemy) at (150, 150), unless a test moves them.
     public class ObstacleTests
     {
         private const float Tolerance = 1e-3f;

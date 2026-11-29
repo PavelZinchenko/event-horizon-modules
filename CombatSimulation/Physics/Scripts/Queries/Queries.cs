@@ -37,13 +37,13 @@ namespace CombatSimulation.Physics
         }
     }
 
-    // Ray casts and circle overlaps between steps (P3, owner decisions 4 and 5). Both see the current poses of the
-    // bodies and the bullets. They test the convex parts of a hull, not a bounding circle, and report each target unit
-    // once (BulletSweep): the parts of a hull are one target, so a ray never hits an inner edge between parts.
+    // Ray casts and circle overlaps between steps. Both see the current poses of the bodies and the bullets. They test
+    // the convex parts of a hull, not a bounding circle, and report each target unit once (BulletSweep): the parts of a
+    // hull are one target, so a ray never hits an inner edge between parts.
     // They allocate nothing once their buffers have grown.
     public sealed partial class PhysicsWorld
     {
-        // Gap left at a ray hit, relative to the ray length (P3 ray accuracy: 1e-4 of the length).
+        // Gap left at a ray hit, relative to the ray length (required ray accuracy: 1e-4 of the length).
         private const float RayTolerance = 1e-6f;
 
         public Filter GetShapeFilter(ShapeId id) => _shapes[ResolveShape(id)].Filter;

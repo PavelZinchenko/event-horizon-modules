@@ -3,10 +3,10 @@ using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
-    // One segment of a worm tail (legacy WormSegmentBase; phase 5, step 7d): a physics body on a hinge behind its parent,
-    // the ship or the segment before it. Segment 1 is the head of the tail. A segment that loses its parent is detached:
-    // it leaves the ship's chain and keeps only the segments behind it. Pooled; the entity outlives its ship when it is
-    // detached, so it keeps the ship facts it needs.
+    // One segment of a worm tail (legacy WormSegmentBase): a physics body on a hinge behind its parent, the ship or the
+    // segment before it. Segment 1 is the head of the tail. A segment that loses its parent is detached: it leaves the
+    // ship's chain and keeps only the segments behind it. Pooled; the entity outlives its ship when it is detached, so
+    // it keeps the ship facts it needs.
     internal sealed class TailSegment
     {
         public const long NoTimer = long.MaxValue;

@@ -5,9 +5,9 @@ using Object = UnityEngine.Object;
 
 namespace CombatView.Effects
 {
-    // Copied from legacy Combat.Services.TrailRendererPool (migration phase 5b, step 4), without the MonoBehaviour and
-    // Zenject. A released trail stays where it is and fades out; it is reused only after its time has passed. The
-    // renderer root destroys the trails.
+    // Copied from legacy Combat.Services.TrailRendererPool, without the MonoBehaviour and Zenject. A released trail
+    // stays where it is and fades out; it is reused only after its time has passed. The renderer root destroys the
+    // trails.
     public sealed class TrailPool : IDisposable
     {
         public TrailPool(TrailRenderer prefab, Transform root)

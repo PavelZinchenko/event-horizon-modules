@@ -9,8 +9,8 @@ using GameDatabase.Model;
 namespace Combat.Integration.Core
 {
     // The facts about one mapped ship that stay outside the core: legacy key bindings, button icons, activation costs
-    // and the inert devices (phase 4, step 3a), the model the views draw (step 5), the AI side table (step 6) and the
-    // pilot choice (step 7f). Every list is in device order.
+    // and the inert devices, the model the views draw, the AI side table and the pilot choice. Every list is in device
+    // order.
     public sealed class CoreShipMapping
     {
         public CoreShipMapping(string name, ShipDefinition definition, IReadOnlyList<CoreDeviceInfo> devices,
@@ -47,8 +47,8 @@ namespace Combat.Integration.Core
 
         public AiShipProfile Ai { get; }
 
-        // A ship: its own tree (CustomAi), null for the default of its kind. A drone: the tree its bay selects (T6), null
-        // for none. A clone: its own tree, else the CombatSettings clone tree (T6).
+        // A ship: its own tree (CustomAi), null for the default of its kind. A drone: the tree its bay selects, null
+        // for none. A clone: its own tree, else the CombatSettings clone tree.
         public BehaviorTreeModel AiTree { get; }
 
         // A drone: its bay range (legacy AiSettings.ForDrone). 0 for a ship.
@@ -57,27 +57,26 @@ namespace Combat.Integration.Core
         // Legacy Stats.Autopilot: a player ship also runs the autopilot tree.
         public bool HasAutopilot { get; }
 
-        // The colour ShipState.Tint moves the ship to: the first detonator's (phase 5, step 7b), ghost's or
-        // fortification's (step 9d); null without one.
+        // The colour ShipState.Tint moves the ship to: the first detonator's, ghost's or fortification's; null without
+        // one.
         public ColorData? TintColor { get; }
 
-        // The clone a clonning center launches (phase 5, step 7c): a drone in the core that flies with the clone tree.
+        // The clone a clonning center launches: a drone in the core that flies with the clone tree.
         public bool IsClone { get; }
         public IReadOnlyList<CoreTurretSource> Turrets { get; }
 
-        // In ShipDefinition.Satellites order (phase 5, step 12c).
+        // In ShipDefinition.Satellites order.
         public IReadOnlyList<CoreSatelliteSource> Satellites { get; }
 
-        // What the ship view draws besides the model (phase 5b, step 4).
+        // What the ship view draws besides the model.
         public CoreShipLookSource Look { get; }
 
-        // The database source of each device's sounds and effects (phase 5b, step 7a), in device order; a null entry
-        // has none.
+        // The database source of each device's sounds and effects, in device order; a null entry has none.
         public IReadOnlyList<CoreDeviceViewSource> DeviceViews { get; }
     }
 
-    // Where one device's sounds and effects come from (phase 5b, step 7a): a weapon on its barrel, a device, or a drone
-    // bay. The ship's model scale sizes the legacy device effects.
+    // Where one device's sounds and effects come from: a weapon on its barrel, a device, or a drone bay. The ship's
+    // model scale sizes the legacy device effects.
     public sealed class CoreDeviceViewSource
     {
         public CoreDeviceViewSource(IWeaponData weapon, int barrel)
@@ -95,9 +94,9 @@ namespace Combat.Integration.Core
         public DroneBayStats? DroneBay { get; }
     }
 
-    // Legacy ShipFactory.CreateShip's view parts (phase 5b, step 4): the colour schemes, the engines, the shield
-    // outline, the explosion by the legacy rule (CreateDestructionEffect) and the wreck. Explosion is null for the
-    // legacy obsolete explosion; its sound is then the hard-coded one.
+    // Legacy ShipFactory.CreateShip's view parts: the colour schemes, the engines, the shield outline, the explosion by
+    // the legacy rule (CreateDestructionEffect) and the wreck. Explosion is null for the legacy obsolete explosion; its
+    // sound is then the hard-coded one.
     public sealed class CoreShipLookSource
     {
         public CoreShipLookSource(ColorScheme shipColor, ColorScheme turretColor, ColorData engineColor,
@@ -128,15 +127,16 @@ namespace Combat.Integration.Core
         public AudioClipId ExplosionSound { get; }
         public bool LeavesWreck { get; }
 
-        // A stationary ship has no shadow (owner, 2026-11-20; legacy CreateTurret made none, the legacy hive had one);
-        // every other ship and drone has one when the scene draws shadows (shared_views.md, V7).
+        // A stationary ship has no shadow (legacy CreateTurret made none; the legacy hive had one, the core hive has
+        // none); every other ship and drone has one when the scene draws shadows
+        // (docs/combat_simulator/unity_integration.md, "Views").
         public bool HasShadow { get; }
     }
 
-    // What a bullet or beam view needs from the database (phase 4, step 5, "Views (5)"). Prefab is null when the
-    // ammunition has no BulletPrefab record. ParentColor is legacy BulletStats.Color: the weapon's colour, else the body's.
-    // Ammunition gives the sound and effect triggers (phase 5b, step 6); null for a bullet of no ammunition record (the
-    // detonator explosion). Explosion is the detonator's Device.VisualEffect record (phase 5b, step 7c), else null.
+    // What a bullet or beam view needs from the database. Prefab is null when the ammunition has no BulletPrefab
+    // record. ParentColor is legacy BulletStats.Color: the weapon's colour, else the body's. Ammunition gives the sound
+    // and effect triggers; null for a bullet of no ammunition record (the detonator explosion). Explosion is the
+    // detonator's Device.VisualEffect record, else null.
     public readonly struct CoreBulletSource
     {
         public CoreBulletSource(BulletPrefab prefab, float bodySize, ColorData parentColor, Ammunition ammunition,
@@ -166,10 +166,9 @@ namespace Combat.Integration.Core
         { Barrel = barrel; Image = image; Size = size; Color = color; }
     }
 
-    // Legacy SatelliteFactory.CreateEnergyShield and CreateFrontalShield (phase 5, step 10d). Prefab is the energy
-    // shield's database record (a sprite or a ring) or the frontal shield's (a ColliderSpriteObject, phase 5b, step 7c);
-    // null draws the EnergyShield or FrontalShield prefab as it is (phase 5b, step 7b). Size is the drawn width; the
-    // offset is in the ship frame.
+    // Legacy SatelliteFactory.CreateEnergyShield and CreateFrontalShield. Prefab is the energy shield's database record
+    // (a sprite or a ring) or the frontal shield's (a ColliderSpriteObject); null draws the EnergyShield or
+    // FrontalShield prefab as it is. Size is the drawn width; the offset is in the ship frame.
     public readonly struct CoreShieldLook
     {
         public readonly bool IsFrontal;
@@ -190,8 +189,8 @@ namespace Combat.Integration.Core
         }
     }
 
-    // Legacy DeviceFactory for WormTailV2 (phase 5b, step 7b): the database record on the WormSegment prefab, else the
-    // WormSegment2 prefab for that ObjectPrefab, else the WormSegment prefab as it is.
+    // Legacy DeviceFactory for WormTailV2: the database record on the WormSegment prefab, else the WormSegment2 prefab
+    // for that ObjectPrefab, else the WormSegment prefab as it is.
     public readonly struct CoreSegmentSource
     {
         public readonly bool IsSegment2;
@@ -235,11 +234,11 @@ namespace Combat.Integration.Core
         // Legacy ISystem.ActivationCost, for the automatic use rule.
         public readonly float ActivationCost;
 
-        // Not null for an inert device (D1).
+        // Not null for an inert device.
         public readonly string InertReason;
 
-        // Legacy ShouReleaseButtonImmediately for this system alone (phase 5, step 11b): a button of systems that all
-        // have it cannot be locked by a double tap.
+        // Legacy ShouReleaseButtonImmediately for this system alone: a button of systems that all have it cannot be
+        // locked by a double tap.
         public readonly bool ReleaseImmediately;
         public bool IsInert => InertReason != null;
     }

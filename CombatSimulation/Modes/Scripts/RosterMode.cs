@@ -4,7 +4,7 @@ using CombatSimulation.Core;
 namespace CombatSimulation.Modes
 {
     // Main's roster battle: Main's adapter deploys and retreats the units with commands; this mode only applies the
-    // rules (RosterRules). It uses no ModeContext action except the drain, so it also runs with remote owners (D10).
+    // rules (RosterRules). It uses no ModeContext action except the drain, so it also runs with remote owners.
     public sealed class RosterMode : IBattleMode
     {
         // Legacy CombatManager: the 3 s cooldown before IsPlayerDefeated ends an OnlyOneShip battle.
@@ -24,8 +24,8 @@ namespace CombatSimulation.Modes
         // Ticks counted toward the time limit since the last reset.
         public long TimerElapsedTicks { get; private set; }
 
-        // Legacy CombatTimer, DrainPlayerHp (TM3): after the limit, each active player roster ship loses k % of its
-        // maximum armor and of its maximum shield per second, k being the whole overtime seconds already passed.
+        // Legacy CombatTimer, DrainPlayerHp: after the limit, each active player roster ship loses k % of its maximum
+        // armor and of its maximum shield per second, k being the whole overtime seconds already passed.
         // No resistances; both restart their delay. It reads the timer of the previous tick. Only the owner drains;
         // a remote copy follows through corrections. Drones are not drained. With remote owners both sides drain.
         public void BeginTick(ModeContext context, ReadOnlySpan<ModeCommand> inputs)
