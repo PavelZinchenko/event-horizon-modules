@@ -236,8 +236,9 @@ namespace CombatSimulation.Core
                 {
                     kind = attacker.Definition.IsMissile ? HitImpactKind.Impact : HitImpactKind.Energy;
                     perTick = false;
+                    // A segment takes the Impulse effect at its origin.
                     impulse = _battle.PushImpulse(attacker, Physics.GetPosition(segment.Body),
-                        attacker.Definition.HasFalloff ? hit.Falloff : 1f);
+                        attacker.Definition.HasFalloff ? hit.Falloff : 1f) + hit.Momentum;
                 }
             }
             else

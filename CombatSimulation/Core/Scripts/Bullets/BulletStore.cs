@@ -314,6 +314,7 @@ namespace CombatSimulation.Core
                 candidate.Damage = TotalDamage(definition, candidate.Falloff) +
                     definition.Effects.DamageAgainst(bullet.Allegiance, targetAllegiance) *
                     (definition.Impact == BulletImpact.OverTime ? Battle.TickDuration : 1f);
+                AddMomentum(ref candidate, definition, world.GetBulletVelocity(bullet.Body));
                 // A black hole kills a bullet with at least its full hit points, so the resolver, the copies and the hit
                 // records treat it as any other death by damage.
                 if (devouredHitPoints > candidate.Damage) candidate.Damage = devouredHitPoints;
@@ -373,6 +374,18 @@ namespace CombatSimulation.Core
         // One hit's damage of each effect, after the falloff; one tick of it for OverTime. A ship takes them one by one.
         public static float EffectDamage(BulletDefinition definition, float amount, bool falloff, float factor) =>
             amount * (falloff ? factor : 1f) * (definition.Impact == BulletImpact.OverTime ? Battle.TickDuration : 1f);
+
+        // The Impulse effect of a projectile contact: the candidate takes the momentum from the bullet velocity at the
+        // hit, and its damage joins the total. No falloff applies.
+        internal static void AddMomentum(ref ContactCandidate candidate, BulletDefinition definition, Vec2 velocity)
+        {
+            if (!definition.HasMomentum) return;
+            candidate.Momentum = definition.Momentum * velocity;
+            candidate.Damage += MomentumDamage(definition, candidate.Momentum);
+        }
+
+        public static float MomentumDamage(BulletDefinition definition, Vec2 momentum) =>
+            momentum.Length * definition.MomentumDamageFactor;
 
         internal static float TotalDamage(BulletDefinition definition, float falloff)
         {

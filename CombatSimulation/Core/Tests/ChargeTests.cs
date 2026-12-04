@@ -34,9 +34,10 @@ namespace CombatSimulation.Core.Tests
         [Test]
         public void AChargedCopyScalesByItsCharge()
         {
-            var bolt = new BulletDefinition(0.25f, 100f, 80f, 500f, weight: 0.4f, recoil: 2f, push: 3f,
+            var bolt = new BulletDefinition(0.25f, 100f, 80f, 500f, inertia: 0.4f, recoil: 2f, push: 3f,
                 extraDamage: new[] { new DamageAmount(1, 10f) }, radialPush: 4f, radialPushWithFalloff: 5f, scale: 4f,
-                beamLength: 100f, impact: BulletImpact.AllTargets,
+                beamLength: 100f, impact: BulletImpact.AllTargets, momentum: 2f, momentumDamageFactor: 0.5f,
+                momentumDamageType: 1,
                 triggers: new[] { BulletTriggerDefinition.Spawn(BulletTriggerConditions.Hit, Explosion) });
             var half = bolt.WithCharge(0.5f);
 
@@ -52,8 +53,12 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(100f, half.Speed);
             Assert.AreEqual(0.1875f, half.Radius);
             Assert.AreEqual(3f, half.Scale);
-            Assert.AreEqual(0.3f, half.Weight, 1e-6f);
+            Assert.AreEqual(0.3f, half.Inertia, 1e-6f);
             Assert.AreEqual(1.5f, half.Recoil);
+            // The momentum scales as the weight it replaces; |p| carries the charge, so the damage factor stays.
+            Assert.AreEqual(1.5f, half.Momentum);
+            Assert.AreEqual(0.5f, half.MomentumDamageFactor);
+            Assert.AreEqual(1, half.MomentumDamageType);
             Assert.AreEqual(75f, half.BeamLength);
 
             // Each child takes the charge of its parent.

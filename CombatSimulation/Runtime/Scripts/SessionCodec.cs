@@ -95,7 +95,8 @@ namespace CombatSimulation.Runtime
     //     sender may know only a predicted copy, which no stream names), target shape (VarUInt), device index + 1
     //     (VarUInt), contact (2), impact (3), amount (32-bit float), damage type (VarUInt, below
     //     DamageTypeTable.MaxTypes), impulse flag (1 bit); with the flag, the push impulse (two 32-bit floats; a
-    //     projectile's start record on a ship only), effect (4; HitEffect, version 11: a drain names a ship target,
+    //     projectile's start record on a ship only) and a spin flag (1 bit; the Impulse effect, the version stays 13),
+    //     with that flag the angular impulse (32-bit float); effect (4; HitEffect, version 11: a drain names a ship target,
     //     with damage type 0 and no impulse); a ProgressiveDamage effect then has the ramp time (32-bit float), on a
     //     ship target over time at shape 0, with its damage type and no impulse.
     //     Version 12 adds DamageIgnoringShield and ProgressiveDamageIgnoringShield; the latter also carries ramp time.
@@ -284,9 +285,14 @@ namespace CombatSimulation.Runtime
             w.WriteVarUInt((ulong)hit.TargetShape); w.WriteVarUInt((ulong)(hit.DeviceIndex + 1));
             w.WriteBits((ulong)hit.ContactState, ContactBits); w.WriteBits((ulong)hit.ImpactKind, ImpactBits);
             Float(ref w, hit.Amount); w.WriteVarUInt(hit.DamageType);
-            var push = hit.Impulse.X != 0f || hit.Impulse.Y != 0f;
+            var push = hit.HasPush;
             w.WriteBool(push);
-            if (push) { Float(ref w, hit.Impulse.X); Float(ref w, hit.Impulse.Y); }
+            if (push)
+            {
+                Float(ref w, hit.Impulse.X); Float(ref w, hit.Impulse.Y);
+                w.WriteBool(hit.AngularImpulse != 0f);
+                if (hit.AngularImpulse != 0f) Float(ref w, hit.AngularImpulse);
+            }
             w.WriteBits((ulong)hit.Effect, EffectBits);
             if (hit.Effect == HitEffect.ProgressiveDamage || hit.Effect == HitEffect.ProgressiveDamageIgnoringShield)
                 Float(ref w, hit.RampTime);
@@ -330,7 +336,9 @@ namespace CombatSimulation.Runtime
                         var shape = r.Int(); var device = r.Int() - 1;
                         var contact = r.Bits(ContactBits); var impact = r.Bits(ImpactBits); var amount = r.Float();
                         var damageType = r.VarUInt();
-                        var impulse = r.Bool() ? new Vec2(r.Float(), r.Float()) : Vec2.Zero;
+                        var push = r.Bool();
+                        var impulse = push ? new Vec2(r.Float(), r.Float()) : Vec2.Zero;
+                        var angularImpulse = push && r.Bool() ? r.Float() : 0f;
                         var effect = r.Bits(EffectBits);
                         var ramp = effect == (ulong)HitEffect.ProgressiveDamage ||
                             effect == (ulong)HitEffect.ProgressiveDamageIgnoringShield;
@@ -341,7 +349,7 @@ namespace CombatSimulation.Runtime
                             effect <= (ulong)HitEffect.Devour && (effect == (ulong)HitEffect.Damage ||
                                 (!targetBullet || effect == (ulong)HitEffect.Teleport || effect == (ulong)HitEffect.Devour) &&
                                 (effect == (ulong)HitEffect.DamageIgnoringShield ||
-                                    (damageType == 0 || ramp) && impulse.X == 0f && impulse.Y == 0f)) &&
+                                    (damageType == 0 || ramp) && !push)) &&
                             (effect != (ulong)HitEffect.Roll && effect != (ulong)HitEffect.Teleport &&
                                 effect != (ulong)HitEffect.Devour ||
                                 contact == (ulong)HitContactState.Start && impact <= (ulong)HitImpactKind.Energy) &&
@@ -352,7 +360,7 @@ namespace CombatSimulation.Runtime
                         hits.Add(new ResolvedHit(battle, r.Tick, attacker, sender, device,
                             targetBullet ? new EntityId(targetName) : Body(own, targetName), receiver, shape,
                             (HitContactState)contact, (HitImpactKind)impact, amount, ++peer.Hits, targetBullet,
-                            (byte)damageType, impulse, (HitEffect)effect, rampTime));
+                            (byte)damageType, impulse, (HitEffect)effect, rampTime, angularImpulse));
                         break;
                     case RecordKind.Unit:
                         var entity = r.Entity(); var id = new UnitId((uint)r.Bits(32)); var revision = r.Int();

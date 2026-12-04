@@ -203,12 +203,14 @@ namespace CombatSimulation.Core
                 if (asteroid != null) asteroid.PreStepVelocity = _world.Physics.GetLinearVelocity(asteroid.Body);
         }
 
-        // Stage 9. Legacy Asteroid.OnCollision: the impulse at once, the damage at stage 10.
-        public void Resolve(in ContactCandidate hit, Asteroid asteroid, Vec2 impulse)
+        // Stage 9. Legacy Asteroid.OnCollision: the impulse at once, the damage at stage 10. The angular impulse is the
+        // spin of an Impulse effect's off-centre hit (ContactSystem.MomentumSpin).
+        public void Resolve(in ContactCandidate hit, Asteroid asteroid, Vec2 impulse, float angularImpulse = 0f)
         {
             asteroid.Damage += hit.Damage;
             if (impulse.X != 0f || impulse.Y != 0f)
                 _world.Physics.ApplyImpulse(asteroid.Body, impulse, _world.Physics.GetPosition(asteroid.Body));
+            if (angularImpulse != 0f) _world.Physics.ApplyAngularImpulse(asteroid.Body, angularImpulse);
         }
 
         // Stage 10. Legacy dies when its hit points go below 0, so an asteroid at exactly 0 lives.

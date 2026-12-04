@@ -37,7 +37,7 @@ namespace CombatSimulation.Core
             if (hit.TargetIsBullet && hit.Effect != HitEffect.Damage && hit.Effect != HitEffect.Teleport &&
                 hit.Effect != HitEffect.Devour) return false;
             if (hit.Effect != HitEffect.Damage && hit.Effect != HitEffect.DamageIgnoringShield &&
-                (hit.Impulse.X != 0f || hit.Impulse.Y != 0f || hit.DamageType != 0 && !ramp)) return false;
+                (hit.HasPush || hit.DamageType != 0 && !ramp)) return false;
             if (ramp ? hit.ImpactKind != HitImpactKind.DamageOverTime ||
                     hit.TargetShape != 0 && !IsShieldShape(hit) || !Finite(hit.RampTime) || hit.RampTime < 0f
                 : hit.RampTime != 0f)
@@ -52,8 +52,8 @@ namespace CombatSimulation.Core
             // have already died; accept and acknowledge that late hit without applying it.
             var auxiliaryPush = hit.TargetIsBullet && (!_world.Entities.TryGet(hit.TargetId, out var pushTarget) ||
                 pushTarget.Kind == EntityKind.RepairBot || pushTarget.Kind == EntityKind.Satellite || IsDecoy(pushTarget));
-            if (!Finite(hit.Impulse.X) || !Finite(hit.Impulse.Y) ||
-                ((hit.Impulse.X != 0f || hit.Impulse.Y != 0f) && ((!auxiliaryPush &&
+            if (!Finite(hit.Impulse.X) || !Finite(hit.Impulse.Y) || !Finite(hit.AngularImpulse) ||
+                (hit.HasPush && ((!auxiliaryPush &&
                     (hit.TargetIsBullet || hit.ImpactKind == HitImpactKind.DamageOverTime)) || hit.ContactState != HitContactState.Start)))
                 return false;
             // The attacker may already be gone. A live copy, when present, must agree with the sender.

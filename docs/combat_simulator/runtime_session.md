@@ -212,7 +212,8 @@ opens `DuelLobbyScene` as a modal state over `MainMenuState`.
      bullet, its 64-bit entity ID: the sender may know only a predicted copy, which no stream names), shape and device + 1
      (`VarUInt`), contact (2 bits), impact (3 bits), amount (32-bit float: the target owner commits damage from it), damage
      type (`VarUInt`, below `DamageTypeTable.MaxTypes`; version 6). The target's core rejects a type its table lacks.
-     Then an impulse flag (1 bit) and, with the flag, the push impulse (two 32-bit floats; version 7). Only a
+     Then an impulse flag (1 bit) and, with the flag, the push impulse (two 32-bit floats; version 7) and a spin flag
+     (1 bit; the version stays 13) with, when set, the angular impulse of an Impulse effect (32-bit float). Only a
      projectile's start record on a ship carries one; the target's core rejects it elsewhere and applies it on arrival.
      Then the effect (4 bits, `HitEffect`; version 11): damage, drain, motion, progressive
      damage, repair or recharge. Repair and recharge name a ship target, with damage type 0 and no impulse.

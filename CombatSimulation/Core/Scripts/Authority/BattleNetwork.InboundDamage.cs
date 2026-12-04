@@ -26,10 +26,10 @@ namespace CombatSimulation.Core
                 {
                     if (hit.ContactState != HitContactState.End) AddRemoteDamage(hit, hit.Amount);
                     // The owner applies the push when the record arrives, late by the link delay.
-                    if (hit.Impulse.X != 0f || hit.Impulse.Y != 0f)
+                    if (hit.HasPush)
                     {
                         var target = LocalHitTarget(hit);
-                        if (target != null) _battle.ApplyPush(target, hit.Impulse);
+                        if (target != null) _battle.ApplyPush(target, hit.Impulse, hit.AngularImpulse);
                     }
                     continue;
                 }

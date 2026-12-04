@@ -95,7 +95,7 @@ namespace CombatSimulation.Core.Tests
                     BulletTriggerConditions.Destroyed, Fragment, Ring(8), 0.2f),
             });
 
-        public static readonly BulletDefinition AreaMissile = new BulletDefinition(0.2f, 15f, 30f, 6f, weight: 0.1f,
+        public static readonly BulletDefinition AreaMissile = new BulletDefinition(0.2f, 15f, 30f, 6f, inertia: 0.1f,
             hitPoints: 2f, homing: true, startingVelocityMultiplier: 0.1f,
             triggers: new[] { BulletTriggerDefinition.Spawn(BulletTriggerConditions.Hit | BulletTriggerConditions.Expired, Blast) });
 

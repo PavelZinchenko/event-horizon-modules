@@ -21,7 +21,7 @@ namespace CombatSimulation.Core.Tests
         // The launch tick; the default enemy (Duel) at (150, 150) is beyond the 104 u search range.
         private const long SpawnTick = 2;
 
-        private static readonly BulletDefinition Spark = new BulletDefinition(0.4f, 30f, 80f, 10f, weight: 0.5f,
+        private static readonly BulletDefinition Spark = new BulletDefinition(0.4f, 30f, 80f, 10f, inertia: 0.5f,
             homing: true, magnetic: true, hasDirection: false);
 
         [Test]

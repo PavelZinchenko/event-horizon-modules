@@ -24,7 +24,9 @@ namespace CombatSimulation.Core
     // DamageType indexes the battle's damage type table; a bullet target ignores it.
     // Impulse: the push on a ship target, applied at its origin by the target owner when the record arrives. Impact and
     // Energy records on a ship only; zero otherwise. A bullet with several damage effects sends one record per effect,
-    // and only the first carries the impulse.
+    // and only the first carries the impulse. AngularImpulse travels with it: the spin of an Impulse effect's off-centre
+    // hit (BulletDefinition.Momentum), cross(contact point - target origin, momentum) on the sender's pose. The impulse
+    // at the origin plus this angular impulse equal the push at the origin plus the momentum at the contact point.
     // Effect (SessionCodec version 11): a drain on a ship target travels as its own record with the drain as amount,
     // beside the damage records of the same contact; over time, as its own interval with the rate. DamageType is 0 for
     // a drain.
@@ -55,6 +57,7 @@ namespace CombatSimulation.Core
         public readonly bool TargetIsBullet;
         public readonly byte DamageType;
         public readonly Vec2 Impulse;
+        public readonly float AngularImpulse;
         public readonly HitEffect Effect;
         // Seconds to the full ramp; ProgressiveDamage only, 0 otherwise.
         public readonly float RampTime;
@@ -62,7 +65,7 @@ namespace CombatSimulation.Core
         public ResolvedHit(BattleId battleId, long tick, EntityId attackerId, int attackerOwner, int deviceIndex,
             EntityId targetId, int targetOwner, int targetShape, HitContactState contactState,
             HitImpactKind impactKind, float amount, ulong sequence = 0, bool targetIsBullet = false, byte damageType = 0,
-            Vec2 impulse = default, HitEffect effect = HitEffect.Damage, float rampTime = 0f)
+            Vec2 impulse = default, HitEffect effect = HitEffect.Damage, float rampTime = 0f, float angularImpulse = 0f)
         {
             BattleId = battleId;
             Tick = tick;
@@ -79,17 +82,21 @@ namespace CombatSimulation.Core
             TargetIsBullet = targetIsBullet;
             DamageType = damageType;
             Impulse = impulse;
+            AngularImpulse = angularImpulse;
             Effect = effect;
             RampTime = rampTime;
         }
 
         internal ResolvedHit EndAt(long tick) => new ResolvedHit(BattleId, tick, AttackerId, AttackerOwner,
             DeviceIndex, TargetId, TargetOwner, TargetShape, HitContactState.End, ImpactKind, Amount, 0, TargetIsBullet,
-            DamageType, Impulse, Effect, RampTime);
+            DamageType, Impulse, Effect, RampTime, AngularImpulse);
 
         internal ResolvedHit WithSequence(ulong sequence) => new ResolvedHit(BattleId, Tick, AttackerId, AttackerOwner,
             DeviceIndex, TargetId, TargetOwner, TargetShape, ContactState, ImpactKind, Amount, sequence, TargetIsBullet,
-            DamageType, Impulse, Effect, RampTime);
+            DamageType, Impulse, Effect, RampTime, AngularImpulse);
+
+        // A push of either kind.
+        internal bool HasPush => Impulse.X != 0f || Impulse.Y != 0f || AngularImpulse != 0f;
 
         // One interval per effect of a contact.
         internal bool SameContact(in ResolvedHit other) => AttackerId == other.AttackerId &&

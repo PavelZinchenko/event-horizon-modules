@@ -4,7 +4,7 @@ using NUnit.Framework;
 
 namespace CombatSimulation.Core.Tests
 {
-    // Recoil from the recoil field, push, and several damage effects per bullet.
+    // Recoil from the recoil field, push, the Impulse effect, and several damage effects per bullet.
     public class ImpactEffectTests
     {
         private const float Tolerance = 1e-3f;
@@ -169,9 +169,9 @@ namespace CombatSimulation.Core.Tests
         private static readonly Vec2 Target = new Vec2(54f, 50f);
 
         [Test]
-        public void TheWeightAloneGivesNoRecoil()
+        public void TheInertiaAloneGivesNoRecoil()
         {
-            var bullet = new BulletDefinition(0.25f, 20f, 10f, 5f, weight: 0.5f);
+            var bullet = new BulletDefinition(0.25f, 20f, 10f, 5f, inertia: 0.5f);
             var driver = CannonTests.Duel(Fixtures.CannonShip(bullet, mass: 10f));
             driver.Control(1, systems: 1);
 
@@ -207,6 +207,92 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(5f, driver.Battle.World.GetLinearVelocity(body).X, Tolerance);
             Assert.AreEqual(0f, driver.Battle.World.GetLinearVelocity(body).Y, Tolerance);
             Assert.AreEqual(0f, driver.Battle.World.GetAngularVelocity(body), Tolerance);
+        }
+
+        // Legacy StrikeAction: p = 0.5 x the bullet velocity (20, 0) = (10, 0) on a target of mass 2, at the contact point.
+        // An off-centre hit spins the target. Damage |p| x 1 of type Impact, kinetic resistance 0.5: 5 armor.
+        [TestCase(0f)]
+        [TestCase(0.5f)]
+        public void ImpulsePushesAtTheContactPointAndDealsItsMomentumAsDamage(float offset)
+        {
+            var bullet = new BulletDefinition(0.25f, 20f, 10f, 0f, momentum: 0.5f, momentumDamageFactor: 1f,
+                momentumDamageType: LegacyDamageModel.Impact);
+            var driver = CannonTests.Duel(Fixtures.CannonShip(bullet, energyCost: 0f), TargetShip());
+            var origin = Target + new Vec2(0f, offset);
+            driver.Place(101, origin, Vec2.Zero);
+            driver.Control(1, systems: 1);
+
+            var hit = StepUntilHit(driver);
+            Assert.AreEqual(10f, hit.Damage, Tolerance, "The hit event reports the momentum damage.");
+            Assert.AreEqual(195f, driver.Ship(101).Armor.Value, Tolerance);
+            var world = driver.Battle.World;
+            var body = driver.Ship(101).Body;
+            Assert.AreEqual(5f, world.GetLinearVelocity(body).X, Tolerance);
+            Assert.AreEqual(0f, world.GetLinearVelocity(body).Y, Tolerance);
+            var spin = Vec2.Cross(hit.Point - origin, new Vec2(10f, 0f)) / world.GetInertia(body);
+            Assert.AreEqual(spin, world.GetAngularVelocity(body), Tolerance);
+            if (offset > 0f) Assert.Greater(world.GetAngularVelocity(body), 0.1f, "A hit below the centre turns it left.");
+            else Assert.AreEqual(0f, world.GetAngularVelocity(body), Tolerance);
+        }
+
+        [Test]
+        public void ImpulseAndPushAddUp()
+        {
+            // Push at the origin, the Impulse effect at the contact point: (5 + 10) / 2 along the shot.
+            var bullet = new BulletDefinition(0.25f, 20f, 10f, 0f, push: 0.25f, momentum: 0.5f);
+            var driver = CannonTests.Duel(Fixtures.CannonShip(bullet, energyCost: 0f), TargetShip());
+            driver.Place(101, Target + new Vec2(0f, 0.5f), Vec2.Zero);
+            driver.Control(1, systems: 1);
+
+            var hit = StepUntilHit(driver);
+            Assert.AreEqual(0f, hit.Damage, Tolerance, "Factor 0: push only.");
+            Assert.AreEqual(200f, driver.Ship(101).Armor.Value, Tolerance);
+            Assert.AreEqual(7.5f, driver.Battle.World.GetLinearVelocity(driver.Ship(101).Body).X, Tolerance);
+        }
+
+        [Test]
+        public void ImpulseIsNotDamageOverTime()
+        {
+            Assert.Throws<System.ArgumentException>(() => new BulletDefinition(1f, 0f, 0f, 1f, lifetime: 1f,
+                impact: BulletImpact.OverTime, momentum: 0.5f));
+        }
+
+        [Test]
+        public void TheImpulseSpinOnARemoteTargetTravelsWithThePush()
+        {
+            var bullet = new BulletDefinition(0.25f, 20f, 10f, 0f, momentum: 0.5f, momentumDamageFactor: 1f,
+                momentumDamageType: LegacyDamageModel.Energy);
+            var p = new NetPair(Fixtures.CannonShip(bullet, energyCost: 0f), TargetShip());
+            var origin = Target + new Vec2(0f, 0.5f);
+            foreach (var driver in new[] { p.A, p.B })
+            {
+                driver.Place(1, Shooter, Vec2.Zero);
+                driver.Place(101, origin, Vec2.Zero);
+            }
+            p.HoldHitsFromB = true;
+            p.B.Control(1, systems: 1);
+            for (var i = 0; i < 20 && p.HeldHits.Count == 0; ++i) p.Step();
+            p.B.Control(1, systems: 0);
+
+            // The first record carries the push and its spin; the momentum damage has its own record.
+            Assert.AreEqual(2, p.HeldHits.Count);
+            Assert.AreEqual(10f, p.HeldHits[0].Impulse.X, Tolerance);
+            Assert.Greater(p.HeldHits[0].AngularImpulse, 0f);
+            Assert.AreEqual(LegacyDamageModel.Energy, p.HeldHits[1].DamageType);
+            Assert.AreEqual(10f, p.HeldHits[1].Amount, Tolerance);
+            Assert.IsFalse(p.HeldHits[1].HasPush);
+
+            // The owner's ship turns as the attacker's copy did, once the record arrives.
+            var copy = p.B.Battle.World.GetAngularVelocity(p.B.Ship(101).Body);
+            Assert.Greater(copy, 0f);
+            var owner = p.A.Ship(101);
+            Assert.AreEqual(0f, p.A.Battle.World.GetAngularVelocity(owner.Body), Tolerance);
+            p.ReleaseHits();
+            p.HoldHitsFromB = false;
+            p.Step();
+            Assert.AreEqual(copy, p.A.Battle.World.GetAngularVelocity(owner.Body), Tolerance);
+            Assert.AreEqual(5f, p.A.Battle.World.GetLinearVelocity(owner.Body).X, Tolerance);
+            Assert.AreEqual(192f, owner.Armor.Value, Tolerance, "Energy resistance 0.2.");
         }
 
         [Test]

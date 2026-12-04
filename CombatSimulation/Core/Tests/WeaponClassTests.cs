@@ -13,7 +13,7 @@ namespace CombatSimulation.Core.Tests
         private const float Tolerance = 1e-3f;
 
         // Legacy RocketLauncher_M_1 (ammunition 73): speed 30, weight 0.05, starting velocity 0.1; thrust 200 u/s².
-        private static readonly BulletDefinition Rocket = new BulletDefinition(0.2f, 30f, 30f, 1f, weight: 0.05f,
+        private static readonly BulletDefinition Rocket = new BulletDefinition(0.2f, 30f, 30f, 1f, inertia: 0.05f,
             startingVelocityMultiplier: 0.1f, rocket: true);
 
         // PulseMultiCannon_M_1: magazine 7, fire rate 3 (17 ticks), 0.7 energy per bullet, spread 50°.

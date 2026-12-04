@@ -45,8 +45,9 @@ namespace CombatSimulation.Runtime.Tests
             // A removed bullet can still attack in its own batch. An end record is one tick ahead.
             var hits = new[]
             {
+                // The Impulse effect's spin travels beside the push.
                 new ResolvedHit(batch, 125, shot, 20, 7, link.Target, 10, 3, HitContactState.Start, HitImpactKind.Energy, 8.125f, 1,
-                    damageType: LegacyDamageModel.Corrosive, impulse: new Vec2(-1.5f, 0.25f)),
+                    damageType: LegacyDamageModel.Corrosive, impulse: new Vec2(-1.5f, 0.25f), angularImpulse: -0.75f),
                 new ResolvedHit(batch, 126, ship, 20, -1, link.Target, 10, 0, HitContactState.End, HitImpactKind.DamageOverTime, 40, 2,
                     damageType: 127),
                 new ResolvedHit(batch, 125, child, 20, 2, link.Target, 10, 1, HitContactState.Start, HitImpactKind.Impact, 0, 3),
@@ -88,9 +89,9 @@ namespace CombatSimulation.Runtime.Tests
                 SessionCodec.RecordKind.Hit, SessionCodec.RecordKind.Hit, SessionCodec.RecordKind.Hit,
                 SessionCodec.RecordKind.Hit, SessionCodec.RecordKind.Hit, SessionCodec.RecordKind.Hit,
                 SessionCodec.RecordKind.Hit, SessionCodec.RecordKind.Hit }, scan.ConvertAll(r => r.Kind));
-            // A push adds 64 bits to its hit; every hit has the 1-bit flag.
+            // A push adds 64 bits and the 1-bit spin flag to its hit; every hit has the 1-bit flag.
             // Version 8 widens every record kind to 4 bits. Version 11 adds the 4-bit effect to every hit.
-            Assert.LessOrEqual(scan[3].Bits, 42); Assert.LessOrEqual(scan[2].Bits - scan[3].Bits, 51 + 8); Assert.LessOrEqual(scan[6].Bits, 33); Assert.LessOrEqual(scan[13].Bits, 94 + 64);
+            Assert.LessOrEqual(scan[3].Bits, 42); Assert.LessOrEqual(scan[2].Bits - scan[3].Bits, 51 + 8); Assert.LessOrEqual(scan[6].Bits, 33); Assert.LessOrEqual(scan[13].Bits, 94 + 65 + 32);
             Assert.LessOrEqual(scan[15].Bits, 94); Assert.AreEqual(scan[15].Bits, scan[16].Bits);
             // A missile target was estimated at about 3 bytes: here 2 bytes, with tick offsets +1 and +2 (0 in a real batch).
             // Version 11 adds the segment flag; a segment's 64-bit entity ID replaces the 6-bit control index.
@@ -256,6 +257,7 @@ namespace CombatSimulation.Runtime.Tests
                 {
                     w.WriteBits(unchecked((uint)BitConverter.SingleToInt32Bits(impulseX)), 32);
                     w.WriteBits(0, 32);
+                    w.WriteBool(false);
                 }
                 w.WriteBits((ulong)effect, 4);
                 if (effect == HitEffect.ProgressiveDamage)

@@ -397,8 +397,9 @@ namespace CombatSimulation.Core
             if (bulletHit && !_world.Bullets[index].IsBeam)
             {
                 ref readonly var projectile = ref _world.Bullets[index];
+                // A satellite takes the Impulse effect at its centre.
                 impulse = _battle.PushImpulse(projectile, _world.Physics.GetPosition(satellite.Body),
-                    projectile.Definition.HasFalloff ? hit.Falloff : 1f);
+                    projectile.Definition.HasFalloff ? hit.Falloff : 1f) + hit.Momentum;
             }
             if (_world.Setup.IsLocalOwner(satellite.Owner))
             {

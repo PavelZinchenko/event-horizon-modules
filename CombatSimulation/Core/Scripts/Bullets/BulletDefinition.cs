@@ -37,7 +37,7 @@ namespace CombatSimulation.Core
         // GetEnemyForMissile: an enemy within this angle of the heading is preferred.
         public const float SearchCone = (float)(30.0 * Math.PI / 180.0);
 
-        public BulletDefinition(float radius, float speed, float range, float damage, float weight = 0f,
+        public BulletDefinition(float radius, float speed, float range, float damage, float inertia = 0f,
             float parentVelocityEffect = 1f, float hitPoints = 0f, bool homing = false,
             float startingVelocityMultiplier = 1f, int damageType = 0, float recoil = 0f, float push = 0f,
             IReadOnlyList<DamageAmount> extraDamage = null, IReadOnlyList<BulletTriggerDefinition> triggers = null,
@@ -47,12 +47,12 @@ namespace CombatSimulation.Core
             bool magnetic = false, bool hasDirection = true, float beamLength = 0f, bool piercing = false, bool aura = false,
             ImpactEffects effects = default, bool friendlyFire = false, Vec2 circleCenter = default,
             WaveDefinition wave = null, bool harpoon = false, bool addSizeToAimRange = false, float pullRadius = 0f,
-            float pullAcceleration = 0f)
-            : this(radius, speed, range, damage, weight, parentVelocityEffect, hitPoints, homing, startingVelocityMultiplier,
+            float pullAcceleration = 0f, float momentum = 0f, float momentumDamageFactor = 0f, int momentumDamageType = 0)
+            : this(radius, speed, range, damage, inertia, parentVelocityEffect, hitPoints, homing, startingVelocityMultiplier,
                 damageType, recoil, push, extraDamage, triggers, detonateWhenDestroyed, canBeDisarmed, impact, damageFalloff,
                 radialPush, radialPushWithFalloff, lifetime, scale, attachedToParent, rocket, stickyLifetime, magnetic,
                 hasDirection, beamLength, piercing, aura, effects, null, 1f, friendlyFire, circleCenter, wave, harpoon, addSizeToAimRange,
-                false, pullRadius, pullAcceleration)
+                false, pullRadius, pullAcceleration, momentum, momentumDamageFactor, momentumDamageType)
         {
         }
 
@@ -61,17 +61,18 @@ namespace CombatSimulation.Core
         internal static BulletDefinition Zone(float radius, int damageType, float damagePerSecond) =>
             new BulletDefinition(radius, 0f, 0f, damagePerSecond, 0f, 0f, 0f, false, 1f, damageType, 0f, 0f, null, null, false,
                 false, BulletImpact.OverTime, false, 0f, 0f, 0f, 0f, false, false, 0f, false, false, 0f, false, false, default,
-                null, 1f, false, default, null, false, false, true, 0f, 0f);
+                null, 1f, false, default, null, false, false, true, 0f, 0f, 0f, 0f, 0);
 
         // A charged copy names its uncharged definition and its charge.
-        private BulletDefinition(float radius, float speed, float range, float damage, float weight,
+        private BulletDefinition(float radius, float speed, float range, float damage, float inertia,
             float parentVelocityEffect, float hitPoints, bool homing, float startingVelocityMultiplier, int damageType,
             float recoil, float push, IReadOnlyList<DamageAmount> extraDamage, IReadOnlyList<BulletTriggerDefinition> triggers,
             bool detonateWhenDestroyed, bool canBeDisarmed, BulletImpact impact, bool damageFalloff, float radialPush,
             float radialPushWithFalloff, float lifetime, float scale, bool attachedToParent, bool rocket,
             float stickyLifetime, bool magnetic, bool hasDirection, float beamLength, bool piercing, bool aura,
             ImpactEffects effects, BulletDefinition uncharged, float charge, bool friendlyFire, Vec2 circleCenter,
-            WaveDefinition wave, bool harpoon, bool addSizeToAimRange, bool zone, float pullRadius, float pullAcceleration)
+            WaveDefinition wave, bool harpoon, bool addSizeToAimRange, bool zone, float pullRadius, float pullAcceleration,
+            float momentum, float momentumDamageFactor, int momentumDamageType)
         {
             if (!(radius > 0f) || float.IsInfinity(radius))
                 throw new ArgumentOutOfRangeException(nameof(radius), "Radius must be finite and positive.");
@@ -115,8 +116,8 @@ namespace CombatSimulation.Core
                 throw new ArgumentException("An aura does not restore its lifetime.", nameof(effects));
             if (!(damage >= 0f) || float.IsInfinity(damage))
                 throw new ArgumentOutOfRangeException(nameof(damage), "Damage must be finite and not negative.");
-            if (!(weight >= 0f) || float.IsInfinity(weight))
-                throw new ArgumentOutOfRangeException(nameof(weight), "Weight must be finite and not negative.");
+            if (!(inertia >= 0f) || float.IsInfinity(inertia))
+                throw new ArgumentOutOfRangeException(nameof(inertia), "Inertia must be finite and not negative.");
             if (float.IsNaN(parentVelocityEffect) || float.IsInfinity(parentVelocityEffect))
                 throw new ArgumentOutOfRangeException(nameof(parentVelocityEffect), "Parent velocity effect must be finite.");
             if (!(hitPoints >= 0f) || float.IsInfinity(hitPoints))
@@ -134,6 +135,12 @@ namespace CombatSimulation.Core
             if (!(pullAcceleration >= 0f) || float.IsInfinity(pullAcceleration))
                 throw new ArgumentOutOfRangeException(nameof(pullAcceleration),
                     "Pull acceleration must be finite and not negative.");
+            if (float.IsNaN(momentum) || float.IsInfinity(momentum))
+                throw new ArgumentOutOfRangeException(nameof(momentum), "Momentum must be finite.");
+            if (!(momentumDamageFactor >= 0f) || float.IsInfinity(momentumDamageFactor))
+                throw new ArgumentOutOfRangeException(nameof(momentumDamageFactor),
+                    "Momentum damage factor must be finite and not negative.");
+            DamageTypeTable.ValidateIndex(momentumDamageType, nameof(momentumDamageType));
 
             var total = damage;
             var falloff = damageFalloff || radialPushWithFalloff != 0f;
@@ -153,10 +160,11 @@ namespace CombatSimulation.Core
                 }
             }
 
-            // A damage-over-time contact travels as one interval with a fixed rate. A push or a falloff would change
-            // per tick. Its ordinary damage still has one type.
-            if (impact == BulletImpact.OverTime && (extra.Length > 0 || falloff || push != 0f || radialPush != 0f))
-                throw new ArgumentException("Damage over time takes one damage type, without push or falloff.",
+            // A damage-over-time contact travels as one interval with a fixed rate. A push, a momentum or a falloff
+            // would change per tick. Its ordinary damage still has one type.
+            if (impact == BulletImpact.OverTime && (extra.Length > 0 || falloff || push != 0f || radialPush != 0f ||
+                momentum != 0f))
+                throw new ArgumentException("Damage over time takes one damage type, without push, momentum or falloff.",
                     nameof(impact));
 
             var triggerList = Array.Empty<BulletTriggerDefinition>();
@@ -191,9 +199,12 @@ namespace CombatSimulation.Core
             DamageType = damageType;
             ExtraDamage = extra;
             TotalDamage = total;
-            Weight = weight;
+            Inertia = inertia;
             Recoil = recoil;
             Push = push;
+            Momentum = momentum;
+            MomentumDamageFactor = momentumDamageFactor;
+            MomentumDamageType = momentumDamageType;
             ParentVelocityEffect = parentVelocityEffect;
             HitPoints = hitPoints;
             IsHoming = homing;
@@ -233,11 +244,11 @@ namespace CombatSimulation.Core
             PullRadius = pullRadius;
             PullAcceleration = pullAcceleration;
 
-            // Legacy BulletFactory.CreateController: both scale with 1 / (0.2 + 2 x weight); a rocket accelerates at
-            // speed / (0.1 + weight), a magnetic bullet at twice the homing thrust.
-            var agility = 1f / (0.2f + weight * 2f);
+            // Legacy BulletFactory.CreateController: both scale with 1 / (0.2 + 2 x inertia); a rocket accelerates at
+            // speed / (0.1 + inertia), a magnetic bullet at twice the homing thrust.
+            var agility = 1f / (0.2f + inertia * 2f);
             TurnRate = 120f * agility * (float)(Math.PI / 180.0);
-            Acceleration = rocket ? speed / (0.1f + weight) : magnetic ? speed * agility : 0.5f * speed * agility;
+            Acceleration = rocket ? speed / (0.1f + inertia) : magnetic ? speed * agility : 0.5f * speed * agility;
         }
 
         // Collision circle in the bullet's local frame, at full size. Auras scale its radius and center together.
@@ -267,7 +278,9 @@ namespace CombatSimulation.Core
         // Damage plus every extra damage. A missile target takes it without resistance (legacy GetTotalDamage).
         public float TotalDamage { get; }
 
-        public float Weight { get; }
+        // The controller Inertia of a homing or rocket bullet (legacy Body.Weight before database 1.8): it sets
+        // TurnRate and Acceleration.
+        public float Inertia { get; }
 
         // The share of the ship velocity the bullet inherits (legacy BulletBody.ParentVelocityEffect).
         public float ParentVelocityEffect { get; }
@@ -392,6 +405,15 @@ namespace CombatSimulation.Core
         // origin. Negative pulls. Missiles are never pushed (legacy MissileDamageHandler drops impulses).
         public float Push { get; }
 
+        // The Impulse effect (legacy StrikeAction): a hit on a ship, a drone or an asteroid adds Momentum x the bullet
+        // velocity at the hit as an impulse at the contact point, so an off-centre hit spins the target; other targets
+        // take it at their origin. Missiles are never pushed. Every target takes |p| x MomentumDamageFactor of
+        // MomentumDamageType, once per contact as any other damage. OverTime has none.
+        public float Momentum { get; }
+        public float MomentumDamageFactor { get; }
+        public int MomentumDamageType { get; }
+        public bool HasMomentum => Momentum != 0f;
+
         // Drains and siphon on a ship or drone target, the restore of its own lifetime.
         // OverTime: per second.
         public ImpactEffects Effects { get; }
@@ -418,7 +440,8 @@ namespace CombatSimulation.Core
         public float Charge { get; }
 
         // Legacy BulletStats with PowerLevel c: damage and effect powers x c; range x c, or 0 at c <= 0.1; body size,
-        // weight, recoil and beam length x (0.5 + 0.5c). A body lifetime stays (only a beam scales its lifetime); a
+        // inertia, momentum, recoil and beam length x (0.5 + 0.5c). The momentum damage factor stays: |p| has the
+        // charge. A body lifetime stays (only a beam scales its lifetime); a
         // lifetime of range / speed follows the range. Each child takes the charge of its parent (behaviour change
         // "Charged child bullets"; legacy keeps the first shot's charge). A full charge is the uncharged definition.
         internal BulletDefinition WithCharge(float charge) =>
@@ -446,13 +469,13 @@ namespace CombatSimulation.Core
                         trigger.RandomFactor, trigger.Cooldown);
             }
 
-            result = new BulletDefinition(Radius * size, Speed, Range * rangeScale, Damage * charge, Weight * size,
+            result = new BulletDefinition(Radius * size, Speed, Range * rangeScale, Damage * charge, Inertia * size,
                 ParentVelocityEffect, HitPoints, IsHoming, StartingVelocityMultiplier, DamageType, Recoil * size,
                 Push * charge, extra, triggers, DetonateWhenDestroyed, CanBeDisarmed, Impact, DamageFalloff,
                 RadialPush * charge, RadialPushWithFalloff * charge, BodyLifetime, Scale * size, AttachedToParent, IsRocket,
                 StickyLifetime, IsMagnetic, HasDirection, BeamLength * size, Piercing, IsAura, Effects.WithCharge(charge), this,
                 charge, FriendlyFire, CircleCenter * size, Wave, IsHarpoon, AddSizeToAimRange, IsZone, PullRadius,
-                PullAcceleration);
+                PullAcceleration, Momentum * size, MomentumDamageFactor, MomentumDamageType);
             scaled.Add(this, result);
             return result;
         }

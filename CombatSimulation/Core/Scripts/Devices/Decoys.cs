@@ -159,25 +159,29 @@ namespace CombatSimulation.Core
                 : _world.Bullets[index].Definition.Impact == BulletImpact.OverTime);
             // A gravity wave's push comes with its contact.
             var impulse = hit.Impulse;
+            var spin = 0f;
             if (bulletHit && !_world.Bullets[index].IsBeam)
             {
                 ref readonly var projectile = ref _world.Bullets[index];
-                impulse = _battle.PushImpulse(projectile, Physics.GetPosition(decoy.Body),
-                    projectile.Definition.HasFalloff ? hit.Falloff : 1f);
+                var origin = Physics.GetPosition(decoy.Body);
+                impulse = _battle.PushImpulse(projectile, origin, projectile.Definition.HasFalloff ? hit.Falloff : 1f) +
+                    hit.Momentum;
+                spin = _battle.MomentumSpin(hit, origin);
             }
 
             if (Setup.IsLocalOwner(decoy.Owner))
             {
                 if (!_battle.RecordBulletContact(hit.Attacker, decoy.Id, perTick ? Tick : -1)) return;
                 decoy.AddPendingDamage(hit.DamageType, hit.Damage);
-                if (impulse.X != 0f || impulse.Y != 0f) _battle.ApplyPush(decoy, impulse);
+                if (impulse.X != 0f || impulse.Y != 0f || spin != 0f) _battle.ApplyPush(decoy, impulse, spin);
                 if (bulletHit && !_world.Bullets[index].IsBeam && !hit.AttackerPassThrough)
                     _battle.ClaimBulletContact(decoy.Id, decoy.Owner, -1, _world.Bullets[index], HitImpactKind.Stop, 0f);
             }
             else if (Setup.IsLocalOwner(owner))
                 _battle.SendBulletContact(new ResolvedHit(_world.BattleId, Tick, hit.Attacker, owner, deviceIndex,
                     decoy.Id, decoy.Owner, 0, HitContactState.Start, perTick ? HitImpactKind.DamageOverTime : HitImpactKind.Energy,
-                    hit.Damage, targetIsBullet: true, damageType: (byte)hit.DamageType, impulse: impulse));
+                    hit.Damage, targetIsBullet: true, damageType: (byte)hit.DamageType, impulse: impulse,
+                    angularImpulse: spin));
         }
 
         // A remote attacker's contact record on a local decoy, once per contact.
@@ -194,7 +198,7 @@ namespace CombatSimulation.Core
             if (!_battle.RecordBulletContact(hit.AttackerId, decoy.Id,
                     hit.ImpactKind == HitImpactKind.DamageOverTime ? hit.Tick : -1)) return;
             decoy.AddPendingDamage(hit.DamageType, hit.Amount);
-            if (hit.Impulse.X != 0f || hit.Impulse.Y != 0f) _battle.ApplyPush(decoy, hit.Impulse);
+            if (hit.HasPush) _battle.ApplyPush(decoy, hit.Impulse, hit.AngularImpulse);
             _world.Events.Add(BattleEvent.RemoteHit(_world.BattleId, Tick, _world.Events.Count, hit, hit.Amount));
         }
 

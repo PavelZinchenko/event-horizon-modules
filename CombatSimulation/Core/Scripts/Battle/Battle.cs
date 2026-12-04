@@ -185,7 +185,9 @@ namespace CombatSimulation.Core
         internal ContactResolver Contacts => _contacts.Resolver;
         internal RammingTracker Ramming => _contacts.Ramming;
         internal BeamQueries Beams => _contacts.Beams;
-        internal void ApplyPush(ShipEntity target, Vec2 impulse) => _contacts.ApplyPush(target, impulse);
+        internal void ApplyPush(ShipEntity target, Vec2 impulse, float angularImpulse = 0f) =>
+            _contacts.ApplyPush(target, impulse, angularImpulse);
+        internal float MomentumSpin(in ContactCandidate hit, Vec2 origin) => _contacts.MomentumSpin(hit, origin);
         internal Vec2 PushImpulse(in BulletEntity bullet, Vec2 target, float falloff) =>
             _contacts.PushImpulse(bullet, target, falloff);
         internal void ApplyShieldFirst(ref ResourcePool shield, ref ResourcePool armor, ref ResourcePool energy,

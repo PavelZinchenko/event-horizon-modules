@@ -212,7 +212,8 @@ namespace CombatSimulation.Core
                     if (asteroid == null) continue;
                     // Every owner is local in a battle with asteroids.
                     authority = BattleEventAuthority.Committed;
-                    _world.Asteroids.Resolve(hit, asteroid, AsteroidImpulse(hit, asteroid));
+                    var asteroidImpulse = AsteroidImpulse(hit, asteroid, out var asteroidSpin);
+                    _world.Asteroids.Resolve(hit, asteroid, asteroidImpulse, asteroidSpin);
                 }
                 else
                 {
@@ -229,6 +230,7 @@ namespace CombatSimulation.Core
                     var damageType = hit.DamageType;
                     BulletDefinition projectile = null;
                     var impulse = Vec2.Zero;
+                    var spin = 0f;
                     var falloff = 1f;
                     var shape = hit.TargetShapeOrder;
                     // Drains and siphon: a hit applies them once; over time, per tick.
@@ -277,7 +279,9 @@ namespace CombatSimulation.Core
                             amount = damage = BulletStore.EffectDamage(projectile, projectile.Damage,
                                 projectile.DamageFalloff, falloff);
                             damageType = projectile.DamageType;
-                            impulse = PushImpulse(attacker, Physics.GetPosition(target.Body), falloff);
+                            var origin = Physics.GetPosition(target.Body);
+                            impulse = PushImpulse(attacker, origin, falloff) + hit.Momentum;
+                            spin = MomentumSpin(hit, origin);
                             effects = projectile.Effects;
                         }
                     }
@@ -306,7 +310,11 @@ namespace CombatSimulation.Core
                         kind = hit.PointDefense != null ? HitImpactKind.Energy : HitImpactKind.Impact;
                         impulse = hit.Impulse;
                     }
-                    if (shield != null) impulse = Vec2.Zero;
+                    if (shield != null)
+                    {
+                        impulse = Vec2.Zero;
+                        spin = 0f;
+                    }
                     authority = _world.Authority(owner);
                     if (authority == BattleEventAuthority.Committed && shield != null && effects.IgnoreShield)
                     {
@@ -383,7 +391,8 @@ namespace CombatSimulation.Core
                         {
                             _network.OutgoingHits.Add(new ResolvedHit(BattleId, Tick, hit.Attacker, owner, deviceIndex,
                                 hit.Target, target.Owner, shape, HitContactState.Start, kind, amount,
-                                damageType: (byte)damageType, impulse: impulse, effect: damageEffect));
+                                damageType: (byte)damageType, impulse: impulse, effect: damageEffect,
+                                angularImpulse: spin));
                             // The ramp is in this tick's damage; its interval on shape 0 lasts while the ray stays on
                             // the target, so the target owner counts the ramp from its first tick.
                             if (effects.Ramp > 0f)
@@ -407,9 +416,21 @@ namespace CombatSimulation.Core
                                         hit.Target, target.Owner, hit.TargetShapeOrder, HitContactState.Start, kind,
                                         extraAmount, damageType: (byte)extra[e].DamageType, effect: damageEffect));
                             }
+                            // The Impulse effect's damage, also through a shield.
+                            var momentumDamage = BulletStore.MomentumDamage(projectile, hit.Momentum);
+                            if (momentumDamage > 0f)
+                            {
+                                AddPendingDamage(target, shield, projectile.MomentumDamageType, momentumDamage,
+                                    effects.IgnoreShield, credit, hostile);
+                                if (remote)
+                                    _network.OutgoingHits.Add(new ResolvedHit(BattleId, Tick, hit.Attacker, owner, deviceIndex,
+                                        hit.Target, target.Owner, hit.TargetShapeOrder, HitContactState.Start, kind,
+                                        momentumDamage, damageType: (byte)projectile.MomentumDamageType,
+                                        effect: damageEffect));
+                            }
                         }
                         // A projectile's push, or a gravity wave's.
-                        if (impulse.X != 0f || impulse.Y != 0f) ApplyPush(target, impulse);
+                        if (impulse.X != 0f || impulse.Y != 0f || spin != 0f) ApplyPush(target, impulse, spin);
                         // Through a shield, an energy drain or recharge loses 75%; a shield drain or recharge also counts in
                         // the shield's energy cost (legacy EnergyShieldDamageHandler).
                         var energyShare = shield != null ? ShieldRules.EnergyDrainShare : 1f;
@@ -647,19 +668,32 @@ namespace CombatSimulation.Core
             bullet.RestoreCarry = (float)(total - whole);
         }
 
-        // Legacy Asteroid.OnCollision applies the impact's impulse: a projectile's push, or a gravity wave's. A beam
-        // and a ram push nothing.
-        private Vec2 AsteroidImpulse(in ContactCandidate hit, Asteroid asteroid)
+        // Legacy Asteroid.OnCollision applies the impact's impulse: a projectile's push and Impulse effect, or a gravity
+        // wave's push. A beam and a ram push nothing.
+        private Vec2 AsteroidImpulse(in ContactCandidate hit, Asteroid asteroid, out float spin)
         {
+            spin = 0f;
             if (!_world.Bullets.TryGet(hit.AttackerHandle, out var index)) return hit.Impulse;
             ref readonly var bullet = ref _world.Bullets[index];
-            return bullet.IsBeam ? Vec2.Zero : PushImpulse(bullet, Physics.GetPosition(asteroid.Body),
-                bullet.Definition.HasFalloff ? hit.Falloff : 1f);
+            if (bullet.IsBeam) return Vec2.Zero;
+            var origin = Physics.GetPosition(asteroid.Body);
+            spin = MomentumSpin(hit, origin);
+            return PushImpulse(bullet, origin, bullet.Definition.HasFalloff ? hit.Falloff : 1f) + hit.Momentum;
         }
 
-        // Legacy PushAction: the impulse acts at the target's origin, so it never turns the target.
-        public void ApplyPush(ShipEntity target, Vec2 impulse) =>
+        // Legacy PushAction: the impulse acts at the target's origin, so it never turns the target. The angular impulse
+        // adds the spin of an Impulse effect's off-centre hit (MomentumSpin).
+        public void ApplyPush(ShipEntity target, Vec2 impulse, float angularImpulse = 0f)
+        {
             Physics.ApplyImpulse(target.Body, impulse, Physics.GetPosition(target.Body));
+            if (angularImpulse != 0f) Physics.ApplyAngularImpulse(target.Body, angularImpulse);
+        }
+
+        // Legacy StrikeAction pushes at the contact point (AddForceAtPosition). With the momentum at the target's
+        // origin, this angular impulse gives the same motion: cross(point - origin, momentum).
+        public float MomentumSpin(in ContactCandidate hit, Vec2 origin) =>
+            hit.Momentum.X == 0f && hit.Momentum.Y == 0f ? 0f
+                : Vec2.Cross(Physics.Torus.Delta(origin, hit.Point), hit.Momentum);
 
         // Missed over-time ticks compound; adding their powers would stop a target too soon. Engine inputs between
         // those ticks are not replayed, as with the push-on-arrival rule. One tick uses the same float on both peers.

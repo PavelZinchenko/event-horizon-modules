@@ -161,6 +161,7 @@ namespace CombatSimulation.Core
             candidate.Damage = BulletStore.TotalDamage(definition, candidate.Falloff) +
                 definition.Effects.DamageAgainst(bolt.Allegiance, targetAllegiance) *
                 (definition.Impact == BulletImpact.OverTime ? Battle.TickDuration : 1f);
+            BulletStore.AddMomentum(ref candidate, definition, world.GetBulletVelocity(bolt.Body));
             return true;
         }
 

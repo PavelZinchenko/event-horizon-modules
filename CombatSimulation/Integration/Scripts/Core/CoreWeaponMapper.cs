@@ -12,7 +12,7 @@ namespace Combat.Integration.Core
 {
     // Maps one weapon with new-format ammunition to a core cannon or beam. A weapon with any part the core cannot run
     // is inert as a whole; the reason names that part. The mapper covers:
-    // - recoil, push and several damage effects on cannons;
+    // - recoil, push, the Impulse effect and several damage effects on cannons;
     // - SpawnBullet and Detonate triggers, with child bullets mapped as cannon bullets. A child the core cannot run
     //   makes the weapon inert with the child's own reason;
     // - HitAllTargets and DamageOverTime impacts, falloff and radial push effects, bullets without a prefab (the legacy
@@ -170,6 +170,8 @@ namespace Combat.Integration.Core
                 inertReason = "progressive damage of another type";
             else if (effects.Push != 0f || effects.RadialPush != 0f || effects.RadialPushWithFalloff != 0f)
                 inertReason = "beam with push";
+            else if (effects.Momentum != 0f)
+                inertReason = "beam with impulse";
             else if (effects.Restore > 0f)
                 inertReason = "beam with restore lifetime";
             else if (effects.Devour)
@@ -224,7 +226,8 @@ namespace Combat.Integration.Core
         }
 
         // A projectile of a cannon (level 0) or a child bullet (level > 0, legacy BulletStats with isNested). Legacy
-        // BulletFactory: damage x DamageMultiplier, push x EffectPowerMultiplier; recoil x WeightMultiplier
+        // BulletFactory: damage x DamageMultiplier, push x EffectPowerMultiplier; Impulse power x WeightMultiplier, its
+        // Factor x DamageMultiplier; recoil x WeightMultiplier
         // (BulletStats.Recoil), none for a bullet attached to its parent (ApplyRecoil). Power level 1: no charge. A child
         // also scales its speed and range by AoeRadiusMultiplier.
         private static BulletDefinition MapBullet(Ammunition ammunition, WeaponStatModifier modifier, in Effects effects,
@@ -377,7 +380,7 @@ namespace Combat.Integration.Core
                 speed,
                 range,
                 first.Amount * damageMultiplier,
-                weight: inertia * modifier.WeightMultiplier.Value,
+                inertia: inertia * modifier.WeightMultiplier.Value,
                 parentVelocityEffect: body.ParentVelocityEffect,
                 hitPoints: body.HitPoints * context.ArmorMultiplier * modifier.HitPointsMultiplier.Value,
                 homing: homing,
@@ -406,7 +409,10 @@ namespace Combat.Integration.Core
                 effects: effects.ToCore(modifier), friendlyFire: FriendlyFire(body, modifier),
                 circleCenter: shape == BulletShape.CircularSaw ? new Vec2(0.4f * scale, 0f) : Vec2.Zero, wave: wave, harpoon: harpoon,
                 addSizeToAimRange: body.AiBulletBehavior != AiBulletBehavior.Beam && body.AiBulletBehavior != AiBulletBehavior.AreaOfEffect,
-                pullRadius: pullRadius, pullAcceleration: pullAcceleration);
+                pullRadius: pullRadius, pullAcceleration: pullAcceleration,
+                momentum: effects.Momentum * modifier.WeightMultiplier.Value,
+                momentumDamageFactor: effects.MomentumDamageFactor * damageMultiplier,
+                momentumDamageType: effects.MomentumDamageType);
 
             inertReason = null;
             return bullet;
@@ -668,11 +674,15 @@ namespace Combat.Integration.Core
         }
 
         // Damage effects summed per damage type and falloff in first-seen order, the summed push and drain powers, and
-        // the siphon factor of the only damage effect, the restore. Powers are raw; ToCore applies the modifiers.
+        // the siphon factor of the only damage effect, the restore, the Impulse effect. Powers are raw; ToCore and
+        // MapBullet apply the modifiers.
         private readonly struct Effects
         {
             public readonly List<DamageAmount> Damage;
             public readonly float Push;
+            public readonly float Momentum;
+            public readonly float MomentumDamageFactor;
+            public readonly int MomentumDamageType;
             public readonly float RadialPush;
             public readonly float RadialPushWithFalloff;
             public readonly float EnergyDrain;
@@ -689,10 +699,14 @@ namespace Combat.Integration.Core
 
             public Effects(List<DamageAmount> damage, float push, float radialPush, float radialPushWithFalloff,
                 float energyDrain, float shieldDrain, float siphon, float slowDown, float roll, float ramp, float rampTime,
-                int rampType, float restore, float lifetimeLoss, ImpactEffects support)
+                int rampType, float restore, float lifetimeLoss, ImpactEffects support, float momentum,
+                float momentumDamageFactor, int momentumDamageType)
             {
                 Damage = damage;
                 Push = push;
+                Momentum = momentum;
+                MomentumDamageFactor = momentumDamageFactor;
+                MomentumDamageType = momentumDamageType;
                 RadialPush = radialPush;
                 RadialPushWithFalloff = radialPushWithFalloff;
                 EnergyDrain = energyDrain;
@@ -749,7 +763,9 @@ namespace Combat.Integration.Core
         // gameplay trigger. The core heals from the first damage effect, so a siphon must be the only one. Legacy
         // ProgressiveDamageAction acts over time only; any other impact ignores it. Devour is the bullet's damage, x
         // DamageMultiplier (legacy BulletFactory); the core applies it once per new contact, so it needs HitAllTargets,
-        // and it must be the only damage effect: legacy deals no Devour damage to drones and bullets.
+        // and it must be the only damage effect: legacy deals no Devour damage to drones and bullets. Impulse
+        // (BulletDefinition.Momentum): one per ammunition; with DamageOverTime both simulators drop it with a warning
+        // (legacy BulletFactory.AddImpulseAction), and the weapon keeps its other effects.
         private static bool TryGetEffects(Ammunition ammunition, bool hasGameplayTriggers, out Effects effects,
             out string inertReason)
         {
@@ -782,6 +798,10 @@ namespace Combat.Integration.Core
             var captureDrones = false;
             var driveDronesCrazy = false;
             var devour = false;
+            var momentum = 0f;
+            var momentumFactor = 0f;
+            var momentumType = 0;
+            var impulses = 0;
             foreach (var effect in ammunition.Effects)
             {
                 switch (effect.Type)
@@ -891,6 +911,24 @@ namespace Combat.Integration.Core
                         AddDamage(damage, (int)effect.DamageType, effect.Power, false);
                         devour = true;
                         break;
+                    case ImpactEffectType.Impulse:
+                        if (ammunition.ImpactType == BulletImpactType.DamageOverTime)
+                        {
+                            if (ImpulseOverTimeWarnings.Add(ammunition.Id.Value))
+                                UnityEngine.Debug.LogWarning($"CoreWeaponMapper: ammunition {ammunition.Id.Value}: Impulse with " +
+                                    "DamageOverTime is not supported, effect ignored");
+                            break;
+                        }
+                        // One momentum per bullet; no built-in ammunition has two.
+                        if (++impulses > 1)
+                        {
+                            inertReason = "several impulse effects";
+                            return false;
+                        }
+                        momentum = effect.Power;
+                        momentumFactor = Math.Max(0f, effect.Factor);
+                        momentumType = (int)effect.DamageType;
+                        break;
                     default:
                         inertReason = $"effect {effect.Type}";
                         return false;
@@ -909,7 +947,7 @@ namespace Combat.Integration.Core
             }
             if (damage.Count == 0 && energyDrain == 0f && shieldDrain == 0f && slowDown == 0f && roll == 0f && ramp == 0f &&
                 restore == 0f && repair == 0f && energyRecharge == 0f && shieldRecharge == 0f && teleport == 0f &&
-                !captureDrones && !driveDronesCrazy && !devour && !hasGameplayTriggers)
+                momentum == 0f && !captureDrones && !driveDronesCrazy && !devour && !hasGameplayTriggers)
             {
                 inertReason = "no damage effect";
                 return false;
@@ -920,10 +958,14 @@ namespace Combat.Integration.Core
                 new ImpactEffects(repair: repair, repairDamage: repairDamage, repairDamageType: repairType,
                     energyRecharge: energyRecharge, shieldRecharge: shieldRecharge,
                     enemyEnergyDrain: enemyEnergyDrain, enemyShieldDrain: enemyShieldDrain, ignoreShield: ignoreShield,
-                    teleport: teleport, captureDrones: captureDrones, driveDronesCrazy: driveDronesCrazy, devour: devour));
+                    teleport: teleport, captureDrones: captureDrones, driveDronesCrazy: driveDronesCrazy, devour: devour),
+                momentum, momentumFactor, momentumType);
             inertReason = null;
             return true;
         }
+
+        // One warning per ammunition and session, as legacy BulletFactory.
+        private static readonly HashSet<int> ImpulseOverTimeWarnings = new HashSet<int>();
 
         private static bool HasDamageEffect(Ammunition ammunition)
         {

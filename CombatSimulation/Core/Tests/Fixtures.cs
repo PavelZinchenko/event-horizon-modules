@@ -38,12 +38,12 @@ namespace CombatSimulation.Core.Tests
         // 0.1 as the weight. Homing conversion: starting velocity 0.1. Turn 300°/s, thrust 18.75 u/s², 101 ticks.
         // Recoil 0.1 is not legacy (record 37 has none): it keeps the older impulse 0.1 x 1.5 per launch, so the
         // scripted battle keeps its retreats and still covers recoil.
-        public static readonly BulletDefinition Missile = new BulletDefinition(0.2f, 15f, 30f, 8f, weight: 0.1f,
+        public static readonly BulletDefinition Missile = new BulletDefinition(0.2f, 15f, 30f, 8f, inertia: 0.1f,
             hitPoints: 2f, homing: true, startingVelocityMultiplier: 0.1f, recoil: 0.1f);
 
         // Legacy PixieTorpedo (ammunition 120): velocity 30, range 80, weight 0.5, homing with IgnoreRotation.
         // Magnetic thrust 30 / (0.2 + 2 x 0.5) = 25 u/s², 0.5 u/s per tick; search within 104 u.
-        public static readonly BulletDefinition Pixie = new BulletDefinition(0.4f, 30f, 80f, 10f, weight: 0.5f,
+        public static readonly BulletDefinition Pixie = new BulletDefinition(0.4f, 30f, 80f, 10f, inertia: 0.5f,
             homing: true, magnetic: true);
 
         // One cannon (device 0) on one barrel at the given muzzle point; by default 1 u ahead of the hull centre.

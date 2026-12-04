@@ -131,7 +131,7 @@ namespace CombatSimulation.Core.Tests
         public void TheFirstSearchIsInTheTickAfterTheLaunchAndTheNextOne101TicksLater()
         {
             // A missile with a 4 s lifetime: 60 u range at 15 u/s, search radius 78 u.
-            var bullet = new BulletDefinition(0.2f, 15f, 60f, 8f, weight: 0.1f, hitPoints: 2f, homing: true,
+            var bullet = new BulletDefinition(0.2f, 15f, 60f, 8f, inertia: 0.1f, hitPoints: 2f, homing: true,
                 startingVelocityMultiplier: 0.1f);
             var driver = Duel(Fixtures.CannonShip(bullet, cooldown: 10f));
             Fire(driver);
