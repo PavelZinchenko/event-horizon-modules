@@ -240,6 +240,7 @@ namespace Combat.Integration.Core
             var stickyLifetime = 0f;
             var aura = false;
             var startingVelocity = 1f;
+            var inertia = 0f;
             switch (ammunition.Controller)
             {
                 case BulletController_Projectile _:
@@ -251,11 +252,13 @@ namespace Combat.Integration.Core
                     homing = true;
                     magnetic = controller.IgnoreRotation;
                     startingVelocity = controller.StartingVelocityModifier;
+                    inertia = controller.Inertia;
                     break;
                 case BulletController_Rocket controller:
                     // Legacy RocketController does nothing while the bullet rides on its parent.
                     rocket = !body.AttachedToParent;
                     startingVelocity = controller.StartingVelocityModifier;
+                    inertia = controller.Inertia;
                     break;
                 case BulletController_Harpoon _:
                     if (body.AttachedToParent || nested || !(body.Range > 0f))
@@ -374,7 +377,7 @@ namespace Combat.Integration.Core
                 speed,
                 range,
                 first.Amount * damageMultiplier,
-                weight: body.Weight * modifier.WeightMultiplier.Value,
+                weight: inertia * modifier.WeightMultiplier.Value,
                 parentVelocityEffect: body.ParentVelocityEffect,
                 hitPoints: body.HitPoints * context.ArmorMultiplier * modifier.HitPointsMultiplier.Value,
                 homing: homing,
