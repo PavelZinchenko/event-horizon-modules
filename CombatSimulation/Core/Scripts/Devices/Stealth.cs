@@ -4,20 +4,22 @@ namespace CombatSimulation.Core
     // and the energy cost is available; it spends the cost once and stays on after the release. While on, the ship has
     // target priority None (ShipStatusFlags.Stealth). It ends when another device of the ship becomes active, except
     // the devices that keep it (ShipDevice.KeepsStealth), and for Stealth when the ship takes a contact. Each of these
-    // restarts the cooldown, also while stealth is off (legacy Deactivate).
+    // restarts the cooldown, also while stealth is off (legacy Deactivate). A positive lifetime ends it too.
     public sealed class StealthDefinition : DeviceDefinition
     {
-        public StealthDefinition(float energyCost, float cooldown, bool endsOnContact)
+        public StealthDefinition(float energyCost, float cooldown, bool endsOnContact, float lifetime = 0f)
         {
             EndsOnContact = endsOnContact;
-            Activation = new ActivationPolicy(energyCost, cooldown, CooldownStart.AtEnd, 0f);
+            Activation = new ActivationPolicy(energyCost, cooldown, CooldownStart.AtEnd, lifetime);
         }
 
         // Stealth; SuperStealth survives contacts (legacy invulnerability flag).
         public bool EndsOnContact { get; }
 
-        // The use has no duration: only the end rules stop it.
+        // Duration is the lifetime after the start tick; 0 means no limit, so only the end rules stop it.
         public ActivationPolicy Activation { get; }
+
+        internal bool HasLifetime => Activation.Duration > 0f;
 
         internal override void Validate(int barrelCount) { }
         internal override ShipDevice CreateDevice(int index) => new StealthDevice(this, index);
@@ -63,14 +65,20 @@ namespace CombatSimulation.Core
             new DeviceState(_use.IsReady(Definition.Activation, ship, tick + 1), IsActive,
                 _use.Cooldown(Definition.Activation, tick + 1));
 
-        // Legacy OnHit comes after the systems of the contact's tick, so the cooldown counts from this tick.
+        // Legacy OnHit comes after the systems of the contact's tick, so the cooldown counts from this tick. The owner ends
+        // a use whose lifetime has run out, Duration ticks after the start; legacy starts nothing in that tick.
         private void Update(DeviceContext context, ShipEntity ship, bool held)
         {
             var tick = context.Tick;
+            var owner = context.Setup.IsLocalOwner(ship.Owner);
             if (Definition.EndsOnContact && ship.LastContactTick == tick - 1) End(context, ship, tick);
 
+            var expired = owner && _use.IsRunning && Definition.HasLifetime &&
+                _use.ShouldEnd(Definition.Activation, tick, true);
+            if (expired) End(context, ship, tick);
+
             IsActive = held && _use.IsReady(Definition.Activation, ship, tick);
-            if (!IsActive || _use.IsRunning || !context.Setup.IsLocalOwner(ship.Owner) ||
+            if (expired || !IsActive || _use.IsRunning || !owner ||
                 !_use.TryStart(Definition.Activation, ship, tick)) return;
 
             context.CaptureDeviceUse(ship, Index, true, tick);

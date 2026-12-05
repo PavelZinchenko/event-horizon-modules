@@ -61,6 +61,29 @@ namespace CombatSimulation.Core.Tests
             Assert.IsFalse(Device(driver, 1, 0).Active);
         }
 
+        // A positive lifetime ends stealth Duration ticks after the start tick and starts the cooldown, so a held bit
+        // starts it again only after the cooldown.
+        [Test]
+        public void ALifetimeEndsStealthAndStartsTheCooldown()
+        {
+            var timed = new StealthDefinition(5f, 5f, endsOnContact: true, lifetime: 1f);
+            var driver = CannonTests.Duel(StealthShip(devices: new DeviceDefinition[] { timed, Cannon }));
+            var start = driver.Tick;
+            driver.Control(1, systems: 1);
+
+            driver.StepUntil(start + 50);
+            Assert.AreEqual(ShipStatusFlags.Stealth, State(driver, 1).Status, "On for 50 ticks.");
+            driver.Step();
+            Assert.AreEqual(ShipStatusFlags.None, State(driver, 1).Status, "Ends at start + 50.");
+            Assert.AreEqual(95f, driver.Ship(1).Energy.Value, Tolerance);
+
+            driver.StepUntil(start + 300);
+            Assert.AreEqual(ShipStatusFlags.None, State(driver, 1).Status);
+            driver.Step();
+            Assert.AreEqual(ShipStatusFlags.Stealth, State(driver, 1).Status, "Starts again at start + 50 + 250.");
+            Assert.AreEqual(90f, driver.Ship(1).Energy.Value, Tolerance);
+        }
+
         [Test]
         public void StealthNeedsItsEnergyCost()
         {

@@ -288,6 +288,8 @@ Devices:
      a contact: every hit candidate of a local attacker at stage 9, with or without damage; a remote attacker's record at
      stage 10; a body touch with a ship or a tail segment of any allegiance, in each tick it lasts. A contact ends stealth
      at stage 2 of the next tick, so the status of the contact tick still has it (legacy `OnHit` after the systems).
+     A positive `Lifetime` (`Activation.Duration`) ends it `DurationTicks` after the start tick; a held bit starts nothing
+     in that tick. 0 means no limit.
    - *Cooldown.* Each end rule restarts the cooldown, also while stealth is off (legacy `Deactivate`).
      Legacy device order: an active device before the stealth device restarts it before stealth updates, so a press in
      that tick starts nothing; one after it counts from the next tick, after stealth may have started and paid.
