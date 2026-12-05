@@ -16,8 +16,8 @@ namespace CombatSimulation.Core
         public const float MinHitPoints = 1f;
 
         public SatelliteDefinition(Vec2 slot, float angle, float mass, float minAngle = 0f, float maxAngle = 0f,
-            float velocityFactor = DefaultVelocityFactor, float angularFactor = DefaultAngularFactor, HullShape shape = null,
-            float hitPoints = 0f, float respawnTime = 0f)
+            float velocityFactor = DefaultVelocityFactor, float angularFactor = DefaultAngularFactor,
+            IReadOnlyList<HullShape> shapes = null, float hitPoints = 0f, float respawnTime = 0f)
         {
             if (!slot.IsFinite) throw new ArgumentOutOfRangeException(nameof(slot), "Satellite slot must be finite.");
             if (float.IsNaN(angle) || float.IsInfinity(angle)) throw new ArgumentOutOfRangeException(nameof(angle));
@@ -38,12 +38,15 @@ namespace CombatSimulation.Core
             MaxAngle = maxAngle;
             VelocityFactor = velocityFactor;
             AngularFactor = angularFactor;
-            Shape = shape;
+            var parts = new List<HullPart>();
+            if (shapes != null)
+                foreach (var shape in shapes)
+                    parts.AddRange((shape ?? throw new ArgumentNullException(nameof(shapes))).Parts);
+            Parts = parts.AsReadOnly();
             HitPoints = hitPoints;
             RespawnTime = respawnTime;
             RespawnTicks = respawnTime > 0f ? TickTime.AtLeast(respawnTime) : 0;
-            if (shape != null)
-                foreach (var part in shape.Parts) Scale = Math.Max(Scale, 2f * part.Reach);
+            foreach (var part in parts) Scale = Math.Max(Scale, 2f * part.Reach);
             WeightFactor = 1f / ((float)Math.Sqrt(1f + mass) - 1f);
         }
 
@@ -64,8 +67,9 @@ namespace CombatSimulation.Core
         public float VelocityFactor { get; }
         public float AngularFactor { get; }
 
-        // The collider. Used only by a destructible satellite: every built-in satellite takes no contacts.
-        public HullShape Shape { get; }
+        // The collider: the physics parts of every shape, in shape order. Used only by a destructible satellite: every
+        // built-in satellite takes no contacts.
+        public IReadOnlyList<HullPart> Parts { get; }
 
         // Frontier DestructibleSatellite. The mapper scales the hit points by the ship's HitPointsMultiplier. Below
         // MinHitPoints, or without a shape, the satellite takes no contacts and never dies.
@@ -73,7 +77,7 @@ namespace CombatSimulation.Core
 
         // In seconds; 0: a destroyed satellite stays destroyed until its ship leaves.
         public float RespawnTime { get; }
-        public bool IsDestructible => Shape != null && HitPoints >= MinHitPoints;
+        public bool IsDestructible => Parts.Count > 0 && HitPoints >= MinHitPoints;
 
         internal int RespawnTicks { get; }
 
@@ -175,7 +179,7 @@ namespace CombatSimulation.Core
                 });
 
                 // Both devices derive the same ID from the ship's, so a hit record names it without a spawn record.
-                var parts = definition.Shape?.Parts;
+                var parts = definition.Parts;
                 var count = definition.IsDestructible &&
                     world.SatelliteStore.Register(satellite, SpawnIdentity.CreateChild(ship.Id, 0, SpawnSource, (uint)i, 0))
                     ? parts.Count : 0;

@@ -16,7 +16,7 @@ namespace CombatSimulation.Core.Tests
         private static readonly Vec2 Slot = new Vec2(-1f, 2.2f);
 
         private static SatelliteDefinition Satellite(float hitPoints = 10f, float respawnTime = 2f) =>
-            new SatelliteDefinition(Slot, 0f, 0.4f, shape: HullShape.Circle(Vec2.Zero, 0.5f), hitPoints: hitPoints,
+            new SatelliteDefinition(Slot, 0f, 0.4f, shapes: new[] { HullShape.Circle(Vec2.Zero, 0.5f) }, hitPoints: hitPoints,
                 respawnTime: respawnTime);
 
         private static ShipDefinition Carrier(SatelliteDefinition satellite) =>
@@ -65,6 +65,22 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(1, satellite.Shapes.Length);
             Assert.IsTrue(State(driver).IsActive);
             Assert.AreEqual(10f, State(driver).HitPoints);
+        }
+
+        // Satellite.Collider: every shape adds its physics parts, in shape order.
+        [Test]
+        public void EveryShapeOfTheColliderGivesItsParts()
+        {
+            var lShape = HullShape.Outline(new[] { new Vec2(0f, 0f), new Vec2(0.4f, 0f), new Vec2(0.4f, 0.1f),
+                new Vec2(0.1f, 0.1f), new Vec2(0.1f, 0.4f), new Vec2(0f, 0.4f) });
+            var circle = HullShape.Circle(new Vec2(-0.2f, 0f), 0.1f);
+            var definition = new SatelliteDefinition(Slot, 0f, 0.4f, shapes: new[] { lShape, circle }, hitPoints: 10f);
+            Assert.IsTrue(definition.IsDestructible);
+            Assert.AreEqual(lShape.Parts.Count + 1, definition.Parts.Count);
+            Assert.AreEqual(HullPartType.Circle, definition.Parts[definition.Parts.Count - 1].Type);
+
+            var driver = Converged(definition);
+            Assert.AreEqual(definition.Parts.Count, Entity(driver).Shapes.Length);
         }
 
         // Frontier SatelliteFactory: fewer than 1 hit point, or no shape, gives no collider; the satellite never dies.

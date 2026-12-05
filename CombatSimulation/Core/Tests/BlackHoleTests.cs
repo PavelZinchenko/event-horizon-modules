@@ -349,7 +349,7 @@ namespace CombatSimulation.Core.Tests
         [Test]
         public void ADestructibleSatelliteTakesTheDamageOnly()
         {
-            var satellite = new SatelliteDefinition(new Vec2(-1f, 2.2f), 0f, 0.4f, shape: HullShape.Circle(Vec2.Zero, 0.5f),
+            var satellite = new SatelliteDefinition(new Vec2(-1f, 2.2f), 0f, 0.4f, shapes: new[] { HullShape.Circle(Vec2.Zero, 0.5f) },
                 hitPoints: 1000f, respawnTime: 2f);
             var driver = Duel(own: Hull(barrels: new[] { new BarrelDefinition(new Vec2(0.4f, 0f), satellite: 0) },
                 devices: new[] { new CannonDefinition(0, 0.1f, 0f, 0f, new BulletDefinition(0.1f, 20f, 50f, 1f)) },

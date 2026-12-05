@@ -80,11 +80,39 @@ namespace Combat.Integration.Core
             return shapes;
         }
 
-        // The collider of a destructible satellite: Frontier SatelliteFactory gives a satellite without its own prefab
-        // a PolygonCollider2D from the sprite, reduced with tolerance 0.2. Main's satellite prefabs have no collider,
-        // so every satellite takes this rule. The core takes one outline, the path with the largest area; a sprite
-        // without a usable path gets a circle around its bounds.
-        public HullShape SatelliteShape(Satellite satellite)
+        // The collider of a destructible satellite: Satellite.Collider, scaled by ModelScale. A satellite whose field has
+        // no valid shape falls back to the sprite (FromSprite).
+        public IReadOnlyList<HullShape> Build(Satellite satellite)
+        {
+            var scale = satellite.ModelScale;
+            var shapes = new List<HullShape>();
+            for (var i = 0; i < satellite.Collider.Count; ++i)
+            {
+                var shape = satellite.Collider[i];
+                var points = new Vec2[shape.Points.Count];
+                for (var j = 0; j < points.Length; ++j)
+                    points[j] = new Vec2(shape.Points[j].x * scale, shape.Points[j].y * scale);
+
+                try
+                {
+                    shapes.Add(new HullShape(points, shape.Radius * scale));
+                }
+                catch (ArgumentException e)
+                {
+                    if (_reportedSatellites.Add(satellite.Id.Value))
+                        Debug.LogWarning($"CoreHullBuilder: satellite {satellite.Id.Value} ({satellite.ModelImage.Id}) has an invalid collider shape, skipped: {e.Message}");
+                }
+            }
+
+            if (shapes.Count == 0) shapes.Add(FromSprite(satellite));
+            return shapes;
+        }
+
+        // Frontier SatelliteFactory gives a satellite without its own prefab a PolygonCollider2D from the sprite, reduced
+        // with tolerance 0.2. Main's satellite prefabs have no collider, so every satellite takes this rule. The core
+        // takes one outline, the path with the largest area; a sprite without a usable path gets a circle around its
+        // bounds.
+        public HullShape FromSprite(Satellite satellite)
         {
             var scale = satellite.ModelScale;
             var sprite = _resourceLocator.GetSprite(satellite.ModelImage);
