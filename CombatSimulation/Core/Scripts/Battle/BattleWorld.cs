@@ -198,7 +198,7 @@ namespace CombatSimulation.Core
                 ref var bullet = ref Bullets[i];
                 if ((bullet.AllegianceOwner ?? bullet.ShipId) != ship.Id) continue;
                 bullet.Allegiance = allegiance;
-                if (!bullet.IsBeam) Physics.SetBulletFilter(bullet.Body, CollisionFilters.Bullet(bullet.Definition, allegiance));
+                if (!bullet.IsBeam) Physics.SetBulletFilter(bullet.Body, CollisionFilters.Of(bullet));
             }
         }
 
@@ -245,10 +245,13 @@ namespace CombatSimulation.Core
 
             // Legacy BulletFactory.ConfigureBody: an attached bullet rides on the barrel, at its pose.
             // Each device attaches it to its own copy of the ship.
+            var local = default(Pose);
             if (definition.AttachedToParent)
             {
                 var barrel = ship.Definition.Barrels[barrelIndex];
-                Physics.AttachBullet(body, CarrierBody(ship, barrelIndex), new Pose(barrel.PositionAt(ship.GetBarrel(barrelIndex).Angle), Rot.FromAngle(ship.GetBarrel(barrelIndex).Angle)));
+                var barrelAngle = ship.GetBarrel(barrelIndex).Angle;
+                local = new Pose(barrel.PositionAt(barrelAngle), Rot.FromAngle(barrelAngle));
+                Physics.AttachBullet(body, CarrierBody(ship, barrelIndex), local);
             }
 
             ref var bullet = ref Bullets[index];
@@ -275,6 +278,11 @@ namespace CombatSimulation.Core
             bullet.NextSearchTick = spawnTick + 1;
             Bullets.SetBody(index, body);
             Waves.Resize(Physics, ref bullet, Tick);
+            if (definition.IsParametric)
+            {
+                if (definition.AttachedToParent) ParametricMotion.Start(this, ref bullet, local.P, local.Q.Angle, Vec2.Zero);
+                else ParametricMotion.Start(this, ref bullet, position, angle, velocity);
+            }
 
             // A manageable or continuous cannon holds its bullet, as a beam device holds its beam; a charging cannon
             // shows it.
@@ -317,7 +325,7 @@ namespace CombatSimulation.Core
             velocity = definition.AttachedToParent
                 ? carrier.LinearVelocity
                 : BeamBolts.LaunchSpeed(definition, speedScale) * direction +
-                  definition.ParentVelocityEffect * carrier.LinearVelocity;
+                  (definition.InheritsParentVelocity ? definition.ParentVelocityEffect * carrier.LinearVelocity : Vec2.Zero);
 
             position = muzzle;
             if (spawnTick < Tick && !definition.AttachedToParent)

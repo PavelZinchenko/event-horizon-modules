@@ -46,6 +46,10 @@ namespace CombatSimulation.Core
                 ? definition.FriendlyFire ? new Filter(MissileCategory(Allegiance.Neutral), 0) : Missile(allegiance)
                 : Energy(allegiance, definition.FriendlyFire);
 
+        // A Parametric bullet of size 0 takes no contacts (ParametricMotion).
+        public static Filter Of(in BulletEntity bullet) =>
+            bullet.PathHidden ? NoContacts : Bullet(bullet.Definition, bullet.Allegiance);
+
         // Legacy collider Source: exclude the firing platform and its units, not every unit of its network owner.
         internal static bool IsSource(EntityId source, ShipEntity ship, TailSegment segment = null) =>
             !source.IsNull && (ship != null ? ship.Id == source || ship.MothershipId == source : segment != null && segment.ShipId == source);

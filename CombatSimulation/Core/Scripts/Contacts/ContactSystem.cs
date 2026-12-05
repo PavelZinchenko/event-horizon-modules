@@ -613,7 +613,7 @@ namespace CombatSimulation.Core
             if (target.IsBeam || !target.Definition.IsMissile) return;
             target.AllegianceOwner = effects.DriveDronesCrazy ? default(EntityId) : source.SourceShipId;
             target.Allegiance = effects.DriveDronesCrazy ? Allegiance.Undefined : source.Allegiance;
-            Physics.SetBulletFilter(target.Body, CollisionFilters.Bullet(target.Definition, target.Allegiance));
+            Physics.SetBulletFilter(target.Body, CollisionFilters.Of(target));
             Physics.SetBulletOwner(target.Body, _world.FindShip(target.SourceShipId)?.Body ?? default);
             target.TargetId = default;
             target.NextSearchTick = Tick + 1;

@@ -207,7 +207,7 @@ namespace CombatSimulation.Core
 
             var direction = new Vec2((float)Math.Cos(angle), (float)Math.Sin(angle));
             var velocity = BeamBolts.LaunchSpeed(definition, draw.SpeedScale) * direction +
-                           definition.ParentVelocityEffect * parentVelocity;
+                           (definition.InheritsParentVelocity ? definition.ParentVelocityEffect * parentVelocity : Vec2.Zero);
             var position = launch;
             RocketSteering.Advance(Physics.Torus, definition, draw.SpeedScale, angle, spawnTick, Tick, ref position,
                 ref velocity);
@@ -246,6 +246,7 @@ namespace CombatSimulation.Core
             bullet.NextSearchTick = spawnTick + 1;
             _world.Bullets.SetBody(index, body);
             Waves.Resize(Physics, ref bullet, Tick);
+            if (definition.IsParametric) ParametricMotion.Start(_world, ref bullet, position, angle, velocity);
             return index;
         }
 

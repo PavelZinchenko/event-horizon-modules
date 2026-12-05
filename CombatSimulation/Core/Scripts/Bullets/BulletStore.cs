@@ -79,6 +79,23 @@ namespace CombatSimulation.Core
         public float WaveScale;
         public float FlightLifetime;
 
+        // A Parametric bullet (ParametricMotion): its anchor (world, or local to its carrier when attached), set from
+        // its anchor tick; the last finite formula values; whether its size gives no contacts; and the size factor the
+        // view and the falloff read (0 while hidden, negative when mirrored).
+        public bool Anchored;
+        public Vec2 AnchorPosition;
+        public float AnchorAngle;
+        public Vec2 PathOffset;
+        public float PathAngle;
+        public float PathSize;
+        public float PathLength;
+        public bool PathHidden;
+        public float SizeFactor;
+
+        // Legacy Body.WorldScale: the definition's, times the size of a Parametric bullet.
+        public float Scale => Definition.IsParametric ? Definition.Scale * Math.Abs(SizeFactor) : Definition.Scale;
+        public float Falloff(float distance, float targetScale) => Definition.Falloff(distance, targetScale, Scale);
+
         // A missile: its hit points, and the damage accepted at stage 9 that stage 10 applies.
         public float HitPoints;
         public float PendingDamage;
@@ -273,7 +290,7 @@ namespace CombatSimulation.Core
                     candidate.TargetHandle = GetHandle(targetIndex);
                     candidate.TargetHitPoints = targetBullet.HitPoints;
                     targetPosition = world.GetBulletPosition(targetBullet.Body);
-                    targetScale = targetBullet.Definition.Scale;
+                    targetScale = targetBullet.Scale;
                     if (definition.Effects.Devour) devouredHitPoints = targetBullet.Definition.HitPoints;
                 }
                 else
@@ -308,7 +325,7 @@ namespace CombatSimulation.Core
 
                 // The total: a missile target sums every type; stage 9 splits it again for a ship target.
                 candidate.Falloff = definition.HasFalloff
-                    ? definition.Falloff(world.Torus.Delta(world.GetBulletPosition(bullet.Body), targetPosition).Length,
+                    ? bullet.Falloff(world.Torus.Delta(world.GetBulletPosition(bullet.Body), targetPosition).Length,
                         targetScale)
                     : 1f;
                 candidate.Damage = TotalDamage(definition, candidate.Falloff) +

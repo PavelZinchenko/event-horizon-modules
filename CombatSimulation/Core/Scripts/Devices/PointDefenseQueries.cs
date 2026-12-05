@@ -75,8 +75,9 @@ namespace CombatSimulation.Core
                         if (!battle.Bullets.TryGetByBody(target.Bullet, out var index)) continue;
                         ref readonly var bullet = ref battle.Bullets[index];
                         // Legacy PointDefenseCollisionAction disarms energy bolts and missiles, never an area.
-                        // A beam bolt has no physics collider in legacy, so point defense never finds it.
-                        if (bullet.IsBeam || bullet.Definition.IsArea || bullet.Definition.IsBeamBolt ||
+                        // A beam bolt has no physics collider in legacy, so point defense never finds it; nor a
+                        // Parametric bullet of size 0.
+                        if (bullet.IsBeam || bullet.Definition.IsArea || bullet.Definition.IsBeamBolt || bullet.PathHidden ||
                             !Allegiances.IsHostile(bullet.Allegiance, ship.Allegiance) ||
                             bullet.PendingRemoval != RemovalReason.None) continue;
                         _candidates.Add(new ContactCandidate

@@ -121,6 +121,10 @@ namespace CombatSimulation.Physics
         public BodyId Parent;
         public Pose Local;
 
+        // A local pose the next step sweeps to (MoveAttachedBullet).
+        public Pose NextLocal;
+        public bool HasNextLocal;
+
         public Pose Pose => new Pose(Position, Q);
     }
 
@@ -259,7 +263,19 @@ namespace CombatSimulation.Physics
             if (bullet.Parent.IsNull) ++_attachedBulletCount;
             bullet.Parent = parent;
             bullet.Local = local;
+            bullet.HasNextLocal = false;
             PlaceAttached(ref bullet);
+        }
+
+        // An attached bullet that moves on its parent: the next step sweeps it from its local pose on the parent's start
+        // pose to this local pose on the parent's end pose, with the parent's start rotation, as a free bullet moves on
+        // its line. Queries before the step see the current pose. The local pose takes this value after the step.
+        public void MoveAttachedBullet(BulletId id, Pose local)
+        {
+            ref var bullet = ref _bullets[ResolveBullet(id)];
+            if (bullet.Parent.IsNull) throw new InvalidOperationException($"{id} is not attached");
+            bullet.NextLocal = local;
+            bullet.HasNextLocal = true;
         }
 
         // Attaches at the current world pose.
@@ -277,6 +293,7 @@ namespace CombatSimulation.Physics
             ref var bullet = ref _bullets[ResolveBullet(id)];
             if (bullet.Parent.IsNull) return;
             bullet.Parent = default;
+            bullet.HasNextLocal = false;
             --_attachedBulletCount;
         }
 

@@ -97,7 +97,8 @@ namespace CombatSimulation.Core
                 var barrel = ship.Definition.Barrels[cannon.BarrelIndex];
                 if (!(barrel.AutoAimingAngle > 0f)) continue;
                 var angle = ship.GetBarrel(cannon.BarrelIndex).Angle;
-                world.Physics.AttachBullet(bullet.Body, world.CarrierBody(ship, cannon.BarrelIndex),
+                if (bullet.Definition.IsParametric) ParametricMotion.MoveAnchor(ref bullet, barrel.PositionAt(angle), angle);
+                else world.Physics.AttachBullet(bullet.Body, world.CarrierBody(ship, cannon.BarrelIndex),
                     new Pose(barrel.PositionAt(angle), Rot.FromAngle(angle)));
             }
         }

@@ -12,9 +12,10 @@ namespace CombatSimulation.Core
     internal sealed class BeamBolts
     {
         // Legacy MovingBeamController: the bolt starts with the parent velocity only (its Initial state cancels the
-        // bullet's own speed).
+        // bullet's own speed). A Parametric bullet moves on its path only.
         public static float LaunchSpeed(BulletDefinition definition, float speedScale) =>
-            definition.IsBeamBolt ? 0f : definition.Speed * speedScale * definition.StartingVelocityMultiplier;
+            definition.IsBeamBolt || definition.IsParametric ? 0f
+                : definition.Speed * speedScale * definition.StartingVelocityMultiplier;
 
         // Stage 4. In the tick its ray reaches full length the bolt takes its speed along its heading, on top of the
         // inherited velocity (legacy Body.ApplyAcceleration).
@@ -30,6 +31,8 @@ namespace CombatSimulation.Core
         // length, else the length capped by the range of the growth (the legacy collider keeps it).
         public static float RayLength(in BulletEntity bullet, long tick)
         {
+            // A Parametric bolt's path drives its ray from its anchor tick (from its spawn tick without a speed).
+            if (bullet.Definition.IsParametric && bullet.Anchored) return ParametricMotion.RayLength(bullet, tick);
             var age = tick - bullet.SpawnTick;
             if (age <= 0) return 0f;
             var definition = bullet.Definition;
@@ -132,7 +135,7 @@ namespace CombatSimulation.Core
                 candidate.TargetPriority = ShapeHitPriority.Hull;
                 candidate.TargetHitPoints = target.HitPoints;
                 targetPosition = world.GetBulletPosition(target.Body);
-                targetScale = target.Definition.Scale;
+                targetScale = target.Scale;
             }
             else
             {
@@ -156,7 +159,7 @@ namespace CombatSimulation.Core
             }
 
             candidate.Falloff = definition.HasFalloff
-                ? definition.Falloff(world.Torus.Delta(origin, targetPosition).Length, targetScale)
+                ? bolt.Falloff(world.Torus.Delta(origin, targetPosition).Length, targetScale)
                 : 1f;
             candidate.Damage = BulletStore.TotalDamage(definition, candidate.Falloff) +
                 definition.Effects.DamageAgainst(bolt.Allegiance, targetAllegiance) *

@@ -665,8 +665,9 @@ namespace CombatView
                 view.LifetimeLeft = bullet.ExpiryTick == long.MaxValue ? float.PositiveInfinity
                     : (bullet.ExpiryTick - snapshot.Tick + 1) * Battle.TickDuration;
                 view.ParentId = bullet.ParentId;
-                // An aura grows and shrinks with its power; the view takes the latest tick's size.
-                view.AuraPower = bullet.IsBeam ? 1f : bullet.AuraPower;
+                // An aura grows and shrinks with its power, a Parametric bullet with its size; the view takes the latest
+                // tick's size.
+                view.AuraPower = bullet.IsBeam ? 1f : bullet.AuraPower * bullet.SizeFactor;
                 view.WaveScale = bullet.WaveScale;
 
                 if (bullet.HasRay)

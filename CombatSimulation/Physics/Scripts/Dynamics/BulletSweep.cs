@@ -10,8 +10,8 @@ namespace CombatSimulation.Physics
     //   hull at the next step and hits it at fraction 0 there;
     // - against a bullet: both move on their lines.
     //
-    // An attached bullet moves on the line from its pose on the parent's start pose to its pose on the parent's end pose,
-    // with the parent's start rotation, and never hits its parent.
+    // An attached bullet moves on the line from its pose on the parent's start pose to its pose on the parent's end pose
+    // (its next local pose, when it moves on the parent), with the parent's start rotation, and never hits its parent.
     //
     // Targets are de-duplicated per unit: the shapes of one body with the same filter categories (the parts of one
     // hull) are one target, a shield shape on the same body is another (contact ordering).
@@ -120,7 +120,16 @@ namespace CombatSimulation.Physics
                 ref var bullet = ref _bullets[b];
                 if (!bullet.Alive) continue;
                 if (bullet.Parent.IsNull) bullet.Position = Torus.Wrap(bullet.Position + dt * bullet.V);
-                else PlaceAttached(ref bullet);
+                else if (!bullet.HasNextLocal) PlaceAttached(ref bullet);
+                else
+                {
+                    // A bullet that moved on its parent keeps the velocity of its sweep, so its hits see that motion.
+                    var velocity = bullet.V;
+                    bullet.Local = bullet.NextLocal;
+                    bullet.HasNextLocal = false;
+                    PlaceAttached(ref bullet);
+                    bullet.V = velocity;
+                }
             }
         }
 
@@ -136,13 +145,15 @@ namespace CombatSimulation.Physics
                 if (!IsAlive(bullet.Parent))
                 {
                     bullet.Parent = default;
+                    bullet.HasNextLocal = false;
                     --_attachedBulletCount;
                     continue;
                 }
 
                 var start = _startPoses[bullet.Parent.Index];
                 var startPoint = start.TransformPoint(bullet.Local.P);
-                var endPoint = _bodies[bullet.Parent.Index].Pose.TransformPoint(bullet.Local.P);
+                var endLocal = bullet.HasNextLocal ? bullet.NextLocal.P : bullet.Local.P;
+                var endPoint = _bodies[bullet.Parent.Index].Pose.TransformPoint(endLocal);
                 bullet.Position = Torus.Wrap(startPoint);
                 bullet.Q = Rot.Mul(start.Q, bullet.Local.Q);
                 bullet.V = Torus.Delta(startPoint, endPoint) * (1f / dt);

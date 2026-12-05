@@ -30,6 +30,10 @@ namespace CombatSimulation.Core
 
         // A battle mode's draw (ModeContext.Random): entity 0, then the mode's own purpose.
         Mode = 10,
+
+        // A Parametric bullet: the seed of its RANDOM_ONCE values (tick 0), and the RANDOM draws of one tick's path.
+        ParametricOnce = 11,
+        ParametricRandom = 12,
     }
 
     // Counter-based random: a draw is a function of match seed, entity, tick and purpose.

@@ -435,6 +435,37 @@ namespace CombatSimulation.Physics.Tests
             Assert.IsTrue(hitWall);
         }
 
+        // A bullet that moves on its parent (a Parametric orbit) is swept from its old local pose to the new one, so it
+        // hits what lies between; then it keeps the new local pose and, for this step, the velocity of its sweep.
+        [Test]
+        public void AttachedBulletMovesOnItsParentAlongASweep()
+        {
+            var world = new PhysicsWorld(new WorldSettings());
+            var hull = CreateBox(world, new Vec2(50f, 50f), 1f);
+            var wall = CreateCircle(world, new Vec2(53f, 50f), 0.5f, 1f, BodyFlags.FixedPosition);
+            var mine = world.CreateBullet(new BulletDef(), new Circle(Vec2.Zero, 0.1f));
+            world.AttachBullet(mine, hull, new Pose(new Vec2(0.6f, 0f), Rot.Identity));
+            var next = new Pose(new Vec2(6f, 0f), Rot.FromAngle(1f));
+            world.MoveAttachedBullet(mine, next);
+            AssertVec(new Vec2(50.6f, 50f), world.GetBulletPosition(mine));
+
+            world.Step(Dt);
+            var hitWall = false;
+            foreach (var hit in world.BulletHits) hitWall |= hit.Target.Body.Equals(wall);
+            Assert.IsTrue(hitWall);
+            Assert.AreEqual(next.P, world.GetBulletLocalPose(mine).P);
+            AssertVec(new Vec2(56f, 50f), world.GetBulletPosition(mine), 1e-4f);
+            Assert.AreEqual(1f, world.GetBulletRotation(mine).Angle, 1e-5f);
+            AssertVec(new Vec2(5.4f / Dt, 0f), world.GetBulletVelocity(mine), 1e-2f);
+
+            // Without a new local pose it rides on its parent again.
+            world.Step(Dt);
+            AssertVec(new Vec2(56f, 50f), world.GetBulletPosition(mine), 1e-4f);
+            AssertVec(Vec2.Zero, world.GetBulletVelocity(mine), 1e-4f);
+            world.DetachBullet(mine);
+            Assert.Throws<InvalidOperationException>(() => world.MoveAttachedBullet(mine, next));
+        }
+
         [Test]
         public void BulletComesFreeWhenItsParentIsDestroyed()
         {

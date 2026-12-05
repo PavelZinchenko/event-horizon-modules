@@ -6,6 +6,7 @@
         "CombatSimulation.Core",
         "CombatSimulation.Physics",
         "CombatSimulation.Runtime",
+        "CodeWriter.ExpressionParser",
         "CombatView",
         "Database",
         "Database.Unity",

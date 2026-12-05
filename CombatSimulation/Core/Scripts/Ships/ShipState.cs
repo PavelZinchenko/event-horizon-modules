@@ -151,6 +151,9 @@ namespace CombatSimulation.Core
         public readonly float AuraPower;
         // Absolute arc scale, shared by the collider and view; zero for other bullets.
         public readonly float WaveScale;
+        // A Parametric bullet's size factor (legacy body scale x Size(t)): negative mirrors it, 0 while it has no
+        // contacts; 1 for other bullets.
+        public readonly float SizeFactor;
 
         // A damage zone of BattleSetup.Zones (exploration objects): its ZoneSetup.Tag. It has no parent and never expires.
         public readonly long ZoneTag;
@@ -183,6 +186,7 @@ namespace CombatSimulation.Core
             ExpiryTick = bullet.ExpiryTick;
             AuraPower = Auras.Power(bullet);
             WaveScale = bullet.WaveScale;
+            SizeFactor = bullet.Definition != null && bullet.Definition.IsParametric ? bullet.SizeFactor : 1f;
         }
     }
 

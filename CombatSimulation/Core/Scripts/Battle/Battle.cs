@@ -449,8 +449,8 @@ namespace CombatSimulation.Core
             _world.Pickups.Move();
 
             // Each missile reads only its own state and the grid, so the storage order has no effect. Owner target
-            // records of this tick apply first. A rocket and a beam bolt read only their own state; a sticky bullet its
-            // own state and its target.
+            // records of this tick apply first. A rocket, a beam bolt and a Parametric bullet read only their own state; a
+            // sticky bullet its own state and its target.
             _network?.ApplyRemoteOperations(4);
             for (var i = 0; i < _world.Bullets.Capacity; ++i)
             {
@@ -463,6 +463,7 @@ namespace CombatSimulation.Core
                 else if (bullet.Definition.IsSticky) StickyMine.Update(this, i);
                 else if (bullet.Definition.IsHarpoon) Harpoons.Update(this, i);
                 else if (bullet.Definition.IsBeamBolt) BeamBolts.Update(World, ref bullet, Tick);
+                if (bullet.Definition.IsParametric) ParametricMotion.Update(_world, ref bullet, Tick);
             }
         }
 

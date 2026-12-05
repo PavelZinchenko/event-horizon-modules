@@ -17,9 +17,10 @@ namespace Combat.Integration.Core
     //   makes the weapon inert with the child's own reason;
     // - HitAllTargets and DamageOverTime impacts, falloff and radial push effects, bullets without a prefab (the legacy
     //   area bullet) and bullets attached to their ship;
-    // - MultiShot and MashineGun weapons; the Rocket, StickyMine and AuraEmitter controllers; Manageable weapons;
+    // - MultiShot and MashineGun weapons; the Rocket, StickyMine, AuraEmitter and Parametric controllers; Manageable
+    //   weapons;
     // - shot beams (a beam controller on a Common weapon), beam spread and tracking; beam bolts (a beam shape with the
-    //   Projectile controller);
+    //   Projectile or Parametric controller);
     // - RequiredCharging weapons, as a charging cannon or a charged beam; the cooldown of the fire rate is the time of
     //   a full charge;
     // - a Continuous weapon with the AuraEmitter controller, as a continuous cannon;
@@ -244,6 +245,7 @@ namespace Combat.Integration.Core
             var aura = false;
             var startingVelocity = 1f;
             var inertia = 0f;
+            IParametricPath parametric = null;
             switch (ammunition.Controller)
             {
                 case BulletController_Projectile _:
@@ -281,6 +283,9 @@ namespace Combat.Integration.Core
                         return InertBullet("aura without lifetime", out inertReason);
                     aura = true;
                     break;
+                case BulletController_Parametric controller:
+                    parametric = new CoreParametricPath(controller);
+                    break;
                 default:
                     return InertBullet($"cannon with controller {ammunition.Controller.Type}", out inertReason);
             }
@@ -315,12 +320,15 @@ namespace Combat.Integration.Core
                 var prefab = body.BulletPrefab;
                 if (aura || prefab.Margins >= 1f || prefab.Deformation <= -1f)
                     return InertBullet("wave with degenerate shape or aura", out inertReason);
+                // The arc's scale follows its age; a path would scale it too.
+                if (parametric != null)
+                    return InertBullet("parametric wave", out inertReason);
                 wave = new WaveDefinition(prefab.Margins, prefab.Deformation);
             }
             float colliderRadius;
             if (beamBolt)
             {
-                if (!(ammunition.Controller is BulletController_Projectile))
+                if (!(ammunition.Controller is BulletController_Projectile) && parametric == null)
                     return InertBullet($"beam bolt with controller {ammunition.Controller.Type}", out inertReason);
                 if (body.HitPoints > 0f)
                     return InertBullet("beam bolt with hit points", out inertReason);
@@ -349,8 +357,9 @@ namespace Combat.Integration.Core
             var lifetime = body.Lifetime > 0f ? body.Lifetime : 0f;
             if (!(radius > 0f) || !(speed >= 0f) || !(range >= 0f) || !(lifetime > 0f || (speed > 0f && range > 0f)))
                 return InertBullet("bullet without size, speed or range", out inertReason);
-            // Legacy BulletFactory makes a moving beam only with a speed; without one its ray never gets a length.
-            if (beamBolt && !(speed > 0f))
+            // Legacy BulletFactory makes a moving beam only with a speed; without one its ray never gets a length. A
+            // Parametric beam without a speed takes its ray from its path.
+            if (beamBolt && !(speed > 0f) && parametric == null)
                 return InertBullet("beam bolt without speed", out inertReason);
             // Legacy BulletFactory.CreateController: Length, or BodySize when it is 0 (BulletStats.Length: a child also
             // scales it by AoeRadiusMultiplier).
@@ -412,7 +421,8 @@ namespace Combat.Integration.Core
                 pullRadius: pullRadius, pullAcceleration: pullAcceleration,
                 momentum: effects.Momentum * modifier.WeightMultiplier.Value,
                 momentumDamageFactor: effects.MomentumDamageFactor * damageMultiplier,
-                momentumDamageType: effects.MomentumDamageType);
+                momentumDamageType: effects.MomentumDamageType,
+                path: parametric);
 
             inertReason = null;
             return bullet;

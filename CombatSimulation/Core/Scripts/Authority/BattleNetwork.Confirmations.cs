@@ -208,7 +208,7 @@ namespace CombatSimulation.Core
         // without hit tests. Contacts the copy made before are not undone; a copy already removed is not re-added.
         private void Reaim(ShipEntity ship, CannonDevice cannon, int index, in OwnerOperation launch)
         {
-            ref readonly var bullet = ref _world.Bullets[index];
+            ref var bullet = ref _world.Bullets[index];
             // An attached copy rides on its own ship copy.
             if (bullet.IsBeam || bullet.Definition.IsHoming || bullet.Definition.AttachedToParent) return;
             if (!ship.TryGetSpawnSample(launch.Tick, out var sample)) sample = _world.ReadSpawnSample(ship);
@@ -216,6 +216,8 @@ namespace CombatSimulation.Core
                 cannon.Definition.RandomFactor, bullet.SpawnTick, sample, launch, out _, out var angle, out _, out var velocity, out var position);
             Physics.SetBulletPose(bullet.Body, position, angle);
             Physics.SetBulletVelocity(bullet.Body, velocity);
+            // A Parametric copy restarts its path from the owner's launch.
+            if (bullet.Definition.IsParametric) ParametricMotion.Start(_world, ref bullet, position, angle, velocity);
         }
 
         // An unconfirmed copy of the confirmed shot from the same device, barrel and spawn sequence, at another spawn

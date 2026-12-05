@@ -47,12 +47,13 @@ namespace CombatSimulation.Core
             bool magnetic = false, bool hasDirection = true, float beamLength = 0f, bool piercing = false, bool aura = false,
             ImpactEffects effects = default, bool friendlyFire = false, Vec2 circleCenter = default,
             WaveDefinition wave = null, bool harpoon = false, bool addSizeToAimRange = false, float pullRadius = 0f,
-            float pullAcceleration = 0f, float momentum = 0f, float momentumDamageFactor = 0f, int momentumDamageType = 0)
+            float pullAcceleration = 0f, float momentum = 0f, float momentumDamageFactor = 0f, int momentumDamageType = 0,
+            IParametricPath path = null)
             : this(radius, speed, range, damage, inertia, parentVelocityEffect, hitPoints, homing, startingVelocityMultiplier,
                 damageType, recoil, push, extraDamage, triggers, detonateWhenDestroyed, canBeDisarmed, impact, damageFalloff,
                 radialPush, radialPushWithFalloff, lifetime, scale, attachedToParent, rocket, stickyLifetime, magnetic,
                 hasDirection, beamLength, piercing, aura, effects, null, 1f, friendlyFire, circleCenter, wave, harpoon, addSizeToAimRange,
-                false, pullRadius, pullAcceleration, momentum, momentumDamageFactor, momentumDamageType)
+                false, pullRadius, pullAcceleration, momentum, momentumDamageFactor, momentumDamageType, path)
         {
         }
 
@@ -61,7 +62,7 @@ namespace CombatSimulation.Core
         internal static BulletDefinition Zone(float radius, int damageType, float damagePerSecond) =>
             new BulletDefinition(radius, 0f, 0f, damagePerSecond, 0f, 0f, 0f, false, 1f, damageType, 0f, 0f, null, null, false,
                 false, BulletImpact.OverTime, false, 0f, 0f, 0f, 0f, false, false, 0f, false, false, 0f, false, false, default,
-                null, 1f, false, default, null, false, false, true, 0f, 0f, 0f, 0f, 0);
+                null, 1f, false, default, null, false, false, true, 0f, 0f, 0f, 0f, 0, null);
 
         // A charged copy names its uncharged definition and its charge.
         private BulletDefinition(float radius, float speed, float range, float damage, float inertia,
@@ -72,7 +73,7 @@ namespace CombatSimulation.Core
             float stickyLifetime, bool magnetic, bool hasDirection, float beamLength, bool piercing, bool aura,
             ImpactEffects effects, BulletDefinition uncharged, float charge, bool friendlyFire, Vec2 circleCenter,
             WaveDefinition wave, bool harpoon, bool addSizeToAimRange, bool zone, float pullRadius, float pullAcceleration,
-            float momentum, float momentumDamageFactor, int momentumDamageType)
+            float momentum, float momentumDamageFactor, int momentumDamageType, IParametricPath path)
         {
             if (!(radius > 0f) || float.IsInfinity(radius))
                 throw new ArgumentOutOfRangeException(nameof(radius), "Radius must be finite and positive.");
@@ -104,9 +105,13 @@ namespace CombatSimulation.Core
                 throw new ArgumentException("A sticky bullet neither steers nor rides on its parent.", nameof(stickyLifetime));
             if (!(beamLength >= 0f) || float.IsInfinity(beamLength))
                 throw new ArgumentOutOfRangeException(nameof(beamLength), "Beam length must be finite and not negative.");
-            if (beamLength > 0f && (!(speed > 0f) || homing || rocket || stickyLifetime > 0f || attachedToParent || hitPoints > 0f))
-                throw new ArgumentException("A beam bolt has a speed and neither steers, rides on its parent nor has hit points.",
+            if (beamLength > 0f && (!(speed > 0f) && path == null || homing || rocket || stickyLifetime > 0f ||
+                attachedToParent || hitPoints > 0f))
+                throw new ArgumentException(
+                    "A beam bolt has a speed or a path and neither steers, rides on its parent nor has hit points.",
                     nameof(beamLength));
+            if (path != null && (homing || rocket || stickyLifetime > 0f || harpoon || aura || wave != null))
+                throw new ArgumentException("A Parametric bullet has no other controller and no wave.", nameof(path));
             if (piercing && !(beamLength > 0f))
                 throw new ArgumentException("Only a beam bolt pierces.", nameof(piercing));
             if (aura && (!(lifetime > 0f) || homing || rocket || stickyLifetime > 0f || beamLength > 0f))
@@ -185,6 +190,7 @@ namespace CombatSimulation.Core
                 beamLength > 0f))
                 throw new ArgumentException("A harpoon needs a positive range and no other controller.", nameof(harpoon));
             IsHarpoon = harpoon;
+            Path = path;
             Radius = radius;
             if (float.IsNaN(circleCenter.X) || float.IsInfinity(circleCenter.X) ||
                 float.IsNaN(circleCenter.Y) || float.IsInfinity(circleCenter.Y))
@@ -310,6 +316,12 @@ namespace CombatSimulation.Core
         public float StickyLifetime { get; }
         public bool IsSticky => StickyLifetime > 0f;
 
+        // Legacy ParametricController: the bullet moves on this path from its anchor (ParametricMotion). It spawns without
+        // velocity and ignores ParentVelocityEffect, unless it is a beam bolt with a speed, which grows as any bolt first.
+        public IParametricPath Path { get; }
+        public bool IsParametric => Path != null;
+        public bool InheritsParentVelocity => !IsParametric || HasGrowth;
+
         // A hook stops at range while free; after sticking, a rope joins its target to the firing ship.
         public bool IsHarpoon { get; }
 
@@ -342,9 +354,12 @@ namespace CombatSimulation.Core
         public bool DamageFalloff { get; }
         public bool HasFalloff { get; }
 
-        public float Falloff(float distance, float targetScale)
+        public float Falloff(float distance, float targetScale) => Falloff(distance, targetScale, Scale);
+
+        // With the bullet's present scale (BulletEntity.Scale).
+        public float Falloff(float distance, float targetScale, float scale)
         {
-            var radius = Scale / 2f;
+            var radius = scale / 2f;
             var value = (radius + targetScale - distance) / radius;
             return value <= 0f ? 0f : value >= 1f ? 1f : value;
         }
@@ -395,7 +410,11 @@ namespace CombatSimulation.Core
         // Legacy MovingBeamController grows the ray until speed x elapsed time reaches the length: the ticks from the
         // spawn tick to the tick the bolt starts to fly. 0 for other bullets.
         public int GrowthTicks(float speedScale) =>
-            IsBeamBolt ? TickTime.AtLeast(BeamLength / (Speed * speedScale)) : 0;
+            HasGrowth ? TickTime.AtLeast(BeamLength / (Speed * speedScale)) : 0;
+
+        // A beam bolt without a speed is a Parametric beam: its path gives its ray from the spawn tick (legacy
+        // BulletFactory adds MovingBeamController only with a speed).
+        public bool HasGrowth => IsBeamBolt && Speed > 0f;
 
         // Legacy BulletStats.Recoil: the impulse on the ship per shot is Recoil x the bullet velocity relative to the
         // ship. It comes from Body.Recoil only, never from the weight.
@@ -475,7 +494,7 @@ namespace CombatSimulation.Core
                 RadialPush * charge, RadialPushWithFalloff * charge, BodyLifetime, Scale * size, AttachedToParent, IsRocket,
                 StickyLifetime, IsMagnetic, HasDirection, BeamLength * size, Piercing, IsAura, Effects.WithCharge(charge), this,
                 charge, FriendlyFire, CircleCenter * size, Wave, IsHarpoon, AddSizeToAimRange, IsZone, PullRadius,
-                PullAcceleration, Momentum * size, MomentumDamageFactor, MomentumDamageType);
+                PullAcceleration, Momentum * size, MomentumDamageFactor, MomentumDamageType, Path);
             scaled.Add(this, result);
             return result;
         }
