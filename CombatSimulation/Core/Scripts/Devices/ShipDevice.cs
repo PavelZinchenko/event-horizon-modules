@@ -72,9 +72,10 @@ namespace CombatSimulation.Core
 
     // Legacy CommonCannon on a FixedPlatform. A shot needs the held bit, the weapon cooldown, the barrel cooldown and
     // the energy cost, in that order; a failed check spends nothing. Legacy MultishotCannon fires its whole magazine in
-    // one shot; legacy MachineGun fires its magazine at the barrel cooldown, and its weapon cooldown starts in the tick
-    // after the last shot. Legacy ManageableCannon holds one bullet until its loss. Legacy ChargeableCannon fires its
-    // charge at the release. Legacy ContinuousCannon holds one bullet and renews its lifetime while the key is held.
+    // one shot; legacy MachineGun fires its magazine at the barrel cooldown, or at the magazine cooldown when it is
+    // longer, and its weapon cooldown starts in the tick after the last shot. Legacy ManageableCannon holds one bullet
+    // until its loss. Legacy ChargeableCannon fires its charge at the release. Legacy ContinuousCannon holds one bullet
+    // and renews its lifetime while the key is held.
     internal sealed class CannonDevice : ShipDevice
     {
         // Legacy TimeFromLastUse starts at 3600 s: the weapon is ready at once.
@@ -94,6 +95,9 @@ namespace CombatSimulation.Core
         // Machine gun: shots of the current magazine.
         public int Shots { get; private set; }
 
+        // Machine gun: the last shot of a magazine, for the magazine cooldown.
+        public long LastMagazineShotTick { get; private set; } = NeverFired;
+
         // Legacy WarpDrive blocks every weapon type except Continuous and RequiredCharging.
         internal override bool IsShotWeapon => Definition.Mode != CannonMode.Charging && Definition.Mode != CannonMode.Continuous;
 
@@ -105,6 +109,7 @@ namespace CombatSimulation.Core
             base.Reset(tick);
             LastShotTick = NeverFired;
             Shots = 0;
+            LastMagazineShotTick = NeverFired;
             _holdsBullet = false;
             _bullet = default;
             _lossTick = NoLoss;
@@ -113,10 +118,12 @@ namespace CombatSimulation.Core
 
         // A confirmed shot at tick T re-syncs the copy's cooldown phase, unless the copy already fired a later
         // predicted shot at or after T + cooldown. A machine gun's cooldown follows its bursts, and a manageable
-        // cannon's the loss of its bullet, not their shots; the barrel record re-syncs a machine gun's shots.
+        // cannon's the loss of its bullet, not their shots; the barrel record and the magazine cooldown re-sync a
+        // machine gun's shots.
         internal void ConfirmShot(long tick)
         {
             _charge?.EndAt(tick);
+            if (Definition.Mode == CannonMode.MachineGun) LastMagazineShotTick = Math.Max(LastMagazineShotTick, tick);
             if (Definition.Mode == CannonMode.MachineGun || Definition.Mode == CannonMode.Manageable ||
                 Definition.Mode == CannonMode.Charging || Definition.Mode == CannonMode.Continuous) return;
             if (LastShotTick < tick + Definition.CooldownTicks) LastShotTick = tick;
@@ -156,7 +163,8 @@ namespace CombatSimulation.Core
         }
 
         // The shortest spacing of two shots of one spawn slot (the copy window of a confirmed shot).
-        internal int ShotSpacingTicks => Definition.Mode == CannonMode.MachineGun ? ShipEntity.BarrelCooldownTicks
+        internal int ShotSpacingTicks => Definition.Mode == CannonMode.MachineGun
+            ? Math.Max(Definition.MagazineCooldownTicks, ShipEntity.BarrelCooldownTicks)
             : Definition.Mode == CannonMode.Charging ? WeaponCharge.ShotSpacingTicks
             : Math.Max(Definition.CooldownTicks, ShipEntity.BarrelCooldownTicks);
 
@@ -196,16 +204,20 @@ namespace CombatSimulation.Core
         }
 
         // Legacy MachineGun.OnUpdatePhysics: CanBeActivated needs the weapon cooldown and energy above the cost; the shot
-        // also needs the barrel. A full magazine refills, and starts the cooldown, in the next update without the key.
+        // also needs the barrel and the magazine cooldown. A full magazine refills, and starts the cooldown, in the next
+        // update without the key.
         private void UpdateMachineGun(DeviceContext context, ShipEntity ship, long tick)
         {
             if (IsControlOn(ship) && Shots < Definition.Magazine && CanStartBurst(ship, tick))
             {
-                if (!ship.IsBarrelReady(Definition.BarrelIndex, tick) || !ship.Energy.TryConsume(Definition.EnergyCost))
+                if (!ship.IsBarrelReady(Definition.BarrelIndex, tick) ||
+                    tick - LastMagazineShotTick < Definition.MagazineCooldownTicks ||
+                    !ship.Energy.TryConsume(Definition.EnergyCost))
                     return;
 
                 IsActive = true;
                 ++Shots;
+                LastMagazineShotTick = tick;
                 Fire(context, ship, tick);
             }
             else if (Shots >= Definition.Magazine)

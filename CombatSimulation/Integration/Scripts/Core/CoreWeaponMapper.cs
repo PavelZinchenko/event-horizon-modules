@@ -88,12 +88,19 @@ namespace Combat.Integration.Core
                     var magazine = mode == CannonMode.MultiShot || mode == CannonMode.MachineGun ? stats.Magazine : 1;
                     if (magazine < 1)
                         return Inert($"weapon class {stats.WeaponClass} without magazine", out inertReason);
+                    // Fire-rate modifiers scale the shots of a magazine too.
+                    var magazineCooldown = mode == CannonMode.MachineGun
+                        ? Cooldown(stats.MagazineFireRate, modifier.FireRateMultiplier.Value)
+                        : 0f;
+                    if (float.IsInfinity(magazineCooldown))
+                        return Inert("fire rate blocked by modifiers", out inertReason);
                     var context = new Context(armorMultiplier, children, spawns);
                     var bullet = MapBullet(ammunition, modifier, effects, 0, context, out inertReason);
                     if (bullet == null)
                         return null;
                     context.Commit();
-                    return new CannonDefinition(barrelIndex, cooldown, energyCost, spread, bullet, mode, magazine);
+                    return new CannonDefinition(barrelIndex, cooldown, energyCost, spread, bullet, mode, magazine,
+                        magazineCooldown);
                 // Legacy ChargeableCannon: a fire rate of 0 or below never charges.
                 case WeaponClass.RequiredCharging when !(cooldown > 0f):
                     return Inert("charging weapon without fire rate", out inertReason);

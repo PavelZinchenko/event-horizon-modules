@@ -21,9 +21,11 @@ namespace CombatSimulation.Core.Tests
             energy: energy, barrels: new[] { new BarrelDefinition(new Vec2(1f, 0f)) },
             devices: new[] { new CannonDefinition(0, 1f / 3f, 0.7f, 50f * Fixtures.Degrees, Fixtures.Bolt, CannonMode.MultiShot, 7) });
 
-        private static ShipDefinition MachineGunShip(int magazine, float cooldown, ResourceDefinition? energy = null) =>
+        private static ShipDefinition MachineGunShip(int magazine, float cooldown, ResourceDefinition? energy = null,
+            float magazineCooldown = 0f) =>
             Fixtures.ShipWith(energy: energy, barrels: new[] { new BarrelDefinition(new Vec2(1f, 0f)) },
-                devices: new[] { new CannonDefinition(0, cooldown, 1f, 0f, Fixtures.Bolt, CannonMode.MachineGun, magazine) });
+                devices: new[] { new CannonDefinition(0, cooldown, 1f, 0f, Fixtures.Bolt, CannonMode.MachineGun, magazine,
+                    magazineCooldown) });
 
         [Test]
         public void AMultiShotFiresItsWholeMagazineInOneTickAndPaysForIt()
@@ -71,6 +73,26 @@ namespace CombatSimulation.Core.Tests
             var ticks = CannonTests.BulletSpawns(driver.StepCollecting(164)).Select(e => e.Tick).ToArray();
             var burst = Enumerable.Range(0, 20).Select(i => 2L + 3 * i);
             Assert.AreEqual(burst.Concat(new long[] { 160, 163 }).ToArray(), ticks);
+        }
+
+        // MagazineFireRate 5 (10 ticks) spaces the shots of a magazine; 100 (1 tick) is below the barrel cooldown, so the
+        // barrel spaces them. The refill one tick after the last shot starts the 50-tick cooldown.
+        [TestCase(0.2f, new long[] { 2, 12, 22, 32, 83, 93 })]
+        [TestCase(0.01f, new long[] { 2, 5, 8, 11, 62, 65 })]
+        public void AMachineGunSpacesTheShotsOfItsMagazineByTheMagazineCooldown(float magazineCooldown, long[] expected)
+        {
+            var driver = CannonTests.Duel(MachineGunShip(4, 1f, magazineCooldown: magazineCooldown));
+            driver.Control(1, systems: 1);
+
+            var ticks = CannonTests.BulletSpawns(driver.StepCollecting(94)).Select(e => e.Tick).Take(6).ToArray();
+            Assert.AreEqual(expected, ticks);
+        }
+
+        [Test]
+        public void OnlyAMachineGunHasAMagazineCooldown()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                new CannonDefinition(0, 1f, 1f, 0f, Fixtures.Bolt, CannonMode.MultiShot, 4, 0.2f));
         }
 
         [Test]

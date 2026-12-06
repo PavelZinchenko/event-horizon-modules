@@ -76,8 +76,8 @@ namespace CombatSimulation.Core
         // Legacy MultishotCannon: Magazine bullets in one shot, each with its own spread, for Magazine x EnergyCost.
         MultiShot,
 
-        // Legacy MachineGun: Magazine shots at the barrel cooldown, then the weapon cooldown. A released key keeps the
-        // count of the magazine.
+        // Legacy MachineGun: Magazine shots at the barrel cooldown, or at the magazine cooldown when it is longer, then the
+        // weapon cooldown. A released key keeps the count of the magazine.
         MachineGun,
 
         // Legacy ManageableCannon: one bullet at a time. Releasing the key detonates it; the barrel and the weapon
@@ -99,15 +99,15 @@ namespace CombatSimulation.Core
     public sealed class CannonDefinition : DeviceDefinition
     {
         public CannonDefinition(int barrelIndex, float cooldown, float energyCost, float spread, BulletDefinition bullet,
-            CannonMode mode = CannonMode.Single, int magazine = 1)
-            : this(barrelIndex, cooldown, energyCost, spread, bullet, mode, magazine, 0f)
+            CannonMode mode = CannonMode.Single, int magazine = 1, float magazineCooldown = 0f)
+            : this(barrelIndex, cooldown, energyCost, spread, bullet, mode, magazine, magazineCooldown, 0f)
         {
             if (mode == CannonMode.Charging)
                 throw new ArgumentOutOfRangeException(nameof(mode), "A charging cannon is built with Charged.");
         }
 
         private CannonDefinition(int barrelIndex, float cooldown, float energyCost, float spread, BulletDefinition bullet,
-            CannonMode mode, int magazine, float chargeTime)
+            CannonMode mode, int magazine, float magazineCooldown, float chargeTime)
         {
             if (barrelIndex < 0)
                 throw new ArgumentOutOfRangeException(nameof(barrelIndex), "Barrel index must not be negative.");
@@ -122,6 +122,11 @@ namespace CombatSimulation.Core
             if (HasMagazine(mode) ? magazine < 1 : magazine != 1)
                 throw new ArgumentOutOfRangeException(nameof(magazine),
                     "A multi-shot or machine gun needs a magazine of at least 1; other cannons have 1.");
+            if (!(magazineCooldown >= 0f) || float.IsInfinity(magazineCooldown))
+                throw new ArgumentOutOfRangeException(nameof(magazineCooldown),
+                    "Magazine cooldown must be finite and not negative.");
+            if (mode != CannonMode.MachineGun && magazineCooldown != 0f)
+                throw new ArgumentOutOfRangeException(nameof(magazineCooldown), "Only a machine gun has a magazine cooldown.");
 
             BarrelIndex = barrelIndex;
             Cooldown = cooldown;
@@ -131,6 +136,8 @@ namespace CombatSimulation.Core
             Mode = mode;
             Magazine = magazine;
             CooldownTicks = TickTime.AtLeast(cooldown);
+            MagazineCooldown = magazineCooldown;
+            MagazineCooldownTicks = TickTime.AtLeast(magazineCooldown);
             ChargeTime = chargeTime;
         }
 
@@ -141,7 +148,7 @@ namespace CombatSimulation.Core
         {
             if (!(chargeTime > 0f) || float.IsInfinity(chargeTime))
                 throw new ArgumentOutOfRangeException(nameof(chargeTime), "Charge time must be finite and positive.");
-            return new CannonDefinition(barrelIndex, 0f, energyCost, spread, bullet, CannonMode.Charging, 1, chargeTime);
+            return new CannonDefinition(barrelIndex, 0f, energyCost, spread, bullet, CannonMode.Charging, 1, 0f, chargeTime);
         }
 
         public int BarrelIndex { get; }
@@ -160,6 +167,12 @@ namespace CombatSimulation.Core
 
         // Bullets per shot (multi-shot) or shots per burst (machine gun); 1 for other cannons.
         public int Magazine { get; }
+
+        // Machine gun: the least seconds between two shots of a burst, 1 / MagazineFireRate; the barrel cooldown still
+        // applies. 0: the barrel cooldown only, and for other cannons.
+        public float MagazineCooldown { get; }
+
+        public int MagazineCooldownTicks { get; }
 
         // A charging cannon: the seconds of a full charge; 0 otherwise. EnergyCost is the energy of a full charge.
         public float ChargeTime { get; }
