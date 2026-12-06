@@ -16,6 +16,8 @@
 <string name="Energy">에너지</string>
 <string name="RepairRate">회복률</string>
 <string name="RechargeRate">충전률</string>
+<string name="ShieldRechargeRate">보호막 재충전 속도</string>
+<string name="EnergyRechargeRate">에너지 재충전 속도</string>
 <string name="Weight">무게</string>
 <string name="RamDamage">접촉 데미지</string>
 <string name="DamageAbsorption">에너지 흡수율</string>

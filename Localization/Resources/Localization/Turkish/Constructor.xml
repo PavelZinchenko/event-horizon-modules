@@ -21,9 +21,10 @@
     <string name="Energy">Enerji</string>
     <string name="Shield">Kalkan</string>
     <string name="ShieldPoints">Kalkan</string>
-    <string name="ShieldRechargeRate">Şarj oranı</string>
+    <string name="ShieldRechargeRate">Kalkan şarj oranı</string>
     <string name="RepairRate">Tamir oranı</string>
     <string name="RechargeRate">Şarj oranı</string>
+    <string name="EnergyRechargeRate">Enerji şarj oranı</string>
     <string name="Weight">Ağırlık</string>
     <string name="RamDamage">Çarpışma Hasarı</string>
     <string name="DamageAbsorption">Enerji Emme</string>

@@ -19,9 +19,10 @@
     <string name="HitPoints">Leben</string>
     <string name="Energy">Energie</string>
     <string name="ShieldPoints">Schildpunkte</string>
-    <string name="ShieldRechargeRate">Aufladerate</string>
+    <string name="ShieldRechargeRate">Schildaufladerate</string>
     <string name="RepairRate">Reperaturrate</string>
     <string name="RechargeRate">Aufladerate</string>
+    <string name="EnergyRechargeRate">Energieaufladerate</string>
     <string name="Weight">Gewicht</string>
     <string name="RamDamage">Rammschaden</string>
     <string name="DamageAbsorption">Schadens Absorption</string>

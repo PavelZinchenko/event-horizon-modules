@@ -21,11 +21,11 @@
     <string name="Energy">Energy</string>
     <string name="Shield">Shield</string>
     <string name="ShieldPoints">Shield Points</string>
-    <string name="ShieldRechargeRate">Recharge rate</string>
+    <string name="ShieldRechargeRate">Shield recharge rate</string>
     <string name="ShieldRechargeCooldown">Shield Recharge cooldown</string>
     <string name="RepairRate">Repair rate</string>
     <string name="RepairCooldown">Repair cooldown</string>
-    <string name="EnergyRechargeRate">Energy Recharge rate</string>
+    <string name="EnergyRechargeRate">Energy recharge rate</string>
     <string name="EnergyRechargeCooldown">Energy Recharge cooldown</string>
     <string name="RechargeRate">Recharge rate</string>
     <string name="RechargeCooldown">Recharge cooldown</string>

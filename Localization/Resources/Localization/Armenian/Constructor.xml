@@ -20,9 +20,10 @@
     <string name="HitPoints">Պաշպանության միավորներ</string>
     <string name="Energy">Էներգիա</string>
     <string name="ShieldPoints">Վահանի միավորներ</string>
-    <string name="ShieldRechargeRate">Վերալիցքավորման արագություն</string>
+    <string name="ShieldRechargeRate">Վահանի վերալիցքավորման արագություն</string>
     <string name="RepairRate">Վերանորոգման արագություն</string>
     <string name="RechargeRate">Վերալիցքավորման արագություն</string>
+    <string name="EnergyRechargeRate">Էներգիայի վերալիցքավորման արագություն</string>
     <string name="Weight">Քաշ</string>
     <string name="RamDamage">Հարվածի վնաս</string>
     <string name="DamageAbsorption">Էներգիայի կլանում</string>

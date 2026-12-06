@@ -20,9 +20,10 @@
     <string name="HitPoints">Punkty życia</string>
     <string name="Energy">Energia</string>
     <string name="ShieldPoints">Punkty tarczy</string>
-    <string name="ShieldRechargeRate">Szybkość ładowania</string>
+    <string name="ShieldRechargeRate">Szybkość ładowania tarczy</string>
     <string name="RepairRate">Szybkość napraw</string>
     <string name="RechargeRate">Szybkość ładowania</string>
+    <string name="EnergyRechargeRate">Szybkość ładowania energii</string>
     <string name="Weight">Waga</string>
     <string name="RamDamage">Obrażenia od taranowania</string>
     <string name="DamageAbsorption">Tłumienie obrażeń</string>
