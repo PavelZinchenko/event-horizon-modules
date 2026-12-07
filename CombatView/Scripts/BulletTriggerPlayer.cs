@@ -77,7 +77,7 @@ namespace CombatView
 
         // Legacy BulletCollisionBehaviour: the collision actions of one hit by this bullet. A contact is new unless the
         // bullet hit the same target in the previous tick. Effects drift with the target; Hit effects are as large as
-        // Size x the bullet's world scale, static ones as Size x BodySize.
+        // Size (OncePerCollision: Size x the bullet's world scale), static ones as Size x BodySize.
         public void Hit(long tick, EntityId target, Vec2 point, Vector2 targetVelocity, in BulletPose pose)
         {
             var isNew = !_targetTicks.TryGetValue(target, out var last) || last < tick - 1;
@@ -271,7 +271,8 @@ namespace CombatView
             else
                 _effects.MoveTo(effect, point);
 
-            effect.Size = trigger.Size * worldScale;
+            // Legacy ShowMultipleHitEffectsAction scales by the bullet's world scale; ShowHitEffectAction does not.
+            effect.Size = trigger.OncePerCollision ? trigger.Size * worldScale : trigger.Size;
             effect.Run(trigger.Lifetime, velocity, 0f);
         }
 

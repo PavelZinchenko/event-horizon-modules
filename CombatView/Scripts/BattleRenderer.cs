@@ -603,6 +603,9 @@ namespace CombatView
                     (ship.Status & ShipStatusFlags.Faded) != 0, ship.Position, ship.Angle * Mathf.Rad2Deg);
                 view.Effects?.Capture(ship.Throttle, ship.Shield.Exists ? ship.Shield.Value / ship.Shield.Max : 0f,
                     ship.IsRetreating);
+                // Legacy ShipStats.UpdatePhysics: once per step, the rate of the damage events. Once per frame, a frame
+                // without a step ended each sum, and continuous damage showed every 0.2 s.
+                view.DamageText?.Update(Battle.TickDuration);
                 // Legacy WarpDrive: Opacity 0.1 while the warp runs. Legacy Detonator: the colour moves to the device
                 // colour during the lock. Legacy StealthDevice: 40% for the viewer's side, 5% for the others; Render
                 // moves the opacity there. Legacy Ghost and Fortification multiply the colour by the device colour with
@@ -916,7 +919,6 @@ namespace CombatView
                 var color = ship.Color;
                 color.a *= ship.StealthOpacity;
                 ship.Effects?.Update(deltaTime, color, ship.Opacity * ship.StealthOpacity);
-                ship.DamageText?.Update(deltaTime);
                 if (ship.View)
                     ship.View.UpdateView(deltaTime);
             }
