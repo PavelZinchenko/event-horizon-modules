@@ -62,7 +62,8 @@ objects are hashed once; a cycle counts as a marker. A graph deeper than 64 thro
 ## Session thread
 
 `SessionThread` (Runtime) runs one `NetworkSession` and its transport on a worker thread, so
-Unity frames do not pace the ticks. Single-player battles keep the main-thread `BattleRunner`.
+Unity frames do not pace the ticks. Single-player battles step in Unity's frame, on the main thread or on a worker
+that Unity frames pace ([Battle worker](unity_integration.md#battle-worker)).
 
 1. Create it with `SessionThread(session, transport, clock)` after `CreateSession`. The transport is an `IPumpedTransport`
    (Network): `Update` receives, `Flush` sends. `clock` returns monotonic seconds from the source the handshake used.

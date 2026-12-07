@@ -26,9 +26,9 @@ namespace Combat.Integration.Core
     // Both games share it. Four seams carry the game's own types: the mapper's looks (ICoreLookSource), the player
     // pilots (IPlayerPilots), the snapshots (IBattleSource) and the camera rule (ICameraFraming). Main keeps the planet
     // and the effect preview, through RenderMode and DisposeMode.
-    // A local battle (LocalBattleSource) steps here, and the BattleRunner is the authority: commands go to it, and the
-    // projection only copies its snapshots. A remote battle (Main's online duel) hands over the copies of another thread
-    // through the same handling, oldest first.
+    // A local battle (LocalBattleSource) steps here or on its worker, and the BattleRunner is the authority: commands go
+    // to it, and the projection only copies its snapshots. A remote battle (Main's online duel) hands over the copies of
+    // another thread through the same handling, oldest first.
     public abstract class CoreBattleHost : IShipViews, IShipControlSource, ITickable, IDisposable, IBattleSink
     {
         // exit: fired once, when the exit delay after the result runs out.
@@ -191,7 +191,9 @@ namespace Combat.Integration.Core
         public void Dispose()
         {
             _playerInputSignal.Event -= OnPlayerInput;
-            // A remote source belongs to the state that started it, which stops it.
+            // A local source belongs to the host, and its worker stops here. A remote source belongs to the state that
+            // started it, which stops it.
+            (_source as LocalBattleSource)?.Dispose();
             _source = null;
             DisposeMode();
             Renderer?.Dispose();
@@ -221,7 +223,7 @@ namespace Combat.Integration.Core
         protected abstract EntityId CameraTarget { get; }
         protected abstract bool CameraCentersPlayer { get; }
 
-        // Before each local step while the battle runs: the mode's own commands.
+        // Before each local step while the battle runs: the mode's own commands. With a worker it runs there.
         protected virtual void BeforeStep() { }
 
         // Each tick's snapshot, before its events.
@@ -291,6 +293,14 @@ namespace Combat.Integration.Core
 
         // One local tick out of the frame loop (a surrender's result in the same frame). Nothing with a remote source.
         protected void Step() => (_source as LocalBattleSource)?.Step(this, _playerInput);
+
+        // Main thread: waits for the local battle's worker, so the mode can be read. Nothing without one.
+        protected void JoinBattle() => (_source as LocalBattleSource)?.Join();
+
+        // A callback of the local step that needs the main thread (the mapper). On the worker it waits for the main
+        // thread; elsewhere it runs at once.
+        protected T OnMainThread<T>(Func<T> call) =>
+            _source is LocalBattleSource local ? local.OnMainThread(call) : call();
 
         // The console lists the inert devices once per battle, by mapped ship or drone.
         protected void LogInertDevices(ICoreLookSource mapper)
@@ -679,7 +689,8 @@ namespace Combat.Integration.Core
         // holds until the end of the frame's steps.
         private void OnPlayerInput() => _playerInput = true;
 
-        // ShowMessage: called inside the step, while the pilots think. Local only.
+        // ShowMessage: called inside the step, while the pilots think, on the local battle's thread. Local only: the
+        // worker adds while the main thread does not read, and the next handled snapshot shows them.
         protected void OnBroadcast(CoreEntityId ship, string text, ColorData color) =>
             _broadcasts.Add(new Broadcast(ship, text, color));
 

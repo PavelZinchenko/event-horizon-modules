@@ -5,8 +5,8 @@ using CoreEntityId = CombatSimulation.Core.EntityId;
 
 namespace Combat.Integration.Core
 {
-    // Where CoreBattleHost's snapshots come from: a BattleRunner on the main thread (LocalBattleSource), or a session
-    // on another thread (CoreDuelSource).
+    // Where CoreBattleHost's snapshots come from: a BattleRunner on the main thread or on its worker
+    // (LocalBattleSource), or a session on another thread (CoreDuelSource).
     public interface IBattleSource
     {
         int LocalSide { get; }
@@ -38,7 +38,8 @@ namespace Combat.Integration.Core
     // CoreBattleHost's side of IBattleSource.Run.
     public interface IBattleSink
     {
-        // Before each local step while the battle runs: the mode's own commands.
+        // Before each local step while the battle runs: the mode's own commands. On the worker of a LocalBattleSource
+        // that has one.
         void BeforeStep();
 
         // One tick's snapshot.
