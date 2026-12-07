@@ -20,6 +20,9 @@ namespace Combat.Integration.Core
     // battle at the same time: the worker steps only between Post and Join, and Join runs at the start of EarlyUpdate,
     // before any script of the frame. Runner joins too, so a command or a read from the main thread waits for the
     // worker. The modes and the pilots run on the worker; a callback that needs Unity goes through OnMainThread.
+    // With the worker, the pilots with a delay of two or more ticks think on a pilot thread too, from the end of a step
+    // until the next step ends (BattleRunner.UsePilotWorker). The main thread may run meanwhile, so a pilot touches
+    // nothing of the main thread: its side tables are resolved on the worker first, and its broadcasts sit behind a lock.
     public sealed class LocalBattleSource : IBattleSource, IDisposable
     {
         // WebGL has no threads (legacy AiManager runs its controllers on the main thread there too).
@@ -35,9 +38,13 @@ namespace Combat.Integration.Core
             _runner = runner;
             _trees = trees;
             LocalSide = localSide;
+            _runner.BeforePilots = BeforePilots;
             if (!worker || !WorkerSupported)
                 return;
 
+            _pilotThread = new PilotThread(() => UnityEngine.Profiling.Profiler.BeginThreadProfiling("Combat", "Pilots"),
+                UnityEngine.Profiling.Profiler.EndThreadProfiling);
+            _runner.UsePilotWorker(_pilotThread);
             _thread = new Thread(Work) { IsBackground = true, Name = "Combat battle", Priority = System.Threading.ThreadPriority.AboveNormal };
             _thread.Start();
             BattleWorkerLoop.Add(this);
@@ -183,7 +190,7 @@ namespace Combat.Integration.Core
 
         public void TakeBroadcasts(long tick, Action<CoreEntityId, string, ColorData> show) { }
 
-        // Stops the worker after its ticks; their copies are dropped.
+        // Stops the worker after its ticks, then the pilot thread after its job; their copies and frames are dropped.
         public void Dispose()
         {
             if (_thread == null || _disposed)
@@ -198,6 +205,7 @@ namespace Combat.Integration.Core
                 Monitor.PulseAll(_lock);
             }
             _thread.Join();
+            _pilotThread.Dispose();
         }
 
         // Start of PostLateUpdate: the worker steps the ticks that Run counted in this frame.
@@ -263,9 +271,18 @@ namespace Combat.Integration.Core
         {
             if (!_runner.IsCompleted)
                 sink.BeforeStep();
-            if (playerInput)
-                _trees.OnPlayerInput(_runner.Tick);
+            _stepInput = playerInput;
             _runner.Step();
+        }
+
+        // Inside the step, while no pilot thinks: the player input of the step's frame, and the side tables for the
+        // pilot thread.
+        private void BeforePilots(BattleSnapshot snapshot)
+        {
+            if (_stepInput)
+                _trees.OnPlayerInput(snapshot.Tick);
+            if (_pilotThread != null)
+                _trees.ResolveTables(snapshot);
         }
 
         // Main thread, the worker idle: hands the copies to the sink, oldest first. False when the sink disposed this
@@ -346,11 +363,14 @@ namespace Combat.Integration.Core
         private readonly BattleRunner _runner;
         private readonly BehaviorTreeFactory _trees;
         private float _accumulator;
+        // The thread that steps: the player input of its step.
+        private bool _stepInput;
 
         // The worker. Main thread only: the frame's steps and input until Post, the place of the stepped and the shown
         // ticks, and the disposal. The worker touches the battle, _sink, the posted values, the copies and the pool only
         // while _busy; the main thread touches them only while it is not.
         private readonly Thread _thread;
+        private readonly PilotThread _pilotThread;
         private readonly object _lock = new object();
         private readonly Queue<BattleSnapshot> _published = new Queue<BattleSnapshot>();
         private readonly Stack<BattleSnapshot> _pool = new Stack<BattleSnapshot>();

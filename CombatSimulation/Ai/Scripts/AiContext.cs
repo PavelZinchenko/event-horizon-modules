@@ -239,11 +239,11 @@ namespace CombatSimulation.Ai
         {
             if (ship.Id == _ship.Id) return Profile;
             if (ship.IsDecoy) return AiShipProfile.Decoy;
-            return _battle.Profiles?.Invoke(ship.Definition) ?? throw new InvalidOperationException($"No AI profile for ship {ship.Id}");
+            return _battle.ProfileOf(ship.Definition) ?? throw new InvalidOperationException($"No AI profile for ship {ship.Id}");
         }
 
         // Legacy Body.Scale of a bullet.
-        public float ScaleOf(in BulletState bullet) => _battle.BulletScales?.Invoke(bullet.Definition) ??
+        public float ScaleOf(in BulletState bullet) => _battle.ScaleOf(bullet.Definition) ??
             throw new InvalidOperationException($"No AI scale for bullet {bullet.Id}");
 
         // Shortest offset across the torus. Legacy subtracts positions; on the torus the nearest image counts.
@@ -408,7 +408,8 @@ namespace CombatSimulation.Ai
     }
 
     // What the tree pilots of one battle share: the arena, the side tables of ships and bullets, and the pilot count
-    // for the legacy threat cut-off.
+    // for the legacy threat cut-off. The pilots keep the side tables they read: the lookups may read tables that the
+    // main thread changes, so a pilot thread must find every value here (Resolve).
     internal sealed class AiBattle
     {
         // Legacy AiManager._maxControllersBeforeOptimization.
@@ -418,15 +419,53 @@ namespace CombatSimulation.Ai
             Action<EntityId, string, ColorData> broadcast = null)
         {
             Arena = arena;
-            Profiles = profiles;
-            BulletScales = bulletScales;
+            _profileSource = profiles;
+            _scaleSource = bulletScales;
             Broadcast = broadcast;
         }
 
         public Torus Arena { get; }
-        public Func<ShipDefinition, AiShipProfile> Profiles { get; }
-        public Func<BulletDefinition, float> BulletScales { get; }
         public Action<EntityId, string, ColorData> Broadcast { get; }
+
+        // Null without the lookup or its value.
+        public AiShipProfile ProfileOf(ShipDefinition definition)
+        {
+            if (_profileSource == null) return null;
+            if (_profiles.TryGetValue(definition, out var profile)) return profile;
+            profile = _profileSource(definition);
+            _profiles.Add(definition, profile);
+            return profile;
+        }
+
+        // Null without the lookup.
+        public float? ScaleOf(BulletDefinition definition)
+        {
+            if (_scaleSource == null) return null;
+            if (_scales.TryGetValue(definition, out var scale)) return scale;
+            scale = _scaleSource(definition);
+            _scales.Add(definition, scale);
+            return scale;
+        }
+
+        // Keeps the side tables of every ship and bullet of the snapshot, on the thread that may call the lookups.
+        public void Resolve(BattleSnapshot snapshot)
+        {
+            ShipDefinition lastShip = null;
+            foreach (var ship in snapshot.Ships)
+            {
+                if (ship.IsDecoy || ship.Definition == lastShip) continue;
+                lastShip = ship.Definition;
+                ProfileOf(lastShip);
+            }
+
+            BulletDefinition lastBullet = null;
+            foreach (var bullet in snapshot.Bullets)
+            {
+                if (bullet.Definition == null || bullet.Definition == lastBullet) continue;
+                lastBullet = bullet.Definition;
+                ScaleOf(lastBullet);
+            }
+        }
 
         // Legacy AiManager starts the clock at zero with the battle; tick 0 stands for the start.
         public void OnPlayerInput(long tick)
@@ -455,6 +494,10 @@ namespace CombatSimulation.Ai
             return _threatsDisabled;
         }
 
+        private readonly Func<ShipDefinition, AiShipProfile> _profileSource;
+        private readonly Func<BulletDefinition, float> _scaleSource;
+        private readonly Dictionary<ShipDefinition, AiShipProfile> _profiles = new Dictionary<ShipDefinition, AiShipProfile>();
+        private readonly Dictionary<BulletDefinition, float> _scales = new Dictionary<BulletDefinition, float>();
         private readonly List<EntityId> _pilots = new List<EntityId>();
         private long _lastPlayerInputTick;
         private long _countTick = long.MinValue;

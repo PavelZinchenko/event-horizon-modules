@@ -76,6 +76,14 @@ namespace CombatSimulation.Runtime
         public int OffsetOf(EntityId id) => (int)(id.Value % (ulong)Period);
     }
 
+    // Runs BattleRunner's pilot job on another thread (pipelined mode). Start is called only while no job runs; Wait
+    // blocks until the started job has ended and rethrows its exception.
+    public interface IPilotWorker
+    {
+        void Start(Action job);
+        void Wait();
+    }
+
     // Called once per spawned ship. Null: the ship has no pilot.
     public interface IPilotProvider
     {

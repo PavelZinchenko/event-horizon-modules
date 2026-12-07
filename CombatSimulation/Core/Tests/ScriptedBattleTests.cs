@@ -39,6 +39,18 @@ namespace CombatSimulation.Core.Tests
             AssertSameLog(ScriptedBattle.RunToResult(setup), battle, "explicit all-local");
         }
 
+        // The ship and drone pilots think on the pilot thread while the next tick steps; their frames apply at the same
+        // ticks, so the log is the same.
+        [Test]
+        public void PipelinedPilotsGiveTheSameLog()
+        {
+            var setup = ScriptedBattle.Setup();
+            using var worker = new CombatSimulation.Runtime.PilotThread();
+            var battle = new ScriptedBattle(setup, record: true, retreat: true, pilotWorker: worker);
+            while (!battle.IsCompleted && battle.Runner.Tick < ScriptedBattle.MaxTicks) battle.Step();
+            AssertSameLog(ScriptedBattle.RunToResult(setup), battle, "pipelined");
+        }
+
         [Test]
         public void TwoFleetsWithReservesFightToAResult()
         {

@@ -689,21 +689,32 @@ namespace Combat.Integration.Core
         // holds until the end of the frame's steps.
         private void OnPlayerInput() => _playerInput = true;
 
-        // ShowMessage: called inside the step, while the pilots think, on the local battle's thread. Local only: the
-        // worker adds while the main thread does not read, and the next handled snapshot shows them.
-        protected void OnBroadcast(CoreEntityId ship, string text, ColorData color) =>
-            _broadcasts.Add(new Broadcast(ship, text, color));
+        // ShowMessage: called while the pilots think, on the local battle's worker or pilot thread. The pilot thread
+        // runs beside the main thread, so the list sits behind a lock; the next handled snapshot shows them.
+        protected void OnBroadcast(CoreEntityId ship, string text, ColorData color)
+        {
+            lock (_broadcasts)
+                _broadcasts.Add(new Broadcast(ship, text, color));
+        }
 
         // Legacy RadioTransmitter: the localized text at the ship, drifting with it. Legacy NodeBuilder localizes at
         // build time; the text is the same.
         private void ShowBroadcasts(BattleSnapshot snapshot)
         {
             _source?.TakeBroadcasts(snapshot.Tick, OnBroadcast);
-            foreach (var item in _broadcasts)
+            lock (_broadcasts)
+            {
+                if (_broadcasts.Count == 0)
+                    return;
+                _shownBroadcasts.AddRange(_broadcasts);
+                _broadcasts.Clear();
+            }
+
+            foreach (var item in _shownBroadcasts)
                 if (snapshot.TryGetShip(item.Ship, out var state))
                     Renderer.AddText(_localization.Localize(item.Text), item.Color.ToUnity(), state.Position, state.LinearVelocity);
 
-            _broadcasts.Clear();
+            _shownBroadcasts.Clear();
         }
 
         private readonly struct Broadcast
@@ -747,6 +758,7 @@ namespace Combat.Integration.Core
         private long _lastTick = -1;
         private IPlayerPilots _pilots;
         private readonly List<Broadcast> _broadcasts = new List<Broadcast>();
+        private readonly List<Broadcast> _shownBroadcasts = new List<Broadcast>();
         private bool _playerInput;
         private ICoreLookSource _mapper;
         private ICameraFraming _framing;

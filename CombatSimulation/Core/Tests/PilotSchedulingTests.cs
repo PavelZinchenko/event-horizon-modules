@@ -108,6 +108,49 @@ namespace CombatSimulation.Core.Tests
             foreach (var tick in thinks) Assert.AreEqual(offset, tick % 2);
         }
 
+        // Pipelined mode: a frame of a delay-two pilot is submitted one step later, a delay-one pilot thinks on the
+        // stepping thread; every frame still applies at its tick.
+        [Test]
+        public void PipelinedFramesApplyAtTheLockedTicks()
+        {
+            foreach (var schedule in new[] { PilotSchedule.Ship, PilotSchedule.Drone, PilotSchedule.PlayerShip })
+            {
+                var locked = new Provider { Schedule = schedule };
+                var pipelined = new Provider { Schedule = schedule };
+                var lockedRunner = Start(locked);
+                var pipelinedRunner = Start(pipelined);
+                using var worker = new PilotThread();
+                pipelinedRunner.UsePilotWorker(worker);
+
+                for (var tick = 0; tick < 40; ++tick)
+                {
+                    lockedRunner.Step();
+                    pipelinedRunner.Step();
+                    Assert.AreEqual(ThrottleOf(lockedRunner, 0), ThrottleOf(pipelinedRunner, 0),
+                        $"Delay {schedule.Delay}, period {schedule.Period}, tick {tick}");
+                }
+
+                worker.Wait();
+                CollectionAssert.AreEqual(locked.Pilots[0].ThinkTicks, pipelined.Pilots[0].ThinkTicks);
+            }
+        }
+
+        [Test]
+        public void PipelinedJobErrorReachesTheNextStep()
+        {
+            var provider = new Provider();
+            var runner = Start(provider);
+            using var worker = new PilotThread();
+            runner.UsePilotWorker(worker);
+            runner.Step();
+            // The job of tick 0 ends before the pilot changes.
+            worker.Wait();
+            provider.Pilots[0].Decide = tick => throw new InvalidOperationException("pilot");
+
+            runner.Step();
+            Assert.Throws<InvalidOperationException>(() => runner.Step());
+        }
+
         [Test]
         public void OffsetsSpreadPilotsOverThePeriod()
         {

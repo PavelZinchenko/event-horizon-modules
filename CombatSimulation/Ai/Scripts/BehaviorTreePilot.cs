@@ -62,7 +62,7 @@ namespace CombatSimulation.Ai
     // Builds the tree pilots of one battle; they share its message hub, the arena and the side tables: profiles returns
     // the AI facts of every ship by its definition, bulletScales the legacy body scale of every bullet definition.
     // broadcast shows a ShowMessage text (ship, database text key, colour); it runs inside Think, on the thread that
-    // steps the battle.
+    // thinks.
     public sealed class BehaviorTreeFactory
     {
         public BehaviorTreeFactory(ulong matchSeed, Torus arena, Func<ShipDefinition, AiShipProfile> profiles,
@@ -76,6 +76,10 @@ namespace CombatSimulation.Ai
         // Legacy PlayerInputSignal: the player steered, thrust or fired in the snapshot of this tick. Every tree of the
         // battle reads one clock (IsNotControledByPlayer), as legacy AiManager does.
         public void OnPlayerInput(long tick) => _battle.OnPlayerInput(tick);
+
+        // Pipelined mode (BattleRunner.UsePilotWorker), on the stepping thread before the pilots think: the side
+        // tables of the snapshot's ships and bullets, so the pilot thread never calls the lookups.
+        public void ResolveTables(BattleSnapshot snapshot) => _battle.Resolve(snapshot);
 
         // A null model gives a pilot whose root is Failure: the ship idles.
         public BehaviorTreePilot Create(BehaviorTreeModel model, AiShipProfile profile, AiSettings settings,

@@ -241,9 +241,12 @@ namespace CombatSimulation.Core.Tests
         // Record: keep the event log, counts and snapshot sizes. It allocates, so allocation tests turn it off.
         // Full digest: also status, device states and tail segments; the first baseline hash omits them.
         // Barrel digest: also barrel angles and targets; the older baselines omit them.
-        public ScriptedBattle(BattleSetup setup, bool record, bool retreat, bool fullDigest = false, bool barrelDigest = false)
+        // pilotWorker: pipelined mode.
+        public ScriptedBattle(BattleSetup setup, bool record, bool retreat, bool fullDigest = false, bool barrelDigest = false,
+            IPilotWorker pilotWorker = null)
         {
             Runner = new BattleRunner(setup, new PilotProvider());
+            if (pilotWorker != null) Runner.UsePilotWorker(pilotWorker);
             _maxActive = ((RosterRules)setup.Rules).MaxActiveShipsPerSide;
             _record = record;
             _retreat = retreat;
