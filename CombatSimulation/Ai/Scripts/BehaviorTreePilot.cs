@@ -32,8 +32,12 @@ namespace CombatSimulation.Ai
 
         public bool Think(BattleSnapshot snapshot, in ShipState self, out PilotControls controls)
         {
+            ContextMarker.Begin();
             Context.Update(snapshot, self);
+            ContextMarker.End();
+            TreeMarker.Begin();
             var result = _root.Evaluate(Context) != NodeState.Failure;
+            TreeMarker.End();
             if (!result) Context.Controls.Reset();
 
             var commands = Context.Controls.HasCommands;
@@ -45,6 +49,11 @@ namespace CombatSimulation.Ai
             _lastResult = result;
             return submit;
         }
+
+        private static readonly GameDiagnostics.ProfilerMarker ContextMarker =
+            new GameDiagnostics.ProfilerMarker("BehaviorTreePilot.Context");
+        private static readonly GameDiagnostics.ProfilerMarker TreeMarker =
+            new GameDiagnostics.ProfilerMarker("BehaviorTreePilot.Tree");
 
         private readonly INode _root;
         private bool _lastResult;

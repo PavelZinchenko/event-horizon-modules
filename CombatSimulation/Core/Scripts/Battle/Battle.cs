@@ -154,29 +154,61 @@ namespace CombatSimulation.Core
             if (Tick == long.MaxValue)
                 throw new InvalidOperationException("Battle tick counter exhausted.");
 
+            NetworkMarker.Begin();
             _network?.ApplyRemoteOperations();
             _network?.ApplyCorrections();
+            NetworkMarker.End();
+            CommandsMarker.Begin();
             ApplyCommands();
+            CommandsMarker.End();
+            SystemsMarker.Begin();
             UpdateSystems();
             EvaluateModifiers();
+            SystemsMarker.End();
+            MotionMarker.Begin();
             UpdateMotion();
             ApplySpawnRequests();
+            MotionMarker.End();
+            QueriesMarker.Begin();
             _contacts.RunQueries();
             ObserveProjectiles();
+            QueriesMarker.End();
+            PhysicsMarker.Begin();
             StepPhysics();
+            PhysicsMarker.End();
+            ContactsMarker.Begin();
             _contacts.Collect();
             _contacts.Resolve();
             _world.Pickups.Collect();
+            ContactsMarker.End();
+            DamageMarker.Begin();
             _network?.AccumulateRemoteDamage();
             _world.RepairBots.ApplyDamage();
             _world.SatelliteStore.ApplyDamage();
             _world.Asteroids.ApplyDamage();
             _damage.Apply();
             _damage.MarkDeaths();
+            DamageMarker.End();
+            StructureMarker.Begin();
             ApplyStructureChanges();
             UpdateBattleFlow();
+            StructureMarker.End();
+            PublishMarker.Begin();
             Publish();
+            PublishMarker.End();
         }
+
+        // The stages of Step for the profiler.
+        private static readonly ProfilerMarker NetworkMarker = new ProfilerMarker("Battle.Network");
+        private static readonly ProfilerMarker CommandsMarker = new ProfilerMarker("Battle.Commands");
+        private static readonly ProfilerMarker SystemsMarker = new ProfilerMarker("Battle.Systems");
+        private static readonly ProfilerMarker MotionMarker = new ProfilerMarker("Battle.Motion");
+        private static readonly ProfilerMarker QueriesMarker = new ProfilerMarker("Battle.Queries");
+        private static readonly ProfilerMarker PhysicsMarker = new ProfilerMarker("Battle.Physics");
+        private static readonly ProfilerMarker ContactsMarker = new ProfilerMarker("Battle.Contacts");
+        private static readonly ProfilerMarker DamageMarker = new ProfilerMarker("Battle.Damage");
+        private static readonly ProfilerMarker StructureMarker = new ProfilerMarker("Battle.Structure");
+        private static readonly ProfilerMarker PublishMarker = new ProfilerMarker("Battle.Publish");
 
         internal TargetGrid Targets => _targets;
 

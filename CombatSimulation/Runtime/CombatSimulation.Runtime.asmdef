@@ -4,7 +4,8 @@
     "references": [
         "CombatSimulation.Core",
         "CombatSimulation.Physics",
-        "CombatSimulation.Network"
+        "CombatSimulation.Network",
+        "Diagnostics"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

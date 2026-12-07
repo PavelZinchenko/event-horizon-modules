@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CombatSimulation.Core;
+using GameDiagnostics;
 
 namespace CombatSimulation.Runtime
 {
@@ -70,13 +71,22 @@ namespace CombatSimulation.Runtime
 
         public void Step()
         {
+            StepMarker.Begin();
             _battle.Step();
+            StepMarker.End();
 
             var snapshot = _battle.Snapshot;
             UpdateRegistrations(snapshot);
             // With ContinueAfterResult the pilots keep thinking after the result.
             if (_battle.IsStopped) return;
 
+            PilotsMarker.Begin();
+            RunPilots(snapshot);
+            PilotsMarker.End();
+        }
+
+        private void RunPilots(BattleSnapshot snapshot)
+        {
             for (var i = 0; i < _pilots.Count; ++i)
             {
                 var registration = _pilots[i];
@@ -130,6 +140,9 @@ namespace CombatSimulation.Runtime
                 }
             }
         }
+
+        private static readonly ProfilerMarker StepMarker = new ProfilerMarker("BattleRunner.Step");
+        private static readonly ProfilerMarker PilotsMarker = new ProfilerMarker("BattleRunner.Pilots");
 
         private readonly Battle _battle;
         private readonly IPilotProvider _provider;

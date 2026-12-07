@@ -82,23 +82,23 @@ namespace CombatSimulation.Ai
         protected override bool IgnoreDrones => true;
 
         protected override bool IsValidEnemy(EntityId id, AiContext context) =>
-            context.TryGetShip(id, out var target) && id != context.Ship.Id && !target.IsDrone && !target.IsDecoy &&
-            !context.IsEnemy(target) && target.Armor.Value / target.Armor.Max <= 0.99f && IsInRange(target, context);
+            context.TryGetShip(id, out var target) && IsDamagedAlly(target, context, Origin(context));
 
-        protected override bool IsInRange(in ShipState target, AiContext context)
-        {
-            var origin = context.TryGetShip(context.Mothership, out var mothership) ? mothership : context.Ship;
-            return context.Distance(origin, target) <= context.Profile.AttackRangeMax + _distance;
-        }
+        protected override bool IsInRange(in ShipState target, AiContext context) =>
+            IsInRange(target, context, Origin(context));
 
+        // The search checks each ship of the snapshot as it is and finds the origin once: a lookup by ID scans the
+        // snapshot, so one per ship made the search quadratic in the ship count.
         protected override EntityId FindNewEnemy(AiContext context)
         {
+            using var profiling = AiMarkers.FindAlly.Auto();
+            var origin = Origin(context);
             var nearest = default(EntityId);
             var distance = float.MaxValue;
             foreach (ref readonly var ship in context.Snapshot.Ships)
             {
                 // Legacy search skips the mothership; other nodes can still select it for repair.
-                if (ship.Id == context.Mothership || !IsValidEnemy(ship.Id, context)) continue;
+                if (ship.Id == context.Mothership || !IsDamagedAlly(ship, context, origin)) continue;
                 var next = context.Delta(context.Ship.Position, ship.Position).LengthSquared;
                 if (next > distance) continue;
                 nearest = ship.Id;
@@ -106,6 +106,17 @@ namespace CombatSimulation.Ai
             }
             return nearest;
         }
+
+        private bool IsDamagedAlly(in ShipState target, AiContext context, in ShipState origin) =>
+            target.Id != context.Ship.Id && !target.IsDrone && !target.IsDecoy && !context.IsEnemy(target) &&
+            target.Armor.Value / target.Armor.Max <= 0.99f && IsInRange(target, context, origin);
+
+        private bool IsInRange(in ShipState target, AiContext context, in ShipState origin) =>
+            context.Distance(origin, target) <= context.Profile.AttackRangeMax + _distance;
+
+        // The mothership, else the own ship.
+        private static ShipState Origin(AiContext context) =>
+            context.TryGetShip(context.Mothership, out var mothership) ? mothership : context.Ship;
 
         private readonly float _distance;
     }
@@ -403,8 +414,8 @@ namespace CombatSimulation.Ai
 
         private static bool HasEnergyShield(AiShipProfile profile)
         {
-            foreach (var device in profile.Devices)
-                if (device.DeviceClass == DeviceClass.EnergyShield) return true;
+            for (var i = 0; i < profile.Devices.Count; ++i)
+                if (profile.Devices[i].DeviceClass == DeviceClass.EnergyShield) return true;
             return false;
         }
 
@@ -512,12 +523,14 @@ namespace CombatSimulation.Ai
 
             _lastSearchTime = context.Time;
             _starbase = default;
+            AiMarkers.FindStarbase.Begin();
             foreach (ref readonly var ship in context.Snapshot.Ships)
             {
-                if (!IsStarbase(context, ship.Id)) continue;
+                if (!IsStarbase(context, ship)) continue;
                 _starbase = ship.Id;
                 break;
             }
+            AiMarkers.FindStarbase.End();
 
             if (_starbase.IsNull)
                 return NodeState.Failure;
@@ -527,8 +540,11 @@ namespace CombatSimulation.Ai
         }
 
         private bool IsStarbase(AiContext context, EntityId id) =>
-            context.TryGetShip(id, out var ship) && context.ProfileOf(ship).SizeClass == SizeClass.Starbase &&
-            _ally != context.IsEnemy(ship);
+            context.TryGetShip(id, out var ship) && IsStarbase(context, ship);
+
+        // The search checks each ship as it is: a lookup by ID per ship would scan the snapshot again.
+        private bool IsStarbase(AiContext context, in ShipState ship) =>
+            context.ProfileOf(ship).SizeClass == SizeClass.Starbase && _ally != context.IsEnemy(ship);
 
         private readonly bool _ally;
         private float _lastSearchTime = -Cooldown;
@@ -620,6 +636,7 @@ namespace CombatSimulation.Ai
         // no position for it, so the search then measures from the own ship.
         public static EntityId Find(AiContext context, EntityId whereToLook, in EnemyOptions options)
         {
+            using var profiling = AiMarkers.FindEnemy.Auto();
             var self = context.Ship;
             var selfScale = context.Profile.ModelScale;
             var origin = context.TryGetShip(whereToLook, out var look) ? look.Position : self.Position;
@@ -718,6 +735,7 @@ namespace CombatSimulation.Ai
         // squared distance, chosen by legacy's partial selection, whose order the attack nodes keep.
         public static void UpdateEnemies(AiContext context, List<EntityId> enemies, List<float> distances)
         {
+            using var profiling = AiMarkers.TargetList.Auto();
             enemies.Clear();
             distances.Clear();
             var self = context.Ship;
@@ -756,6 +774,7 @@ namespace CombatSimulation.Ai
         // scale is its size.
         public static float UpdateThreats(AiContext context, List<EntityId> threats)
         {
+            using var profiling = AiMarkers.ThreatList.Auto();
             threats.Clear();
             var timeToHit = NoThreatTime;
 

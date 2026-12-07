@@ -65,8 +65,8 @@ namespace CombatSimulation.Ai
                 return NodeState.Failure;
 
             if (context.TryGetShip(context.TargetShip, out var target) && !context.IsEnemy(target))
-                foreach (var weapon in context.SelectedWeapons.List)
-                    context.Controls.SetTurretTarget(target.Id, weapon.DeviceIndex);
+                for (var i = 0; i < context.SelectedWeapons.List.Count; ++i)
+                    context.Controls.SetTurretTarget(target.Id, context.SelectedWeapons.List[i].DeviceIndex);
 
             var result = _allowRotation
                 ? AimAndAttack.AttackWithAllWeapons(context, context.TargetShip, context.SelectedWeapons)
@@ -366,8 +366,9 @@ namespace CombatSimulation.Ai
         public NodeState Evaluate(AiContext context)
         {
             var weapons = context.SelectedWeapons.List;
-            foreach (var weapon in weapons)
+            for (var i = 0; i < weapons.Count; ++i)
             {
+                var weapon = weapons[i];
                 if (!ShouldTrack(context, weapon)) continue;
 
                 var mount = WeaponMount.Of(context.Ship, weapon, context.Snapshot);
@@ -436,8 +437,9 @@ namespace CombatSimulation.Ai
         {
             var charging = 0;
             var charged = 0;
-            foreach (var weapon in _weapons)
+            for (var i = 0; i < _weapons.Count; ++i)
             {
+                var weapon = _weapons[i];
                 var charge = context.DeviceOf(weapon.DeviceIndex).Charge;
                 var energyCost = WeaponMount.Of(context.Ship, weapon, context.Snapshot).EnergyCost * (1f - charge);
                 if (context.EnergyLevel < energyCost && context.EnergyLevelPercentage < FullEnergy) continue;
@@ -469,8 +471,9 @@ namespace CombatSimulation.Ai
         public NodeState Evaluate(AiContext context)
         {
             var result = NodeState.Failure;
-            foreach (var weapon in _weapons)
+            for (var i = 0; i < _weapons.Count; ++i)
             {
+                var weapon = _weapons[i];
                 if (!context.DeviceOf(weapon.DeviceIndex).Active) continue;
                 if (WeaponMount.Of(context.Ship, weapon, context.Snapshot).EnergyCost > 0) continue;
 
@@ -500,8 +503,9 @@ namespace CombatSimulation.Ai
         public NodeState Evaluate(AiContext context)
         {
             var result = NodeState.Failure;
-            foreach (var weapon in _weapons)
+            for (var i = 0; i < _weapons.Count; ++i)
             {
+                var weapon = _weapons[i];
                 if (ShouldActivate(context, weapon, context.TargetShip))
                 {
                     context.Controls.ActivateSystem(weapon.DeviceIndex);
@@ -547,8 +551,9 @@ namespace CombatSimulation.Ai
         public NodeState Evaluate(AiContext context)
         {
             var result = NodeState.Failure;
-            foreach (var weapon in _weapons)
+            for (var i = 0; i < _weapons.Count; ++i)
             {
+                var weapon = _weapons[i];
                 if (!context.TryGetBullet(context.DeviceOf(weapon.DeviceIndex).ActiveBullet, out var bullet)) continue;
                 if (!bullet.AttachedTargetId.IsNull)
                 {
@@ -580,6 +585,7 @@ namespace CombatSimulation.Ai
 
         public NodeState Evaluate(AiContext context)
         {
+            using var profiling = AiMarkers.AvoidThreats.Auto();
             var ship = context.Ship;
             var engine = ship.Definition.Engine;
             var target = Vec2.Zero;
@@ -657,6 +663,7 @@ namespace CombatSimulation.Ai
 
         public NodeState Evaluate(AiContext context)
         {
+            using var profiling = AiMarkers.Obstacles.Auto();
             var ship = context.Ship;
             _elapsedTime += context.DeltaTime;
 
@@ -753,8 +760,8 @@ namespace CombatSimulation.Ai
 
         public NodeState Evaluate(AiContext context)
         {
-            foreach (var device in _devices)
-                context.Controls.ActivateSystem(device);
+            for (var i = 0; i < _devices.Count; ++i)
+                context.Controls.ActivateSystem(_devices[i]);
 
             return NodeState.Running;
         }
@@ -771,8 +778,9 @@ namespace CombatSimulation.Ai
         public NodeState Evaluate(AiContext context)
         {
             var activated = 0;
-            foreach (var device in _devices)
+            for (var i = 0; i < _devices.Count; ++i)
             {
+                var device = _devices[i];
                 if (!context.DeviceOf(device).Ready) continue;
                 context.Controls.ActivateSystem(device);
                 activated++;
@@ -794,8 +802,9 @@ namespace CombatSimulation.Ai
         {
             var dronesLeft = 0;
             var activeDrones = 0;
-            foreach (var bay in _droneBays)
+            for (var i = 0; i < _droneBays.Count; ++i)
             {
+                var bay = _droneBays[i];
                 context.Controls.ActivateSystem(bay);
                 var state = context.DeviceOf(bay);
                 dronesLeft += state.InHangar;

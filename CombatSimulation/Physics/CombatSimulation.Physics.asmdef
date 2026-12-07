@@ -2,7 +2,8 @@
     "name": "CombatSimulation.Physics",
     "rootNamespace": "CombatSimulation.Physics",
     "references": [
-        "Utilites"
+        "Utilites",
+        "Diagnostics"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

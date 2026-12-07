@@ -445,7 +445,12 @@ namespace CombatSimulation.Ai
             if (snapshot.Tick == _countTick) return _threatsDisabled;
 
             _countTick = snapshot.Tick;
-            _pilots.RemoveAll(id => !snapshot.TryGetShip(id, out _));
+            // No lambda: a closure over the snapshot would allocate on every call, also when the count is fresh.
+            var count = 0;
+            for (var i = 0; i < _pilots.Count; ++i)
+                if (snapshot.TryGetShip(_pilots[i], out _))
+                    _pilots[count++] = _pilots[i];
+            _pilots.RemoveRange(count, _pilots.Count - count);
             _threatsDisabled = _pilots.Count > MaxPilotsWithThreats;
             return _threatsDisabled;
         }

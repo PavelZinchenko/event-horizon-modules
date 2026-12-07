@@ -269,12 +269,14 @@ namespace CombatSimulation.Ai
         // Legacy AttackWhileStandingStill: fires the weapons that are aimed; the course is left alone.
         public static State AttackWhileStandingStill(AiContext context, EntityId enemyId, AiWeaponList weapons)
         {
+            using var profiling = AiMarkers.Attack.Auto();
             if (!context.TryGetShip(enemyId, out var enemy))
                 return State.Failed;
 
             var activated = 0;
-            foreach (var weapon in weapons.List)
+            for (var i = 0; i < weapons.List.Count; ++i)
             {
+                var weapon = weapons.List[i];
                 var aiming = new AimingData();
                 if (IsReadyToFire(context, weapon) && IsValidTarget(weapon, enemy))
                 {
@@ -293,9 +295,11 @@ namespace CombatSimulation.Ai
 
         public static bool AttackTurretTargets(AiContext context, AiWeaponList weapons)
         {
+            using var profiling = AiMarkers.Attack.Auto();
             var activated = false;
-            foreach (var weapon in weapons.List)
+            for (var i = 0; i < weapons.List.Count; ++i)
             {
+                var weapon = weapons.List[i];
                 var mount = WeaponMount.Of(context.Ship, weapon, context.Snapshot);
                 if (!mount.HasTarget) continue;
                 if (!context.TryGetShip(mount.Target, out var target))
@@ -319,6 +323,7 @@ namespace CombatSimulation.Ai
         // nearest to the heading; a later weapon wins a tie.
         public static State AttackWithAllWeapons(AiContext context, EntityId enemyId, AiWeaponList weapons)
         {
+            using var profiling = AiMarkers.Attack.Auto();
             if (!context.TryGetShip(enemyId, out var enemy))
                 return State.Failed;
 
@@ -329,8 +334,9 @@ namespace CombatSimulation.Ai
             var activated = 0;
             var shipRotation = context.Ship.Angle;
 
-            foreach (var weapon in weapons.List)
+            for (var i = 0; i < weapons.List.Count; ++i)
             {
+                var weapon = weapons.List[i];
                 if (!IsReadyToFire(context, weapon)) continue;
                 if (!IsValidTarget(weapon, enemy)) continue;
 

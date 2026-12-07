@@ -1,4 +1,5 @@
 using GameDatabase.Enums;
+using GameDiagnostics;
 
 namespace CombatSimulation.Ai
 {
@@ -51,5 +52,18 @@ namespace CombatSimulation.Ai
                     return false;
             }
         }
+    }
+
+    // Profiler markers of the main AI tasks inside BehaviorTreePilot.Tree.
+    internal static class AiMarkers
+    {
+        public static readonly ProfilerMarker FindEnemy = new ProfilerMarker("Ai.FindEnemy");
+        public static readonly ProfilerMarker FindAlly = new ProfilerMarker("Ai.FindAlly");
+        public static readonly ProfilerMarker FindStarbase = new ProfilerMarker("Ai.FindStarbase");
+        public static readonly ProfilerMarker TargetList = new ProfilerMarker("Ai.TargetList");
+        public static readonly ProfilerMarker ThreatList = new ProfilerMarker("Ai.ThreatList");
+        public static readonly ProfilerMarker Attack = new ProfilerMarker("Ai.Attack");
+        public static readonly ProfilerMarker AvoidThreats = new ProfilerMarker("Ai.AvoidThreats");
+        public static readonly ProfilerMarker Obstacles = new ProfilerMarker("Ai.Obstacles");
     }
 }

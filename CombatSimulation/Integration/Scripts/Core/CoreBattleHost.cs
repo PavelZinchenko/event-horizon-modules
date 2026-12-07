@@ -11,6 +11,7 @@ using GameDatabase.Model;
 using Services.Audio;
 using Services.Localization;
 using Services.Resources;
+using Unity.Profiling;
 using UnityEngine;
 using Zenject;
 using CoreEntityId = CombatSimulation.Core.EntityId;
@@ -149,10 +150,13 @@ namespace Combat.Integration.Core
         // One tick's snapshot: the runner's after its step, or a copy from another thread.
         void IBattleSink.Process(BattleSnapshot snapshot)
         {
+            using var _ = ProcessMarker.Auto();
             _lastTick = snapshot.Tick;
             BeginSnapshot(snapshot);
-            HandleEvents(snapshot);
-            Renderer.Capture(snapshot);
+            using (EventsMarker.Auto())
+                HandleEvents(snapshot);
+            using (CaptureMarker.Auto())
+                Renderer.Capture(snapshot);
             _asteroids?.Capture(snapshot);
             ShowBroadcasts(snapshot);
             UpdateProjection(snapshot);
@@ -311,6 +315,7 @@ namespace Combat.Integration.Core
         // Also after the stepping stops (a remote result, disposal), so the last frame stays on screen.
         private void Render()
         {
+            using var _ = RenderMarker.Auto();
             var controlled = default(CoreEntityId);
             var player = ActiveView(PlayerShip);
             if (player != null)
@@ -703,6 +708,11 @@ namespace Combat.Integration.Core
             public readonly string Text;
             public readonly ColorData Color;
         }
+
+        private static readonly ProfilerMarker ProcessMarker = new ProfilerMarker("CoreBattleHost.Process");
+        private static readonly ProfilerMarker EventsMarker = new ProfilerMarker("CoreBattleHost.Events");
+        private static readonly ProfilerMarker CaptureMarker = new ProfilerMarker("CoreBattleHost.Capture");
+        private static readonly ProfilerMarker RenderMarker = new ProfilerMarker("CoreBattleHost.Render");
 
         protected const int PlayerSide = 0;
         protected const int EnemySide = 1;
