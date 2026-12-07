@@ -720,13 +720,17 @@ namespace CombatView
             if (_segments.Count == snapshot.Segments.Length)
                 return;
 
+            // The list starts empty and each view leaves the map before its disposal, so an exception in one disposal
+            // cannot leave stale IDs for the next capture.
+            _removedSegments.Clear();
             foreach (var pair in _segments)
                 if (pair.Value.Stamp != _segmentStamp)
                     _removedSegments.Add(pair.Key);
             foreach (var id in _removedSegments)
             {
-                DisposeSegment(_segments[id]);
+                var view = _segments[id];
                 _segments.Remove(id);
+                DisposeSegment(view);
             }
             _removedSegments.Clear();
         }
@@ -772,9 +776,14 @@ namespace CombatView
             return effect;
         }
 
+        // The pool takes the spawn effect back when its 0.5 s end and gives the same instance to the next user of the
+        // prefab, so the view's reference can be another view's live effect, or one destroyed with its view (Frontier's
+        // spawn orb on a ship uses the same prefab, and the ship's removal destroys it). Only a live effect still on
+        // this segment is its own.
         private static void DisposeSegment(SegmentView view)
         {
-            if (view.SpawnEffect != null && view.SpawnEffect.IsAlive)
+            if (view.SpawnEffect is Component effect && effect && view.SpawnEffect.IsAlive &&
+                effect.transform.parent == view.Root.transform)
                 view.SpawnEffect.Dispose();
             Object.Destroy(view.Root);
         }
