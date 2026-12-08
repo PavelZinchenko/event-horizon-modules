@@ -227,10 +227,9 @@ namespace CombatView
             attached.Run(trigger.SyncLifetime ? lifetime : trigger.Lifetime, Vector2.zero, 0f);
         }
 
-        // SyncLifetimeWithBullet. Legacy copies the bullet's lifetime into the effect once, at its start; a bullet whose
-        // lifetime a ContinuousCannon restores every frame then outlives its effect (the Pulsar aura vanished after 2 s).
-        // Here the effect follows the bullet each tick: its life is the bullet's remaining share of the lifetime at the
-        // effect's start, so it fades as legacy does and ends with the bullet.
+        // SyncLifetimeWithBullet, as legacy CompositeEffect.Follow: the effect follows the bullet each tick. Its life is
+        // the bullet's remaining share of the lifetime at the effect's start, so it fades as legacy does, ends with the
+        // bullet, and stays while a ContinuousCannon restores the bullet's lifetime (the Pulsar aura).
         private void FollowBullet(int index, float lifetime)
         {
             var effect = _bulletEffects[index];
