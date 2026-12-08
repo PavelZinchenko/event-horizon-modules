@@ -254,7 +254,7 @@ namespace CombatSimulation.Core.Tests
         }
 
         [Test]
-        public void PoseAndEndpointUseTheStartOfTheStepAndFollowTheBarrel()
+        public void RayUsesTheStartOfTheStepAndTheSnapshotDrawsItFromTheMuzzleAfterTheStep()
         {
             var driver = Duel(BeamShip(muzzle: new Vec2(2f, 1f), barrelAngle: 0.25f));
             driver.Control(1, systems: 1);
@@ -262,14 +262,38 @@ namespace CombatSimulation.Core.Tests
             driver.Place(1, new Vec2(50f, 50f), new Vec2(5f, 0f), (float)Math.PI / 2f);
             driver.Place(101, new Vec2(150f, 150f), Vec2.Zero);
             driver.Step();
+            var ray = RayOf(driver);
+            Assert.AreEqual(49f, ray.BeamOrigin.X, Tolerance);
+            Assert.AreEqual(52f, ray.BeamOrigin.Y, Tolerance);
+
+            var moved = driver.Battle.World.GetPosition(driver.Ship(1).Body).X - 50f;
+            Assert.Greater(moved, 0f);
             var beam = Beam(driver);
-            Assert.AreEqual(49f, beam.Position.X, Tolerance);
+            Assert.AreEqual(49f + moved, beam.Position.X, Tolerance);
             Assert.AreEqual(52f, beam.Position.Y, Tolerance);
             Assert.AreEqual((float)Math.PI / 2f + 0.25f, beam.Angle, Tolerance);
-            Assert.Greater(driver.Battle.World.GetPosition(driver.Ship(1).Body).X, 50f);
+            // Without a hit, the endpoint moves with the muzzle: the drawn ray keeps its length and angle.
             Assert.AreEqual(beam.Position.X + 30f * (float)Math.Cos(beam.Angle), beam.BeamEndPoint.X, Tolerance);
+            Assert.AreEqual(beam.Position.Y + 30f * (float)Math.Sin(beam.Angle), beam.BeamEndPoint.Y, Tolerance);
             Assert.IsTrue(beam.BeamTargetId.IsNull);
             Assert.AreEqual(Vec2.Zero, beam.LinearVelocity);
+        }
+
+        [Test]
+        public void SnapshotKeepsTheHitPointWhenTheMuzzleMoves()
+        {
+            var driver = Duel(BeamShip());
+            driver.Control(1, systems: 1);
+            driver.Step();
+            driver.Place(1, new Vec2(50f, 50f), new Vec2(0f, 5f), 0f);
+            driver.Place(101, new Vec2(60f, 50f), Vec2.Zero);
+            driver.Step();
+            var ray = RayOf(driver);
+            var beam = Beam(driver);
+            Assert.AreEqual(driver.Entity(101), beam.BeamTargetId);
+            Assert.AreEqual(ray.BeamEndPoint.X, beam.BeamEndPoint.X, Tolerance);
+            Assert.AreEqual(ray.BeamEndPoint.Y, beam.BeamEndPoint.Y, Tolerance);
+            Assert.Greater(beam.Position.Y, ray.BeamOrigin.Y);
         }
 
         [Test]
@@ -437,6 +461,9 @@ namespace CombatSimulation.Core.Tests
         }
 
         private static BulletState Beam(Driver driver) => driver.Battle.Snapshot.Bullets.ToArray().Single(b => b.IsBeam);
+        // The beam's entity: the ray as cast at stage 6.
+        private static BulletEntity RayOf(Driver driver) => driver.Battle.Bullets[Enumerable.Range(0, driver.Battle.Bullets.Capacity)
+            .Single(i => driver.Battle.Bullets.IsAlive(i) && driver.Battle.Bullets[i].IsBeam)];
         private static BattleEvent[] Hits(Driver driver) =>
             driver.Battle.Snapshot.Events.ToArray().Where(e => e.Kind == BattleEventKind.Hit).ToArray();
 

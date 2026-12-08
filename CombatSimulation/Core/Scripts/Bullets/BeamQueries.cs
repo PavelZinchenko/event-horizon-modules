@@ -25,10 +25,8 @@ namespace CombatSimulation.Core
                 if (ship == null) continue;
 
                 var definition = beam.BeamDefinition;
-                var barrel = ship.Definition.Barrels[definition.BarrelIndex];
                 var carrier = battle.CarrierBody(ship, definition.BarrelIndex);
-                beam.BeamOrigin = world.Torus.Wrap(world.GetPosition(carrier) +
-                    world.GetRotation(carrier).Rotate(barrel.PositionAt(ship.GetBarrel(definition.BarrelIndex).Angle)));
+                beam.BeamOrigin = Muzzle(battle, ship, definition.BarrelIndex);
                 beam.BeamAngle = Aim(battle, beam, world.GetAngle(carrier) + ship.GetBarrel(definition.BarrelIndex).Angle);
                 var direction = new Vec2((float)Math.Cos(beam.BeamAngle), (float)Math.Sin(beam.BeamAngle));
                 // Match PhysicsWorld's torus ray-length cap, including the no-hit endpoint.
@@ -110,6 +108,34 @@ namespace CombatSimulation.Core
                     _candidates.Add(candidate);
                 }
             }
+        }
+
+        // The snapshot's beam (stage 14). The ray was cast at stage 6, on the poses at the start of the step; the
+        // snapshot shows the ships after the physics step. The drawn beam starts at the muzzle after the step, so it
+        // stays on the barrel. A hit keeps its point; a ray without a hit moves with the muzzle and keeps its length
+        // and angle. Hits and damage use the ray as cast.
+        internal static void Drawn(Battle battle, in BulletEntity beam, out Vec2 origin, out Vec2 end)
+        {
+            origin = beam.BeamOrigin;
+            end = beam.BeamEndPoint;
+            var ship = battle.FindShip(beam.ParentId);
+            if (ship == null) return;
+
+            var torus = battle.World.Torus;
+            var muzzle = Muzzle(battle, ship, beam.BeamDefinition.BarrelIndex);
+            if (beam.TargetId.IsNull)
+                end = torus.Wrap(muzzle + torus.Delta(origin, end));
+            origin = muzzle;
+        }
+
+        // The barrel's muzzle on its carrier (the hull or the barrel's satellite), at the carrier's current pose.
+        private static Vec2 Muzzle(Battle battle, ShipEntity ship, int barrelIndex)
+        {
+            var world = battle.World;
+            var barrel = ship.Definition.Barrels[barrelIndex];
+            var carrier = battle.CarrierBody(ship, barrelIndex);
+            return world.Torus.Wrap(world.GetPosition(carrier) +
+                world.GetRotation(carrier).Rotate(barrel.PositionAt(ship.GetBarrel(barrelIndex).Angle)));
         }
 
         // Legacy LookAtTargetController: a tracking beam points at the centre of the target it touched in the previous

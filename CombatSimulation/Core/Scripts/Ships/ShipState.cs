@@ -131,7 +131,8 @@ namespace CombatSimulation.Core
         public readonly BeamDefinition BeamDefinition;
         public bool IsBeam => BeamDefinition != null;
 
-        // Beams: the sampled ray endpoint and selected entity, or no entity at full range. A beam bolt:
+        // Beams: the ray endpoint and selected entity, or no entity at full range. Position is the muzzle after the
+        // step; a ray without a hit moves its endpoint with it (BeamQueries.Drawn). A beam bolt:
         // the end of this tick's ray from the bolt's pose, at its first hit for a ray without pass-through.
         public readonly Vec2 BeamEndPoint;
         public readonly EntityId BeamTargetId;
@@ -159,7 +160,7 @@ namespace CombatSimulation.Core
         public readonly long ZoneTag;
         public bool IsZone => Definition != null && Definition.IsZone;
 
-        internal BulletState(in BulletEntity bullet, PhysicsWorld world)
+        internal BulletState(in BulletEntity bullet, Battle battle, PhysicsWorld world)
         {
             Id = bullet.Id;
             ZoneTag = bullet.ZoneTag;
@@ -171,17 +172,22 @@ namespace CombatSimulation.Core
             BeamDefinition = bullet.BeamDefinition;
             BeamTargetId = bullet.IsBeam ? bullet.TargetId : default;
             AttachedTargetId = bullet.Stuck ? bullet.TargetId : default;
-            Position = bullet.IsBeam ? bullet.BeamOrigin : world.GetBulletPosition(bullet.Body);
             Angle = bullet.IsBeam ? bullet.BeamAngle : world.GetBulletRotation(bullet.Body).Angle;
             if (bullet.IsBeam)
-                BeamEndPoint = bullet.BeamEndPoint;
-            else if (bullet.Definition.IsBeamBolt)
             {
-                var heading = world.GetBulletRotation(bullet.Body);
-                BeamEndPoint = world.Torus.Wrap(Position + bullet.RayLength * new Vec2(heading.C, heading.S));
+                BeamQueries.Drawn(battle, bullet, out Position, out BeamEndPoint);
             }
             else
-                BeamEndPoint = default;
+            {
+                Position = world.GetBulletPosition(bullet.Body);
+                if (bullet.Definition.IsBeamBolt)
+                {
+                    var heading = world.GetBulletRotation(bullet.Body);
+                    BeamEndPoint = world.Torus.Wrap(Position + bullet.RayLength * new Vec2(heading.C, heading.S));
+                }
+                else
+                    BeamEndPoint = default;
+            }
             LinearVelocity = bullet.IsBeam ? Vec2.Zero : world.GetBulletVelocity(bullet.Body);
             ExpiryTick = bullet.ExpiryTick;
             AuraPower = Auras.Power(bullet);

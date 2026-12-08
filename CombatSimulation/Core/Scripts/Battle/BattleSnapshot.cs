@@ -192,7 +192,7 @@ namespace CombatSimulation.Core
                 _bullets = new BulletState[Math.Max(bullets.AliveCount, _bullets.Length * 2)];
             _bulletCount = 0;
             for (var i = 0; i < bullets.Capacity; ++i)
-                if (bullets.IsAlive(i)) _bullets[_bulletCount++] = new BulletState(bullets[i], world);
+                if (bullets.IsAlive(i)) _bullets[_bulletCount++] = new BulletState(bullets[i], battle, world);
 
             var bots = battle.RepairBots.Items;
             if (_repairBots.Length < bots.Count) Array.Resize(ref _repairBots, Math.Max(bots.Count, _repairBots.Length * 2));

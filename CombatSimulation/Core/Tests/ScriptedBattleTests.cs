@@ -17,7 +17,7 @@ namespace CombatSimulation.Core.Tests
             using var sha = System.Security.Cryptography.SHA256.Create();
             var digest = BitConverter.ToString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(text))).Replace("-", "");
             TestContext.WriteLine($"Baseline: {battle.Log.Count} lines, SHA256 {digest}");
-            Assert.AreEqual("A934EA0DB22A0B7558CBD2D64FD4D80A80718F207FACDBF5C1050E1A16AF62EA", digest);
+            Assert.AreEqual("7547C7E6FC452F2151534FCAFBC0D64197A9437C82F21533D52448D08F99F9CF", digest);
         }
 
         [Test]

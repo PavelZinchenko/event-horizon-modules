@@ -107,7 +107,7 @@ namespace CombatSimulation.Core.Tests
             while (!run.IsCompleted && run.Runner.Tick < ScriptedBattle.MaxTicks) run.Step();
             using var sha = System.Security.Cryptography.SHA256.Create();
             var digest = BitConverter.ToString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(string.Join("\n", run.Log)))).Replace("-", "");
-            Assert.AreEqual("A934EA0DB22A0B7558CBD2D64FD4D80A80718F207FACDBF5C1050E1A16AF62EA", digest);
+            Assert.AreEqual("7547C7E6FC452F2151534FCAFBC0D64197A9437C82F21533D52448D08F99F9CF", digest);
             Assert.Greater(observer.Contacts, 0); Assert.Greater(observer.Projectiles, 0);
             Assert.Greater(observer.Disarms, 0); Assert.Greater(observer.HomingHits, 0);
         }
