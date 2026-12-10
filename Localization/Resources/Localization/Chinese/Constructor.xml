@@ -24,6 +24,7 @@
     <string name="ShieldRechargeRate">护盾充能速率</string>
     <string name="RepairRate">修复速率</string>
     <string name="RechargeRate">再充速率</string>
+    <string name="EnergyRechargeRate">能量充能速率</string>
     <string name="Weight">重量</string>
     <string name="RamDamage">撞击伤害</string>
     <string name="DamageAbsorption">能量吸收</string>

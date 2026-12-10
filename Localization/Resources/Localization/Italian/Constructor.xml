@@ -20,9 +20,10 @@
     <string name="HitPoints">Punti Ferita</string>
     <string name="Energy">Energia</string>
     <string name="ShieldPoints">Punti Scudo</string>
-    <string name="ShieldRechargeRate">Velocità di ricarica</string>
+    <string name="ShieldRechargeRate">Velocità di ricarica dello scudo</string>
     <string name="RepairRate">Velocità di riparazione</string>
     <string name="RechargeRate">Velocità di ricarica</string>
+    <string name="EnergyRechargeRate">Velocità di ricarica dell’energia</string>
     <string name="Weight">Peso</string>
     <string name="RamDamage">Danno da impatto</string>
     <string name="DamageAbsorption">Assorbimento di energia</string>

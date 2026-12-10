@@ -20,9 +20,10 @@
     <string name="HitPoints">Životy</string>
     <string name="Energy">Energie</string>
     <string name="ShieldPoints">Štít</string>
-    <string name="ShieldRechargeRate">Rychlost dobíjení</string>
+    <string name="ShieldRechargeRate">Rychlost dobíjení štítu</string>
     <string name="RepairRate">Rychlost oprav</string>
     <string name="RechargeRate">Rychlost dobíjení</string>
+    <string name="EnergyRechargeRate">Rychlost dobíjení energie</string>
     <string name="Weight">Hmotnost</string>
     <string name="RamDamage">Poškození při srážce</string>
     <string name="DamageAbsorption">Absorpce energie</string>
