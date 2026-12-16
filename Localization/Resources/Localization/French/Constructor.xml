@@ -20,9 +20,10 @@
     <string name="HitPoints">Points de vie</string>
     <string name="Energy">Énergie</string>
     <string name="ShieldPoints">Points de bouclier</string>
-    <string name="ShieldRechargeRate">Taux de recharge</string>
+    <string name="ShieldRechargeRate">Taux de recharge du bouclier</string>
     <string name="RepairRate">Taux de réparation</string>
     <string name="RechargeRate">Taux de recharge</string>
+    <string name="EnergyRechargeRate">Taux de recharge énergétique</string>
     <string name="Weight">Poids</string>
     <string name="RamDamage">Dégâts d\'enfoncage</string>
     <string name="DamageAbsorption">Absorption des dégâts</string>

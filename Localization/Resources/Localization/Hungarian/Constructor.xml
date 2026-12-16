@@ -24,6 +24,7 @@
     <string name="ShieldRechargeRate">Pajzs regenerálódás</string>
     <string name="RepairRate">Javítási sebesség</string>
     <string name="RechargeRate">Energiatermelés</string>
+    <string name="EnergyRechargeRate">Energiatermelés</string>
     <string name="Weight">Súly</string>
     <string name="RamDamage">Ütközés sebzése</string>
     <string name="DamageAbsorption">Energiaelnyelés</string>

@@ -21,11 +21,12 @@
     <string name="Energy">Energía</string>
     <string name="Shield">Escudo</string>
     <string name="ShieldPoints">Puntos de escudo</string>
-    <string name="ShieldRechargeRate">Tasa de recarga</string>
+    <string name="ShieldRechargeRate">Velocidad de recarga del escudo</string>
     <string name="ShieldRechargeCooldown">Tiempo de recarga</string>
     <string name="RepairRate">Velocidad de reparación</string>
     <string name="RepairCooldown">Enfriamiento de reparación</string>
     <string name="RechargeRate">Velocidad de recarga</string>
+    <string name="EnergyRechargeRate">Velocidad de recarga de energía</string>
     <string name="RechargeCooldown">Tiempo de recarga</string>
     <string name="Weight">Peso</string>
     <string name="EquipmentWeight">Peso de equipo</string>

@@ -26,6 +26,7 @@
     <string name="RepairRate">Ремонт</string>
     <string name="RepairCooldown">Время восстановления</string>
     <string name="RechargeRate">Перезарядка</string>
+    <string name="EnergyRechargeRate">Восстановление энергии</string>
     <string name="RechargeCooldown">Время восстановления</string>
     <string name="Weight">Масса</string>
     <string name="EquipmentWeight">Масса оборудования</string>

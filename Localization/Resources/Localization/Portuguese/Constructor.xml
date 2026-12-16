@@ -16,6 +16,8 @@
 <string name="Energy">Energia</string>
 <string name="RepairRate">Ritmo de reparação</string>
 <string name="RechargeRate">Ritmo de recarga</string>
+<string name="ShieldRechargeRate">Ritmo de recarga do escudo</string>
+<string name="EnergyRechargeRate">Ritmo de recarga de energia</string>
 <string name="Weight">Peso</string>
 <string name="RamDamage">Dano de choque</string>
 <string name="DamageAbsorption">Absorção de dano</string>
