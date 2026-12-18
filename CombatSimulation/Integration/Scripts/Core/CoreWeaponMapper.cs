@@ -308,8 +308,6 @@ namespace Combat.Integration.Core
                     return InertBullet("push over time", out inertReason);
                 if (effects.HasFalloff)
                     return InertBullet("falloff over time", out inertReason);
-                if (effects.Damage.Count > 1)
-                    return InertBullet("several damage types over time", out inertReason);
                 // Legacy shares one ramp among every target of the bullet, and any new contact restarts it. No built-in
                 // bullet has it.
                 if (effects.Ramp > 0f)

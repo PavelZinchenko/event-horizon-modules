@@ -165,12 +165,19 @@ namespace CombatSimulation.Core
                 }
             }
 
-            // A damage-over-time contact travels as one interval with a fixed rate. A push, a momentum or a falloff
-            // would change per tick. Its ordinary damage still has one type.
-            if (impact == BulletImpact.OverTime && (extra.Length > 0 || falloff || push != 0f || radialPush != 0f ||
-                momentum != 0f))
-                throw new ArgumentException("Damage over time takes one damage type, without push, momentum or falloff.",
-                    nameof(impact));
+            // A damage-over-time contact travels as one interval with a fixed rate per damage type. A push, a momentum
+            // or a falloff would change per tick.
+            if (impact == BulletImpact.OverTime && (falloff || push != 0f || radialPush != 0f || momentum != 0f))
+                throw new ArgumentException("Damage over time takes no push, momentum or falloff.", nameof(impact));
+            // One interval per damage type: each type once.
+            if (impact == BulletImpact.OverTime)
+                for (var i = 0; i < extra.Length; ++i)
+                {
+                    var duplicate = extra[i].DamageType == damageType;
+                    for (var j = 0; j < i && !duplicate; ++j) duplicate = extra[j].DamageType == extra[i].DamageType;
+                    if (duplicate)
+                        throw new ArgumentException("Damage over time takes each damage type once.", nameof(extraDamage));
+                }
 
             var triggerList = Array.Empty<BulletTriggerDefinition>();
             var conditions = BulletTriggerConditions.None;

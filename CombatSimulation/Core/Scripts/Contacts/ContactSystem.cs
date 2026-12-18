@@ -229,6 +229,7 @@ namespace CombatSimulation.Core
                     var damage = hit.Damage;
                     var damageType = hit.DamageType;
                     BulletDefinition projectile = null;
+                    BulletDefinition overTime = null;
                     var impulse = Vec2.Zero;
                     var spin = 0f;
                     var falloff = 1f;
@@ -261,9 +262,11 @@ namespace CombatSimulation.Core
                         }
                         else if (attacker.Definition.Impact == BulletImpact.OverTime)
                         {
-                            // One damage type at a fixed rate (BulletDefinition). The record names shape 0, so the
-                            // interval stays one contact while the bullet moves over the hull parts.
+                            // Each damage type at a fixed rate (BulletDefinition); this is the first, overTime the
+                            // others. The record names shape 0, so the interval stays one contact while the bullet
+                            // moves over the hull parts.
                             kind = HitImpactKind.DamageOverTime;
+                            overTime = attacker.Definition;
                             amount = attacker.Definition.Damage;
                             damage = amount * Battle.TickDuration;
                             damageType = attacker.Definition.DamageType;
@@ -337,7 +340,7 @@ namespace CombatSimulation.Core
                             amount += repairDamage;
                             damage += repairDamage * effectScale;
                         }
-                        else if (repairDamage > 0f)
+                        else if (repairDamage > 0f && !HasExtraDamage(overTime, effects.RepairDamageType))
                         {
                             AddPendingDamage(target, shield, effects.RepairDamageType, repairDamage * effectScale, effects.IgnoreShield,
                                 credit, hostile);
@@ -427,6 +430,23 @@ namespace CombatSimulation.Core
                                         hit.Target, target.Owner, hit.TargetShapeOrder, HitContactState.Start, kind,
                                         momentumDamage, damageType: (byte)projectile.MomentumDamageType,
                                         effect: damageEffect));
+                            }
+                        }
+                        // The other damage types over time: an interval each, at its rate, with repair's enemy damage of
+                        // the same type.
+                        if (overTime != null)
+                        {
+                            var extra = overTime.ExtraDamage;
+                            for (var e = 0; e < extra.Count; ++e)
+                            {
+                                var rate = extra[e].Amount +
+                                    (extra[e].DamageType == effects.RepairDamageType ? repairDamage : 0f);
+                                AddPendingDamage(target, shield, extra[e].DamageType, rate * effectScale,
+                                    effects.IgnoreShield, credit, hostile);
+                                if (remote)
+                                    _network.OutgoingHits.Add(new ResolvedHit(BattleId, Tick, hit.Attacker, owner, deviceIndex,
+                                        hit.Target, target.Owner, shape, HitContactState.Start, kind, rate,
+                                        damageType: (byte)extra[e].DamageType, effect: damageEffect));
                             }
                         }
                         // A projectile's push, or a gravity wave's.
@@ -627,6 +647,15 @@ namespace CombatSimulation.Core
             if (shield != null) shield.AddPendingDamage(target, type, amount);
             else target.AddPendingDamage(type, amount, ignoreShield);
             _world.Performance.AddDamage(target, credit, amount, hostile);
+        }
+
+        private static bool HasExtraDamage(BulletDefinition definition, int damageType)
+        {
+            if (definition == null) return false;
+            var extra = definition.ExtraDamage;
+            for (var e = 0; e < extra.Count; ++e)
+                if (extra[e].DamageType == damageType) return true;
+            return false;
         }
 
         // A ship effect on a remote target: its own record, or its own interval with the rate as amount.

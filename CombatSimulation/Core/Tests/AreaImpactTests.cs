@@ -24,6 +24,11 @@ namespace CombatSimulation.Core.Tests
         private static BulletDefinition Cloud(float radius = 3f) =>
             new BulletDefinition(radius, 0f, 0f, 10f, impact: BulletImpact.OverTime, lifetime: 0.2f);
 
+        // The cloud plus 5 per second of damage type 1.
+        private static BulletDefinition TwoTypeCloud() =>
+            new BulletDefinition(3f, 0f, 0f, 10f, impact: BulletImpact.OverTime, lifetime: 0.2f,
+                extraDamage: new[] { new DamageAmount(1, 5f) });
+
         // No shield, no resistances; mass 2.
         private static ShipDefinition Target(IReadOnlyList<Circle> extraHullParts = null,
             IReadOnlyList<DeviceDefinition> devices = null) =>
@@ -122,6 +127,19 @@ namespace CombatSimulation.Core.Tests
         }
 
         [Test]
+        public void DamageOverTimeDealsEachDamageTypePerStep()
+        {
+            var driver = Fire(TwoTypeCloud(), new Vec2(53f, 50f));
+            var events = driver.StepCollecting(30);
+
+            var ticks = TwoTypeCloud().LifetimeTicks;
+            var hits = Hits(events);
+            Assert.AreEqual(ticks, hits.Count);
+            foreach (var hit in hits) Assert.AreEqual(0.3f, hit.Damage, Tolerance);
+            Assert.AreEqual(200f - 0.3f * ticks, driver.Ship(101).Armor.Value, Tolerance);
+        }
+
+        [Test]
         public void PointDefenseIgnoresAnArea()
         {
             var defense = new PointDefenseDefinition(10f, 0f, 0f);
@@ -163,6 +181,37 @@ namespace CombatSimulation.Core.Tests
             p.HoldHitsFromB = false;
             p.Step();
             Assert.AreEqual(200f - 0.2f * Cloud().LifetimeTicks, p.A.Ship(101).Armor.Value, Tolerance);
+        }
+
+        [Test]
+        public void ARemoteTargetGetsOneDamageOverTimeIntervalPerDamageType()
+        {
+            var p = new NetPair(Fixtures.CannonShip(TwoTypeCloud(), cooldown: 10f, energyCost: 0f), Target());
+            foreach (var driver in new[] { p.A, p.B })
+            {
+                driver.Place(1, new Vec2(50f, 50f), Vec2.Zero);
+                driver.Place(101, new Vec2(53f, 50f), Vec2.Zero);
+            }
+            p.HoldHitsFromB = true;
+            p.B.Control(1, systems: 1);
+            p.Step(30);
+
+            var records = p.HeldHits.Where(h => !h.TargetIsBullet).ToList();
+            Assert.AreEqual(4, records.Count);
+            foreach (var type in new byte[] { 0, 1 })
+            {
+                var interval = records.Where(r => r.DamageType == type).ToList();
+                Assert.AreEqual(2, interval.Count);
+                Assert.AreEqual(HitContactState.Start, interval[0].ContactState);
+                Assert.AreEqual(HitContactState.End, interval[1].ContactState);
+                Assert.AreEqual(type == 0 ? 10f : 5f, interval[0].Amount, Tolerance, "The rate per second.");
+                Assert.AreEqual(TwoTypeCloud().LifetimeTicks, interval[1].Tick - interval[0].Tick);
+            }
+
+            p.ReleaseHits();
+            p.HoldHitsFromB = false;
+            p.Step();
+            Assert.AreEqual(200f - 0.3f * TwoTypeCloud().LifetimeTicks, p.A.Ship(101).Armor.Value, Tolerance);
         }
 
         [Test]
@@ -248,7 +297,9 @@ namespace CombatSimulation.Core.Tests
             Assert.Throws<ArgumentException>(() =>
                 new BulletDefinition(1f, 0f, 0f, 1f, damageFalloff: true, impact: BulletImpact.OverTime, lifetime: 1f));
             Assert.Throws<ArgumentException>(() => new BulletDefinition(1f, 0f, 0f, 1f, impact: BulletImpact.OverTime,
-                lifetime: 1f, extraDamage: new[] { new DamageAmount(1, 1f) }));
+                lifetime: 1f, extraDamage: new[] { new DamageAmount(0, 1f) }));
+            Assert.Throws<ArgumentException>(() => new BulletDefinition(1f, 0f, 0f, 1f, impact: BulletImpact.OverTime,
+                lifetime: 1f, extraDamage: new[] { new DamageAmount(1, 1f), new DamageAmount(1, 2f) }));
             var attached = new BulletDefinition(1f, 0f, 0f, 1f, lifetime: 1f, attachedToParent: true);
             Assert.Throws<ArgumentException>(() =>
                 BulletTriggerDefinition.Spawn(BulletTriggerConditions.Created, attached));
