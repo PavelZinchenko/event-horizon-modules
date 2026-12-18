@@ -73,6 +73,7 @@ namespace CombatSimulation.Ai
         public bool Create(BehaviorNodeRequirement_HasChargeableWeapon content) => HasWeaponClass(AiWeaponClass.RequiredCharging);
         public bool Create(BehaviorNodeRequirement_HasRemotelyControlledWeapon content) => HasWeaponClass(AiWeaponClass.Manageable);
         public bool Create(BehaviorNodeRequirement_SizeClass content) => _profile.SizeClass == content.SizeClass;
+        public bool Create(BehaviorNodeRequirement_Mobility content) => _profile.Mobility == content.Mobility;
         public bool Create(BehaviorNodeRequirement_HasKineticResistance content) => _profile.KineticResistance >= content.Value;
         public bool Create(BehaviorNodeRequirement_HasHighRammingDamage content) => _profile.RammingDamageMultiplier >= content.Value;
         public bool Create(BehaviorNodeRequirement_HasHighManeuverability content) => _profile.Propulsion > content.Value;

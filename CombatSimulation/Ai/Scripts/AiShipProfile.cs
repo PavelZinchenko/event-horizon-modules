@@ -102,13 +102,14 @@ namespace CombatSimulation.Ai
         public AiShipProfile(IReadOnlyList<AiWeapon> weapons, IReadOnlyList<AiDevice> devices,
             IReadOnlyList<AiDroneBay> droneBays, bool isDrone, bool isStarbase, SizeClass sizeClass, float enginePower, float turnRate, float propulsion,
             float kineticResistance, float rammingDamageMultiplier, float modelScale,
-            float chanceToAvoidDrone)
+            float chanceToAvoidDrone, ShipMobilityType mobility = ShipMobilityType.Mobile)
         {
             Weapons = weapons ?? Array.Empty<AiWeapon>();
             Devices = devices ?? Array.Empty<AiDevice>();
             DroneBays = droneBays ?? Array.Empty<AiDroneBay>();
             IsDrone = isDrone;
             IsStarbase = isStarbase;
+            Mobility = mobility;
             SizeClass = sizeClass;
             EnginePower = enginePower;
             TurnRate = turnRate;
@@ -143,6 +144,10 @@ namespace CombatSimulation.Ai
         public bool HasDroneBays => DroneBays.Count > 0;
         public bool IsDrone { get; }
         public bool IsStarbase { get; }
+
+        // Ship.Mobility of the hull. A drone or a clone keeps its hull's value, as its body keeps the hull's locks.
+        public ShipMobilityType Mobility { get; }
+
         public SizeClass SizeClass { get; }
 
         // Legacy IShipStats values: engine power and turn rate in legacy units.
@@ -163,8 +168,11 @@ namespace CombatSimulation.Ai
         // Legacy Features.ChanceToAvoidDrone, a fraction: the drone camouflage Power.
         public float ChanceToAvoidDrone { get; }
 
-        // Legacy RequirementChecker HasEngine and NodeBuilder.CanMove.
-        public bool HasEngine => !IsStarbase && EnginePower > MinEnginePower && TurnRate > MinEnginePower;
+        // Legacy RequirementChecker HasEngine and NodeBuilder.CanMove: the engine moves the ship.
+        public bool HasEngine => Mobility == ShipMobilityType.Mobile && EnginePower > MinEnginePower && TurnRate > MinEnginePower;
+
+        // The attack nodes may turn the ship to aim: a ship that moves, or an Anchored hull.
+        public bool CanTurn => HasEngine || Mobility == ShipMobilityType.Anchored;
 
         // The target facts of every decoy: legacy Decoy has no stats, engine or weapons, and its Body.Scale is 0.5.
         public static readonly AiShipProfile Decoy = new AiShipProfile(null, null, null, false, false, default, 0f, 0f, 0f,

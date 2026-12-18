@@ -49,7 +49,7 @@ namespace CombatSimulation.Ai.Tests
             new[] { new AiWeapon(0, AiWeaponClass.Continuous, AiBulletBehavior.Beam, AiWeaponCapability.DamageEnemy, 40f, 0f) },
             null, new[] { new AiDroneBay(2, isAutomatic: false) }, isDrone: false, isStarbase: true, SizeClass.Starbase,
             enginePower: 0f, turnRate: 0f, propulsion: 0f, kineticResistance: 0.5f, rammingDamageMultiplier: 1f,
-            modelScale: 10f, chanceToAvoidDrone: 0f);
+            modelScale: 10f, chanceToAvoidDrone: 0f, mobility: ShipMobilityType.Spinning);
 
         public static AiShipProfile Unarmed => new AiShipProfile(null, null, null, isDrone: false,
             isStarbase: false, SizeClass.Destroyer, enginePower: 10f, turnRate: 10f, propulsion: 20f,

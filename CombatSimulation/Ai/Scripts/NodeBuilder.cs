@@ -194,7 +194,7 @@ namespace CombatSimulation.Ai
 
         public INode Create(BehaviorTreeNode_MoveToAttackRange content) =>
             new MoveToAttackRangeNode(content.MinMaxLerp, content.Multiplier > 0 ? content.Multiplier : 1.0f);
-        public INode Create(BehaviorTreeNode_AttackMainTarget content) => new AttackMainTargetNode(_profile.HasEngine && !content.NotMoving);
+        public INode Create(BehaviorTreeNode_AttackMainTarget content) => new AttackMainTargetNode(_profile.CanTurn && !content.NotMoving);
 
         // Legacy SelectWeaponNode.Create: All selects every weapon at run time; a category without a weapon is Failure.
         public INode Create(BehaviorTreeNode_SelectWeapon content)
@@ -316,7 +316,7 @@ namespace CombatSimulation.Ai
         public INode Create(BehaviorTreeNode_KeepDistance content) => new KeepDistanceNode(content.MinDistance, content.MaxDistance);
         public INode Create(BehaviorTreeNode_EscapeTargetAttackRadius content) => new EscapeTargetAttackRadiusNode();
         public INode Create(BehaviorTreeNode_AttackAdditionalTargets content) =>
-            new AttackAdditionalTargetsNode(_profile.HasEngine && !content.NotMoving);
+            new AttackAdditionalTargetsNode(_profile.CanTurn && !content.NotMoving);
         public INode Create(BehaviorTreeNode_TargetAllyStarbase content) => new TargetStarbaseNode(true);
         public INode Create(BehaviorTreeNode_TargetEnemyStarbase content) => new TargetStarbaseNode(false);
         public INode Create(BehaviorTreeNode_BypassObstacles content) => new BypassObstaclesNode();

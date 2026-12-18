@@ -403,15 +403,19 @@ namespace CombatSimulation.Ai.Tests
     public class RequirementCheckerTests
     {
         private static bool Check(AiShipProfile profile, BehaviorRequirementType type, float value = 1f,
-            AiDifficultyLevel level = AiDifficultyLevel.Medium)
+            AiDifficultyLevel level = AiDifficultyLevel.Medium, ShipMobilityType mobility = ShipMobilityType.Mobile)
         {
             var requirement = GameDatabase.DataModel.BehaviorNodeRequirement.Create(
-                new BehaviorNodeRequirementSerializable { Type = type, Value = value, DifficultyLevel = level }, null);
+                new BehaviorNodeRequirementSerializable { Type = type, Value = value, DifficultyLevel = level, Mobility = mobility },
+                null);
             return requirement.Create(new RequirementChecker(profile, AiSettings.FromAiLevel(AiDifficultyLevel.Medium)));
         }
 
         private static AiShipProfile WithWeapons(params AiWeapon[] weapons) => new AiShipProfile(weapons, null, null, false,
             false, SizeClass.Frigate, 10f, 10f, 20f, 0f, 1f, 2f, 0f);
+
+        private static AiShipProfile WithMobility(ShipMobilityType mobility) => new AiShipProfile(null, null, null, false,
+            false, SizeClass.Frigate, 10f, 10f, 20f, 0f, 1f, 2f, 0f, mobility);
 
         // Legacy CalculateAttackRange skips weapons without a capability.
         [Test]
@@ -457,6 +461,22 @@ namespace CombatSimulation.Ai.Tests
             Assert.IsTrue(Check(ArmedShip, BehaviorRequirementType.MinAiLevel, level: AiDifficultyLevel.Easy));
             Assert.IsFalse(Check(ArmedShip, BehaviorRequirementType.MinAiLevel, level: AiDifficultyLevel.Hard));
             Assert.IsTrue(Check(ArmedShip, BehaviorRequirementType.AiLevel, level: AiDifficultyLevel.Medium));
+        }
+
+        // Ship.Mobility: only a Mobile hull moves; an Anchored hull still turns to aim.
+        [Test]
+        public void MobilityFacts()
+        {
+            var anchored = WithMobility(ShipMobilityType.Anchored);
+            var spinning = WithMobility(ShipMobilityType.Spinning);
+
+            Assert.IsFalse(Check(anchored, BehaviorRequirementType.HasEngine));
+            Assert.IsTrue(anchored.CanTurn);
+            Assert.IsFalse(spinning.CanTurn);
+            Assert.IsTrue(ArmedShip.CanTurn);
+            Assert.IsTrue(Check(anchored, BehaviorRequirementType.Mobility, mobility: ShipMobilityType.Anchored));
+            Assert.IsFalse(Check(spinning, BehaviorRequirementType.Mobility, mobility: ShipMobilityType.Anchored));
+            Assert.IsTrue(Check(ArmedShip, BehaviorRequirementType.Mobility, mobility: ShipMobilityType.Mobile));
         }
     }
 }
