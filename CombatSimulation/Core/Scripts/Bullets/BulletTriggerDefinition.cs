@@ -15,6 +15,8 @@ namespace CombatSimulation.Core
         Disarmed = 8,
         Expired = 16,
         Detonated = 32,
+        // Legacy OnCooldown: stage 12 runs it for each live bullet, at once and then every CooldownTicks.
+        Cooldown = 64,
     }
 
     // A gameplay trigger of a bullet (legacy BulletTrigger_SpawnBullet and BulletTrigger_Detonate). Only the owner of
@@ -54,7 +56,7 @@ namespace CombatSimulation.Core
 
         public const BulletTriggerConditions AllConditions = BulletTriggerConditions.Created |
             BulletTriggerConditions.Destroyed | BulletTriggerConditions.Hit | BulletTriggerConditions.Disarmed |
-            BulletTriggerConditions.Expired | BulletTriggerConditions.Detonated;
+            BulletTriggerConditions.Expired | BulletTriggerConditions.Detonated | BulletTriggerConditions.Cooldown;
 
         public BulletTriggerConditions Conditions { get; }
 
@@ -66,6 +68,8 @@ namespace CombatSimulation.Core
 
         // Legacy BulletStats.RandomFactor of the child: its speed and its lifetime each vary by (r - 0.5) x RandomFactor.
         public float RandomFactor { get; }
+        // Legacy ActionWithCooldown, per bullet: the trigger runs again only CooldownTicks after its last run. 0 runs it
+        // every time its condition comes.
         public int CooldownTicks { get; }
         public float Cooldown { get; }
     }

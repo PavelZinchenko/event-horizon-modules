@@ -454,7 +454,7 @@ namespace CombatSimulation.Core
                 if (operation.BayKey.HasValue || !_world.Bullets.TryGet(handle, out var index)) return false;
                 ref var bullet = ref _world.Bullets[index];
                 bullet.PendingRemoval = operation.RemovalReason;
-                if (bullet.IsBeam) DetachBeam(bullet, handle, operation.Tick);
+                if (bullet.IsBeam) DetachBeam(bullet, handle, operation.Tick, operation.RemovalReason != RemovalReason.Death);
                 else if (_world.FindShip(bullet.ParentId)?.GetDevice(bullet.DeviceIndex) is CannonDevice cannon)
                     cannon.OnRemoteRemoval(handle, operation.Tick);
                 _world.Events.Add(BattleEvent.BulletRemoval(BattleId, Tick, _world.Events.Count, bullet,

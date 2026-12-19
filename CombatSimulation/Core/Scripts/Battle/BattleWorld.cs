@@ -167,6 +167,15 @@ namespace CombatSimulation.Core
             return satellite < 0 ? ship.Body : ship.GetSatellite(satellite).Body;
         }
 
+        // A beam's origin: the barrel's muzzle on its carrier now.
+        public Vec2 BeamMuzzle(ShipEntity ship, int barrelIndex)
+        {
+            var barrel = ship.Definition.Barrels[barrelIndex];
+            var carrier = CarrierBody(ship, barrelIndex);
+            return Physics.Torus.Wrap(Physics.GetPosition(carrier) +
+                Physics.GetRotation(carrier).Rotate(barrel.PositionAt(ship.GetBarrel(barrelIndex).Angle)));
+        }
+
         // The ship sample for the hull. A satellite keeps no history, so its barrels fire from its present state.
         public SpawnSample CarrierSample(ShipEntity ship, int barrelIndex, in SpawnSample sample)
         {
@@ -390,6 +399,12 @@ namespace CombatSimulation.Core
             beam.BeamDefinition = definition;
             beam.SpawnTick = spawnTick;
             beam.Confirmed = Setup.IsLocalOwner(ship.Owner);
+            // Legacy RayCastCollider sets the ray length at the beam's first update, so a Created child starts at the
+            // muzzle along the barrel. Stage 6 casts the ray.
+            beam.BeamOrigin = BeamMuzzle(ship, definition.BarrelIndex);
+            beam.BeamEndPoint = beam.BeamOrigin;
+            beam.BeamAngle = Physics.GetAngle(CarrierBody(ship, definition.BarrelIndex)) +
+                             ship.GetBarrel(definition.BarrelIndex).Angle;
             if (definition.IsShot)
             {
                 // A shot beam expires after its lifetime, as a projectile does.

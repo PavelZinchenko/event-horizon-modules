@@ -437,14 +437,7 @@ namespace CombatSimulation.Core
 
             var size = 0.5f + 0.5f * charge;
             var rangeScale = charge > 0.1f ? charge : 0f;
-            var triggers = new BulletTriggerDefinition[Triggers.Count];
-            for (var i = 0; i < triggers.Length; ++i)
-            {
-                var trigger = Triggers[i];
-                triggers[i] = trigger.IsDetonate ? trigger
-                    : BulletTriggerDefinition.Spawn(trigger.Conditions, trigger.Bullet.Charged(charge, scaled), trigger.Pattern,
-                        trigger.RandomFactor, trigger.Cooldown);
-            }
+            var triggers = ChargeTriggers(Triggers, charge, scaled);
 
             result = new BulletDefinition(Radius * size, Speed, Range * rangeScale, Inertia * size, ParentVelocityEffect,
                 HitPoints, IsHoming, StartingVelocityMultiplier, Recoil * size, Payload.WithCharge(charge), triggers,
@@ -453,6 +446,21 @@ namespace CombatSimulation.Core
                 charge, FriendlyFire, CircleCenter * size, Wave, IsHarpoon, AddSizeToAimRange, IsZone, PullRadius,
                 PullAcceleration, Path);
             scaled.Add(this, result);
+            return result;
+        }
+
+        // The triggers of a charged parent: each child takes the parent's charge.
+        internal static BulletTriggerDefinition[] ChargeTriggers(IReadOnlyList<BulletTriggerDefinition> triggers, float charge,
+            Dictionary<BulletDefinition, BulletDefinition> scaled)
+        {
+            var result = new BulletTriggerDefinition[triggers.Count];
+            for (var i = 0; i < result.Length; ++i)
+            {
+                var trigger = triggers[i];
+                result[i] = trigger.IsDetonate ? trigger
+                    : BulletTriggerDefinition.Spawn(trigger.Conditions, trigger.Bullet.Charged(charge, scaled), trigger.Pattern,
+                        trigger.RandomFactor, trigger.Cooldown);
+            }
             return result;
         }
 

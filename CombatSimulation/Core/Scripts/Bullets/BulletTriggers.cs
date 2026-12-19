@@ -22,18 +22,19 @@ namespace CombatSimulation.Core
         private long Tick => _world.Tick;
         private PhysicsWorld Physics => _world.Physics;
 
-        // Legacy Bullet: Created triggers run when the bullet is made, at its spawn tick.
+        // Legacy Bullet: Created triggers run when the bullet or beam is made, at its spawn tick.
         public void RunCreatedTriggers(int index)
         {
             ref readonly var bullet = ref _world.Bullets[index];
-            if ((bullet.Definition.TriggerConditions & BulletTriggerConditions.Created) == 0 ||
+            if ((bullet.TriggerConditions & BulletTriggerConditions.Created) == 0 ||
                 !Setup.IsLocalOwner(bullet.Owner)) return;
             FireTriggers(index, BulletTriggerConditions.Created, bullet.SpawnTick);
         }
 
-        // Stage 12, before the bullet leaves: one Hit run per pending contact, then the conditions of its removal
-        // (legacy Bullet.OnCollision, Detonate, Destroy, Expire and Disarm). Children of stage 12 start to move in the
-        // next tick, so that tick is their spawn tick.
+        // Stage 12, before the bullet or beam leaves: one Hit run per pending contact, the Cooldown triggers, then the
+        // conditions of its removal (legacy Bullet.OnCollision, UpdatePhysics, Detonate, Destroy, Expire and Disarm).
+        // Children of stage 12 start to move in the next tick, so that tick is their spawn tick. A stopped beam counts
+        // as expired, as the legacy beam ran out its lifetime after the release.
         // Returns the conditions of the removal for the view, also for a bullet without gameplay triggers; None when
         // the bullet stays.
         public BulletTriggerConditions RunStructureTriggers(int index)
@@ -41,13 +42,7 @@ namespace CombatSimulation.Core
             ref var bullet = ref _world.Bullets[index];
             var hits = bullet.PendingHits;
             bullet.PendingHits = 0;
-            if (bullet.IsBeam)
-            {
-                if (!bullet.SkipTriggers && Setup.IsLocalOwner(bullet.Owner))
-                    for (var i = 0; i < hits; ++i) FireTriggers(index, BulletTriggerConditions.Hit, Tick + 1);
-                return RemovalConditions(_world.Bullets[index]);
-            }
-            if (bullet.SkipTriggers || bullet.Definition.TriggerConditions == BulletTriggerConditions.None ||
+            if (bullet.SkipTriggers || bullet.TriggerConditions == BulletTriggerConditions.None ||
                 !Setup.IsLocalOwner(bullet.Owner)) return RemovalConditions(bullet);
 
             var spawnTick = Tick + 1;
@@ -59,11 +54,20 @@ namespace CombatSimulation.Core
                     _world.Bullets[index].PendingRemoval = RemovalReason.Death;
             }
 
-            switch (_world.Bullets[index].PendingRemoval)
+            // Legacy Bullet.UpdatePhysics runs the OnCooldown actions after the bullet's move and before Expire; a
+            // destroyed or disarmed bullet runs none. The first run comes after the first move.
+            ref readonly var live = ref _world.Bullets[index];
+            var removal = live.IsBeam && live.PendingRemoval == RemovalReason.Disposal ? RemovalReason.Expiry
+                : live.PendingRemoval;
+            if ((live.TriggerConditions & BulletTriggerConditions.Cooldown) != 0 && live.SpawnTick <= Tick &&
+                (removal == RemovalReason.None || removal == RemovalReason.Expiry))
+                FireTriggers(index, BulletTriggerConditions.Cooldown, spawnTick);
+
+            switch (removal)
             {
                 case RemovalReason.Death:
                     FireTriggers(index, BulletTriggerConditions.Destroyed, spawnTick);
-                    if (!_world.Bullets[index].Definition.DetonateWhenDestroyed && !_world.Bullets[index].Detonates)
+                    if (!_world.Bullets[index].DetonateWhenDestroyed && !_world.Bullets[index].Detonates)
                         return BulletTriggerConditions.Destroyed;
                     FireTriggers(index, BulletTriggerConditions.Detonated, spawnTick);
                     return BulletTriggerConditions.Destroyed | BulletTriggerConditions.Detonated;
@@ -96,7 +100,7 @@ namespace CombatSimulation.Core
             switch (bullet.PendingRemoval)
             {
                 case RemovalReason.Death:
-                    return bullet.Detonates || !bullet.IsBeam && bullet.Definition.DetonateWhenDestroyed
+                    return bullet.Detonates || bullet.DetonateWhenDestroyed
                         ? BulletTriggerConditions.Destroyed | BulletTriggerConditions.Detonated
                         : BulletTriggerConditions.Destroyed;
                 case RemovalReason.Disposal when !bullet.IsBeam:
@@ -119,12 +123,11 @@ namespace CombatSimulation.Core
             return false;
         }
 
-        // Owner only: counts a contact of a local projectile for its Hit triggers (stage 12).
+        // Owner only: counts a contact of a local projectile or beam for its Hit triggers (stage 12).
         public void AddPendingHit(int index)
         {
             ref var bullet = ref _world.Bullets[index];
-            if (Setup.IsLocalOwner(bullet.Owner) && (bullet.IsBeam ? bullet.Triggers.Count > 0 :
-                (bullet.Definition.TriggerConditions & BulletTriggerConditions.Hit) != 0))
+            if (Setup.IsLocalOwner(bullet.Owner) && (bullet.TriggerConditions & BulletTriggerConditions.Hit) != 0)
                 ++bullet.PendingHits;
         }
 

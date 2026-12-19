@@ -147,6 +147,7 @@ namespace CombatSimulation.Core
             _world.Events.Add(BattleEvent.BulletSpawn(BattleId, Tick, _world.Events.Count, beam, _world.Authority(beam.Owner)));
             _network?.CaptureBulletSpawn(beam, beam.DeviceIndex, request.BarrelIndex, sequence, Tick,
                 chargeTicks: request.ChargeTicks);
+            _triggers.RunCreatedTriggers(index);
         }
 
         // Legacy Scene.FindFreePlace and ShipInfo.Create, with counter-based random.

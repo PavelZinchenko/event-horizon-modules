@@ -174,14 +174,16 @@ namespace CombatSimulation.Core
             return _active;
         }
 
-        // The beam left without the device stopping it: an owner removal (stop at the owner's removal tick) or an
-        // unconfirmed remote beam. The stop starts the cooldown, as Deactivate does.
-        public void Detach(EntityHandle handle, long tick)
+        // The beam left without the device stopping it: an owner removal (stop at the owner's removal tick), an
+        // unconfirmed remote beam, or a Detonate trigger on Hit. The stop starts the cooldown, as Deactivate does, except
+        // after a Detonate trigger: legacy ContinuousCannon resets its timer only on a release, so a held key fires a new
+        // beam as soon as the barrel is ready.
+        public void Detach(EntityHandle handle, long tick, bool startsCooldown = true)
         {
             if (!_active || _handle.Index != handle.Index || _handle.Generation != handle.Generation) return;
             _active = false;
             _handle = default;
-            _stoppedTick = tick;
+            if (startsCooldown) _stoppedTick = tick;
         }
 
         public override void Deactivate(DeviceContext context)

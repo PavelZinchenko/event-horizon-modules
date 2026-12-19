@@ -63,20 +63,18 @@ namespace Combat.Integration.Core
             switch (stats.WeaponClass)
             {
                 case WeaponClass.Common when ammunition.Controller is BulletController_Beam:
-                    if (!TryCheckBeam(ammunition, hasGameplayTriggers, range, out inertReason, shot: true))
+                    if (!TryCheckBeam(ammunition, range, out inertReason, shot: true))
                         return null;
                     // Legacy BulletStats.GetBulletLifetime: a beam controller has no speed.
                     if (!(body.Lifetime > 0f))
                         return Inert(InertReason.Data("shot beam without lifetime"), out inertReason);
-                    var beamContext = new Context(armorMultiplier, children, spawns);
-                    var beamTriggers = MapTriggers(ammunition, modifier, 0, beamContext, out inertReason);
+                    var beamTriggers = MapBeamTriggers(ammunition, modifier, armorMultiplier, children, spawns, out inertReason);
                     if (beamTriggers == null) return null;
-                    beamContext.Commit();
                     return BeamDefinition.Shot(barrelIndex, cooldown, energyCost, range, 0f, body.Lifetime,
                         spread: spread, trackingAngle: TrackingAngle(ammunition), friendlyFire: FriendlyFire(body, modifier),
                         triggers: beamTriggers, impact: ammunition.ImpactType == BulletImpactType.HitAllTargets ?
                             BulletImpact.AllTargets : BulletImpact.OverTime, scale: BeamScale(ammunition, modifier),
-                        payload: effects.ToPayload(modifier));
+                        payload: effects.ToPayload(modifier), detonateWhenDestroyed: body.DetonateWhenDestroyed);
                 case WeaponClass.Common:
                 case WeaponClass.MultiShot:
                 case WeaponClass.MashineGun:
@@ -102,13 +100,17 @@ namespace Combat.Integration.Core
                 case WeaponClass.RequiredCharging when !(cooldown > 0f):
                     return Inert(InertReason.Data("charging weapon without fire rate"), out inertReason);
                 case WeaponClass.RequiredCharging when ammunition.Controller is BulletController_Beam:
-                    if (!TryCheckBeam(ammunition, hasGameplayTriggers, range, out inertReason))
+                    if (!TryCheckBeam(ammunition, range, out inertReason))
                         return null;
                     if (!(body.Lifetime > 0f))
                         return Inert(InertReason.Data("shot beam without lifetime"), out inertReason);
+                    var chargedTriggers = MapBeamTriggers(ammunition, modifier, armorMultiplier, children, spawns,
+                        out inertReason);
+                    if (chargedTriggers == null) return null;
                     return BeamDefinition.Charged(barrelIndex, cooldown, energyCost, range, 0f, body.Lifetime,
                         spread: spread, trackingAngle: TrackingAngle(ammunition), friendlyFire: FriendlyFire(body, modifier),
-                        scale: BeamScale(ammunition, modifier), payload: effects.ToPayload(modifier));
+                        scale: BeamScale(ammunition, modifier), payload: effects.ToPayload(modifier), triggers: chargedTriggers,
+                        detonateWhenDestroyed: body.DetonateWhenDestroyed);
                 case WeaponClass.RequiredCharging:
                     var chargeContext = new Context(armorMultiplier, children, spawns);
                     var charged = MapBullet(ammunition, modifier, effects, 0, chargeContext, out inertReason);
@@ -128,12 +130,16 @@ namespace Combat.Integration.Core
                 case WeaponClass.Continuous:
                     if (ammunition.Controller.Type != BulletControllerType.Beam)
                         return Inert(InertReason.Gap($"continuous weapon with controller {ammunition.Controller.Type}"), out inertReason);
-                    if (!TryCheckBeam(ammunition, hasGameplayTriggers, range, out inertReason))
+                    if (!TryCheckBeam(ammunition, range, out inertReason))
                         return null;
+                    var continuousTriggers = MapBeamTriggers(ammunition, modifier, armorMultiplier, children, spawns,
+                        out inertReason);
+                    if (continuousTriggers == null) return null;
 
                     return new BeamDefinition(barrelIndex, cooldown, energyCost * body.Lifetime, energyCost, range, 0f,
                         spread: spread, trackingAngle: TrackingAngle(ammunition), friendlyFire: FriendlyFire(body, modifier),
-                        scale: BeamScale(ammunition, modifier), payload: effects.ToPayload(modifier));
+                        scale: BeamScale(ammunition, modifier), payload: effects.ToPayload(modifier),
+                        triggers: continuousTriggers, detonateWhenDestroyed: body.DetonateWhenDestroyed);
                 default:
                     return Inert(InertReason.Gap($"weapon class {stats.WeaponClass}"), out inertReason);
             }
@@ -160,12 +166,13 @@ namespace Combat.Integration.Core
             return bullet;
         }
 
-        // Common shot beams also take Hit spawn triggers and one hit per target.
-        private static bool TryCheckBeam(Ammunition ammunition, bool hasGameplayTriggers, float range,
-            out InertReason inertReason, bool shot = false)
+        // Common shot beams also take one hit per target. Every beam takes spawn and detonate triggers; the pull field
+        // stays with bullets.
+        private static bool TryCheckBeam(Ammunition ammunition, float range, out InertReason inertReason,
+            bool shot = false)
         {
-            if (hasGameplayTriggers && (!shot || !HasOnlyBeamHitSpawns(ammunition)))
-                inertReason = InertReason.Gap($"beam with trigger {FirstGameplayTrigger(ammunition)}");
+            if (HasGravityField(ammunition))
+                inertReason = InertReason.Gap("beam with trigger GravityField");
             else if (ammunition.ImpactType != BulletImpactType.DamageOverTime &&
                 (!shot || ammunition.ImpactType != BulletImpactType.HitAllTargets))
                 inertReason = InertReason.Gap($"beam with impact {ammunition.ImpactType}");
@@ -179,20 +186,22 @@ namespace Combat.Integration.Core
             return inertReason == null;
         }
 
+        // A beam's triggers, as a bullet's: legacy beams are bullets. Null when a child is inert.
+        private static List<BulletTriggerDefinition> MapBeamTriggers(Ammunition ammunition, WeaponStatModifier modifier,
+            float armorMultiplier, ChildBullet children, SpawnTrigger spawns, out InertReason inertReason)
+        {
+            var context = new Context(armorMultiplier, children, spawns);
+            var triggers = MapTriggers(ammunition, modifier, 0, context, out inertReason);
+            if (triggers != null) context.Commit();
+            return triggers;
+        }
+
         // Legacy BulletStats.BodySize, as a bullet's: the falloff diameter around the beam origin.
         private static float BeamScale(Ammunition ammunition, WeaponStatModifier modifier) =>
             ammunition.Body.Size * (IsArea(ammunition) ? modifier.AoeRadiusMultiplier.Value : 1f);
 
         private static bool IsArea(Ammunition ammunition) =>
             ammunition.ImpactType != BulletImpactType.HitFirstTarget && ammunition.Effects.Count > 0;
-
-        private static bool HasOnlyBeamHitSpawns(Ammunition ammunition)
-        {
-            foreach (var trigger in ammunition.Triggers)
-                if (trigger is BulletTrigger_Detonate || trigger is BulletTrigger_GravityField ||
-                    trigger is BulletTrigger_SpawnBullet && trigger.Condition != BulletTriggerCondition.Hit) return false;
-            return true;
-        }
 
         // The database clamps it to [0, 180°].
         // The ammunition's own flag, or Frontier's ForceFriendlyFire (the Berserker captain perk, legacy BulletFactory).
@@ -481,12 +490,6 @@ namespace Combat.Integration.Core
                 !TryGetEffects(ammunition, hasGameplayTriggers, out var effects, out inertReason))
                 return null;
 
-            if (!(parent.Controller is BulletController_Beam) && trigger.Cooldown > 0f &&
-                condition == BulletTriggerConditions.Hit && parent.Body.HitPoints > 0f)
-            {
-                inertReason = InertReason.Gap("SpawnBullet on Hit with cooldown");
-                return null;
-            }
             var stats = modifier;
             var parentColor = modifier.Color ?? parent.Body.Color;
             stats.Color = trigger.ColorMode.Apply(trigger.Color.ToUnity(), parentColor.ToUnity()).ToData();
@@ -521,9 +524,9 @@ namespace Combat.Integration.Core
                 context.Add(bullet, ammunition, stats);
             }
 
+            // Legacy wraps every SpawnBulletsAction in its cooldown, whatever the condition.
             inertReason = null;
-            return BulletTriggerDefinition.Spawn(condition, bullet, pattern, trigger.RandomFactor,
-                condition == BulletTriggerConditions.Hit && parent.Controller is BulletController_Beam ? trigger.Cooldown : 0f);
+            return BulletTriggerDefinition.Spawn(condition, bullet, pattern, trigger.RandomFactor, Math.Max(trigger.Cooldown, 0f));
         }
 
         // Legacy SpawnBulletsAction: Quantity children (at least one); child i turns by Rotation(i) degrees and starts at
@@ -579,12 +582,12 @@ namespace Combat.Integration.Core
                 case BulletTriggerCondition.Disarmed: return BulletTriggerConditions.Disarmed;
                 case BulletTriggerCondition.Expired: return BulletTriggerConditions.Expired;
                 case BulletTriggerCondition.Detonated: return BulletTriggerConditions.Detonated;
+                case BulletTriggerCondition.Cooldown: return BulletTriggerConditions.Cooldown;
                 default: return BulletTriggerConditions.None;
             }
         }
 
-        // Sound and static visual triggers are ignored. SpawnBullet and Detonate run in the core, except on the
-        // Cooldown condition. GravityField is the pull field: one, on Created only, as the built-in black hole; legacy
+        // Sound and static visual triggers are ignored. SpawnBullet and Detonate run in the core. GravityField is the pull field: one, on Created only, as the built-in black hole; legacy
         // creates the field on other conditions too.
         private static bool TryCheckTriggers(Ammunition ammunition, out bool hasGameplayTriggers, out InertReason inertReason)
         {
@@ -599,13 +602,6 @@ namespace Combat.Integration.Core
                     case BulletEffectType.SpawnStaticSfx:
                         continue;
                     case BulletEffectType.SpawnBullet:
-                        if (trigger.Condition == BulletTriggerCondition.Cooldown)
-                        {
-                            inertReason = InertReason.Gap("SpawnBullet on Cooldown");
-                            return false;
-                        }
-                        hasGameplayTriggers = true;
-                        continue;
                     case BulletEffectType.Detonate:
                         hasGameplayTriggers = true;
                         continue;
@@ -629,13 +625,12 @@ namespace Combat.Integration.Core
             return true;
         }
 
-        private static BulletEffectType FirstGameplayTrigger(Ammunition ammunition)
+        private static bool HasGravityField(Ammunition ammunition)
         {
             foreach (var trigger in ammunition.Triggers)
-                if (trigger.EffectType == BulletEffectType.SpawnBullet || trigger.EffectType == BulletEffectType.Detonate ||
-                    trigger.EffectType == BulletEffectType.GravityField && trigger.Condition != BulletTriggerCondition.Undefined)
-                    return trigger.EffectType;
-            return BulletEffectType.None;
+                if (trigger is BulletTrigger_GravityField && trigger.Condition != BulletTriggerCondition.Undefined)
+                    return true;
+            return false;
         }
 
         // The ammunition's effects in database order with their raw powers; ToPayload applies a modifier. Legacy

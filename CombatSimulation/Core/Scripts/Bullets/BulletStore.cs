@@ -41,6 +41,9 @@ namespace CombatSimulation.Core
         // An AllTargets beam: the bodies this shot has hit. The store keeps the set with the slot.
         public HashSet<EntityId> BeamHitTargets;
         public IReadOnlyList<BulletTriggerDefinition> Triggers => IsBeam ? BeamDefinition.Triggers : Definition.Triggers;
+        public BulletTriggerConditions TriggerConditions =>
+            IsBeam ? BeamDefinition.TriggerConditions : Definition.TriggerConditions;
+        public bool DetonateWhenDestroyed => IsBeam ? BeamDefinition.DetonateWhenDestroyed : Definition.DetonateWhenDestroyed;
 
         // The children spawned for one spawn tick, across triggers: the sequence of the next child's identity.
         public long ChildTick;
@@ -478,14 +481,16 @@ namespace CombatSimulation.Core
             }
         }
 
-        // Stage 12. The indices of marked bullets and of bullets with pending Hit triggers, in entity ID order, so the
-        // events do not depend on storage. Insertion sort: it allocates nothing, and few bullets leave in one tick.
+        // Stage 12. The indices of marked bullets, of bullets with pending Hit triggers and of bullets with Cooldown
+        // triggers, in entity ID order, so the events do not depend on storage. Insertion sort: it allocates nothing, and
+        // few bullets leave in one tick.
         public void CollectRemovals(List<int> result)
         {
             result.Clear();
             for (var i = 0; i < _count; ++i)
             {
-                if (!_items[i].IsAlive || (_items[i].PendingRemoval == RemovalReason.None && _items[i].PendingHits == 0))
+                if (!_items[i].IsAlive || (_items[i].PendingRemoval == RemovalReason.None && _items[i].PendingHits == 0 &&
+                    (_items[i].TriggerConditions & BulletTriggerConditions.Cooldown) == 0))
                     continue;
 
                 var id = _items[i].Id.Value;

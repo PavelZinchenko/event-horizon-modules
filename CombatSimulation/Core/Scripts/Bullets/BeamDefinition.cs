@@ -13,17 +13,18 @@ namespace CombatSimulation.Core
         // The damage and effects build the payload (ImpactPayload.FromScalars); with a payload they keep their defaults.
         public BeamDefinition(int barrelIndex, float cooldown, float activationCost, float energyPerSecond,
             float range, float damagePerSecond, int damageType = 0, float spread = 0f, float trackingAngle = 0f,
-            ImpactEffects effects = default, bool friendlyFire = false, float scale = 0f, ImpactPayload payload = null)
+            ImpactEffects effects = default, bool friendlyFire = false, float scale = 0f, ImpactPayload payload = null,
+            IReadOnlyList<BulletTriggerDefinition> triggers = null, bool detonateWhenDestroyed = true)
             : this(barrelIndex, cooldown, activationCost, energyPerSecond, range, spread, trackingAngle, 0f, 0f,
-                BuildPayload(payload, damagePerSecond, damageType, effects), null, 1f, friendlyFire, null, BulletImpact.OverTime,
-                scale)
+                BuildPayload(payload, damagePerSecond, damageType, effects), null, 1f, friendlyFire, triggers,
+                BulletImpact.OverTime, scale, detonateWhenDestroyed)
         {
         }
 
         private BeamDefinition(int barrelIndex, float cooldown, float activationCost, float energyPerSecond,
             float range, float spread, float trackingAngle, float lifetime, float chargeTime, ImpactPayload payload,
             BeamDefinition uncharged, float charge, bool friendlyFire, IReadOnlyList<BulletTriggerDefinition> triggers,
-            BulletImpact impact, float scale)
+            BulletImpact impact, float scale, bool detonateWhenDestroyed)
         {
             if (barrelIndex < 0) throw new ArgumentOutOfRangeException(nameof(barrelIndex));
             ValidateAmount(cooldown, nameof(cooldown));
@@ -50,14 +51,16 @@ namespace CombatSimulation.Core
             if (impact == BulletImpact.OverTime && payload.HasMomentum)
                 throw new ArgumentException("A beam over time takes no momentum.", nameof(payload));
             var copied = new List<BulletTriggerDefinition>();
+            var conditions = BulletTriggerConditions.None;
             if (triggers != null)
                 foreach (var trigger in triggers)
                 {
-                    if (trigger == null || trigger.IsDetonate || trigger.Conditions != BulletTriggerConditions.Hit)
-                        throw new ArgumentException("Beams support Hit spawn triggers only.", nameof(triggers));
-                    copied.Add(trigger);
+                    copied.Add(trigger ?? throw new ArgumentNullException(nameof(triggers)));
+                    conditions |= trigger.Conditions;
                 }
             Triggers = copied.AsReadOnly();
+            TriggerConditions = conditions;
+            DetonateWhenDestroyed = detonateWhenDestroyed;
             Impact = impact;
             BarrelIndex = barrelIndex;
             Cooldown = cooldown;
@@ -80,24 +83,27 @@ namespace CombatSimulation.Core
         public static BeamDefinition Shot(int barrelIndex, float cooldown, float energyCost, float range,
             float damagePerSecond, float lifetime, int damageType = 0, float spread = 0f, float trackingAngle = 0f,
             ImpactEffects effects = default, bool friendlyFire = false, IReadOnlyList<BulletTriggerDefinition> triggers = null,
-            BulletImpact impact = BulletImpact.OverTime, float scale = 0f, ImpactPayload payload = null)
+            BulletImpact impact = BulletImpact.OverTime, float scale = 0f, ImpactPayload payload = null,
+            bool detonateWhenDestroyed = true)
         {
             if (!(lifetime > 0f)) throw new ArgumentOutOfRangeException(nameof(lifetime));
             return new BeamDefinition(barrelIndex, cooldown, energyCost, 0f, range, spread, trackingAngle, lifetime, 0f,
-                BuildPayload(payload, damagePerSecond, damageType, effects), null, 1f, friendlyFire, triggers, impact, scale);
+                BuildPayload(payload, damagePerSecond, damageType, effects), null, 1f, friendlyFire, triggers, impact, scale,
+                detonateWhenDestroyed);
         }
 
         // Legacy ChargeableCannon with a beam controller: a full charge takes chargeTime seconds (1 / FireRate) and
         // energyCost energy. The beam lives Lifetime seconds at a full charge.
         public static BeamDefinition Charged(int barrelIndex, float chargeTime, float energyCost, float range,
             float damagePerSecond, float lifetime, int damageType = 0, float spread = 0f, float trackingAngle = 0f,
-            ImpactEffects effects = default, bool friendlyFire = false, float scale = 0f, ImpactPayload payload = null)
+            ImpactEffects effects = default, bool friendlyFire = false, float scale = 0f, ImpactPayload payload = null,
+            IReadOnlyList<BulletTriggerDefinition> triggers = null, bool detonateWhenDestroyed = true)
         {
             if (!(chargeTime > 0f) || float.IsInfinity(chargeTime)) throw new ArgumentOutOfRangeException(nameof(chargeTime));
             if (!(lifetime > 0f)) throw new ArgumentOutOfRangeException(nameof(lifetime));
             return new BeamDefinition(barrelIndex, 0f, energyCost, 0f, range, spread, trackingAngle, lifetime, chargeTime,
-                BuildPayload(payload, damagePerSecond, damageType, effects), null, 1f, friendlyFire, null, BulletImpact.OverTime,
-                scale);
+                BuildPayload(payload, damagePerSecond, damageType, effects), null, 1f, friendlyFire, triggers,
+                BulletImpact.OverTime, scale, detonateWhenDestroyed);
         }
 
         private static ImpactPayload BuildPayload(ImpactPayload payload, float damagePerSecond, int damageType,
@@ -147,7 +153,14 @@ namespace CombatSimulation.Core
         // The effects of a contact, in database order: per second for OverTime; per new target for AllTargets.
         public ImpactPayload Payload { get; }
         public bool FriendlyFire { get; }
+
+        // A legacy beam is a bullet, so its triggers take every condition (docs/combat_simulator/core_weapons.md,
+        // "Triggers").
         public IReadOnlyList<BulletTriggerDefinition> Triggers { get; }
+        public BulletTriggerConditions TriggerConditions { get; }
+
+        // Legacy Body.DetonateWhenDestroyed: a beam that a Detonate trigger on Hit stops runs its Detonated triggers.
+        public bool DetonateWhenDestroyed { get; }
         public BulletImpact Impact { get; }
 
         // A shot beam's lifetime in seconds; 0 for a continuous beam.
@@ -167,15 +180,17 @@ namespace CombatSimulation.Core
         // Legacy BulletStats with PowerLevel c: damage and effect powers x c, range x c (0 at c <= 0.1). The lifetime x
         // (0.5 + 0.5c), as legacy scales the flash of a continuous controller
         // (docs/combat_simulator/behaviour_changes.md, "Charged beam lifetime"). A full charge is the uncharged
-        // definition.
+        // definition. Each child takes the charge, as a charged bullet's does.
         internal BeamDefinition WithCharge(float charge)
         {
             var beam = Uncharged;
             if (charge >= 1f) return beam;
+            var triggers = BulletDefinition.ChargeTriggers(beam.Triggers, charge,
+                new Dictionary<BulletDefinition, BulletDefinition>());
             return new BeamDefinition(beam.BarrelIndex, beam.Cooldown, beam.ActivationCost, beam.EnergyPerSecond,
                 beam.Range * (charge > 0.1f ? charge : 0f), beam.Spread, beam.TrackingAngle,
                 beam.Lifetime * (0.5f + 0.5f * charge), beam.ChargeTime, beam.Payload.WithCharge(charge), beam, charge,
-                beam.FriendlyFire, beam.Triggers, beam.Impact, beam.Scale * (0.5f + 0.5f * charge));
+                beam.FriendlyFire, triggers, beam.Impact, beam.Scale * (0.5f + 0.5f * charge), beam.DetonateWhenDestroyed);
         }
 
         internal override void Validate(int barrelCount)

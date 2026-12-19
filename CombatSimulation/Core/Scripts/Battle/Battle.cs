@@ -235,6 +235,7 @@ namespace CombatSimulation.Core
         internal TailSegmentStore Segments => _world.Segments;
         internal ShipEntity FindShip(EntityId id) => _world.FindShip(id);
         internal BodyId CarrierBody(ShipEntity ship, int barrelIndex) => _world.CarrierBody(ship, barrelIndex);
+        internal Vec2 BeamMuzzle(ShipEntity ship, int barrelIndex) => _world.BeamMuzzle(ship, barrelIndex);
         internal bool TryGetBullet(EntityId id, out int index)
         {
             index = -1;
@@ -598,7 +599,7 @@ namespace CombatSimulation.Core
         }
 
         // The owner runs the triggers of each bullet before its removal record, so the stream names the parent of every
-        // child. A bullet with only Hit triggers due stays.
+        // child. A bullet with only Hit or Cooldown triggers due stays.
         private void RemoveBullets()
         {
             _world.Bullets.CollectRemovals(_bulletRemovals);
@@ -608,6 +609,10 @@ namespace CombatSimulation.Core
                 var conditions = _triggers.RunStructureTriggers(index);
                 ref readonly var bullet = ref _world.Bullets[index];
                 if (bullet.PendingRemoval == RemovalReason.None) continue;
+                // A continuous beam that its Detonate trigger stopped leaves its device.
+                if (bullet.IsBeam && bullet.PendingRemoval == RemovalReason.Death && FindShip(bullet.ParentId) is ShipEntity ship &&
+                    bullet.DeviceIndex < ship.DeviceCount && ship.GetDevice(bullet.DeviceIndex) is BeamDevice device)
+                    device.Detach(_world.Bullets.GetHandle(index), Tick, false);
                 _network?.OutgoingHits.RemoveAttacker(bullet.Id, Tick + 1);
                 _world.Events.Add(BattleEvent.BulletRemoval(BattleId, Tick, _world.Events.Count, bullet, conditions,
                     _world.Authority(bullet.Owner)));

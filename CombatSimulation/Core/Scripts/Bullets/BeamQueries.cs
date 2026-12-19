@@ -152,14 +152,7 @@ namespace CombatSimulation.Core
         }
 
         // The barrel's muzzle on its carrier (the hull or the barrel's satellite), at the carrier's current pose.
-        private static Vec2 Muzzle(Battle battle, ShipEntity ship, int barrelIndex)
-        {
-            var world = battle.World;
-            var barrel = ship.Definition.Barrels[barrelIndex];
-            var carrier = battle.CarrierBody(ship, barrelIndex);
-            return world.Torus.Wrap(world.GetPosition(carrier) +
-                world.GetRotation(carrier).Rotate(barrel.PositionAt(ship.GetBarrel(barrelIndex).Angle)));
-        }
+        private static Vec2 Muzzle(Battle battle, ShipEntity ship, int barrelIndex) => battle.BeamMuzzle(ship, barrelIndex);
 
         // Legacy LookAtTargetController: a tracking beam points at the centre of the target it touched in the previous
         // tick, at most TrackingAngle from the barrel; without one it turns by up to the full spread either way. Legacy

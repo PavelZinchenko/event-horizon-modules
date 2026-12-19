@@ -25,8 +25,8 @@ namespace CombatSimulation.Core.Tests
             new BulletDefinition(0.25f, 20f, 10f, 5f, triggers: triggers, detonateWhenDestroyed: detonateWhenDestroyed);
 
         private static BulletTriggerDefinition Spawn(BulletTriggerConditions conditions, BulletDefinition bullet = null,
-            BulletSpawnPattern pattern = null, float randomFactor = 0f) =>
-            BulletTriggerDefinition.Spawn(conditions, bullet ?? Child, pattern, randomFactor);
+            BulletSpawnPattern pattern = null, float randomFactor = 0f, float cooldown = 0f) =>
+            BulletTriggerDefinition.Spawn(conditions, bullet ?? Child, pattern, randomFactor, cooldown);
 
         private static Driver Fire(BulletDefinition bullet, Vec2? target = null)
         {
@@ -188,6 +188,48 @@ namespace CombatSimulation.Core.Tests
                 Expiry(Bolt(false, BulletTriggerDefinition.Detonate(BulletTriggerConditions.Expired))).RemovalConditions);
         }
 
+        // Legacy Bullet.UpdatePhysics runs OnCooldown actions after each move, through Cooldown.TryUpdate: ready at once,
+        // then once per period. The last run comes in the tick the bullet expires.
+        [TestCase(0f, 1)]
+        [TestCase(0.1f, 5)]
+        public void ACooldownTriggerRunsAfterTheFirstMoveAndThenOncePerPeriod(float cooldown, int period)
+        {
+            var driver = Fire(Bolt(Spawn(BulletTriggerConditions.Cooldown, cooldown: cooldown)));
+
+            var events = driver.StepCollecting(40);
+            var parent = Spawns(events).First(e => e.ParentId == driver.Entity(1));
+            var removal = CannonTests.BulletRemovals(events).Single(e => e.EntityId == parent.EntityId);
+            Assert.AreEqual(RemovalReason.Expiry, removal.RemovalReason);
+            Assert.AreEqual(BulletTriggerConditions.Expired | BulletTriggerConditions.Destroyed, removal.RemovalConditions);
+
+            var expected = new List<long>();
+            for (var tick = parent.Tick; tick <= removal.Tick; tick += period) expected.Add(tick);
+            var children = ChildrenOf(events, parent.EntityId);
+            CollectionAssert.AreEqual(expected, children.Select(c => c.Tick).ToArray());
+            for (var i = 0; i < children.Count; ++i)
+                Assert.AreEqual(SpawnIdentity.CreateChild(parent.EntityId, expected[i] + 1, 0, 0, 0), children[i].EntityId);
+        }
+
+        // Legacy wraps every spawn action in its cooldown: a cloud that touches a ship each tick spawns once per period.
+        [Test]
+        public void AHitTriggerWithACooldownRunsOncePerPeriodOnABullet()
+        {
+            var cloud = new BulletDefinition(3f, 0f, 0f, 1f, impact: BulletImpact.OverTime, lifetime: 0.5f,
+                triggers: new[] { Spawn(BulletTriggerConditions.Hit, cooldown: 0.1f) });
+            var driver = Fire(cloud, new Vec2(53f, 50f));
+
+            var events = driver.StepCollecting(40);
+            var parent = Spawns(events).First(e => e.BulletDefinition == cloud);
+            var hitTicks = RammingTests.Hits(events).Where(e => e.AttackerId == parent.EntityId).Select(e => e.Tick)
+                .Distinct().ToList();
+            Assert.Greater(hitTicks.Count, 10);
+
+            var expected = new List<long>();
+            foreach (var tick in hitTicks)
+                if (expected.Count == 0 || tick >= expected[expected.Count - 1] + 5) expected.Add(tick);
+            CollectionAssert.AreEqual(expected, ChildrenOf(events, parent.EntityId).Select(c => c.Tick).ToArray());
+        }
+
         [Test]
         public void CreatedTriggersNestInTheSpawnTick()
         {
@@ -345,7 +387,7 @@ namespace CombatSimulation.Core.Tests
         public void TriggerDefinitionsRejectInvalidValues()
         {
             Assert.Throws<ArgumentOutOfRangeException>(() => BulletTriggerDefinition.Detonate(BulletTriggerConditions.None));
-            Assert.Throws<ArgumentOutOfRangeException>(() => BulletTriggerDefinition.Detonate((BulletTriggerConditions)64));
+            Assert.Throws<ArgumentOutOfRangeException>(() => BulletTriggerDefinition.Detonate((BulletTriggerConditions)128));
             Assert.Throws<ArgumentNullException>(() => BulletTriggerDefinition.Spawn(BulletTriggerConditions.Hit, null));
             Assert.Throws<ArgumentOutOfRangeException>(() =>
                 BulletTriggerDefinition.Spawn(BulletTriggerConditions.Hit, Child, randomFactor: 1.5f));

@@ -396,11 +396,11 @@ namespace CombatSimulation.Core
 
         private void DetachBeam(in BulletEntity beam, EntityHandle handle) => DetachBeam(beam, handle, Tick);
 
-        private void DetachBeam(in BulletEntity beam, EntityHandle handle, long stopTick)
+        private void DetachBeam(in BulletEntity beam, EntityHandle handle, long stopTick, bool startsCooldown = true)
         {
             var ship = _world.FindShip(beam.ParentId);
             if (ship != null && beam.DeviceIndex < ship.DeviceCount && ship.GetDevice(beam.DeviceIndex) is BeamDevice device)
-                device.Detach(handle, stopTick);
+                device.Detach(handle, stopTick, startsCooldown);
         }
 
         // A remote bullet that this device removed before its owner confirmed it (expiry, beam stop).
