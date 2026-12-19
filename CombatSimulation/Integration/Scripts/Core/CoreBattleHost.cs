@@ -302,7 +302,8 @@ namespace Combat.Integration.Core
         protected T OnMainThread<T>(Func<T> call) =>
             _source is LocalBattleSource local ? local.OnMainThread(call) : call();
 
-        // The console lists the inert devices once per battle, by mapped ship or drone.
+        // The console lists the inert devices once per battle, by mapped ship or drone. The mapper already logged the
+        // CoreGap and DataError reasons as errors (InertReason.Log).
         protected void LogInertDevices(ICoreLookSource mapper)
         {
             var report = new System.Text.StringBuilder();
@@ -313,7 +314,7 @@ namespace Combat.Integration.Core
                 {
                     var device = mapping.Devices[i];
                     if (!device.IsInert) continue;
-                    report.AppendLine($"  {mapping.Name}, device {i}: {device.Name}: {device.InertReason}");
+                    report.AppendLine($"  {mapping.Name}, device {i}: {device.Name}: {device.InertReason} ({device.InertReason.Kind})");
                     ++count;
                 }
             }

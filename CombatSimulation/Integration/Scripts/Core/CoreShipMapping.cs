@@ -212,7 +212,7 @@ namespace Combat.Integration.Core
 
     public readonly struct CoreDeviceInfo
     {
-        public CoreDeviceInfo(string name, int keyBinding, SpriteId icon, float activationCost, string inertReason,
+        public CoreDeviceInfo(string name, int keyBinding, SpriteId icon, float activationCost, InertReason inertReason,
             bool releaseImmediately = false)
         {
             Name = name;
@@ -235,7 +235,7 @@ namespace Combat.Integration.Core
         public readonly float ActivationCost;
 
         // Not null for an inert device.
-        public readonly string InertReason;
+        public readonly InertReason InertReason;
 
         // Legacy ShouReleaseButtonImmediately for this system alone: a button of systems that all have it cannot be
         // locked by a double tap.

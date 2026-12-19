@@ -11,7 +11,7 @@ using GameDatabase.Model;
 namespace Combat.Integration.Core
 {
     // Maps one weapon with new-format ammunition to a core cannon or beam. A weapon with any part the core cannot run
-    // is inert as a whole; the reason names that part. The mapper covers:
+    // is inert as a whole; the reason names that part and its kind (InertReason). The mapper covers:
     // - recoil, push, the Impulse effect and several damage effects on cannons;
     // - SpawnBullet and Detonate triggers, with child bullets mapped as cannon bullets. A child the core cannot run
     //   makes the weapon inert with the child's own reason;
@@ -38,11 +38,11 @@ namespace Combat.Integration.Core
         // its nesting limit has none, as legacy built no action for it.
         public delegate void SpawnTrigger(BulletTriggerDefinition trigger, BulletTrigger_SpawnBullet source);
 
-        public static DeviceDefinition Map(IWeaponData weapon, int barrelIndex, float armorMultiplier, out string inertReason) =>
+        public static DeviceDefinition Map(IWeaponData weapon, int barrelIndex, float armorMultiplier, out InertReason inertReason) =>
             Map(weapon, barrelIndex, armorMultiplier, null, null, out inertReason);
 
         public static DeviceDefinition Map(IWeaponData weapon, int barrelIndex, float armorMultiplier, ChildBullet children,
-            SpawnTrigger spawns, out string inertReason)
+            SpawnTrigger spawns, out InertReason inertReason)
         {
             var stats = weapon.Weapon.Stats;
             var ammunition = weapon.Ammunition;
@@ -55,7 +55,7 @@ namespace Combat.Integration.Core
 
             var cooldown = Cooldown(stats.FireRate, modifier.FireRateMultiplier.Value);
             if (float.IsInfinity(cooldown))
-                return Inert("fire rate blocked by modifiers", out inertReason);
+                return Inert(InertReason.Intended("fire rate blocked by modifiers"), out inertReason);
 
             var body = ammunition.Body;
             var energyCost = body.EnergyCost * modifier.EnergyCostMultiplier.Value;
@@ -69,7 +69,7 @@ namespace Combat.Integration.Core
                         return null;
                     // Legacy BulletStats.GetBulletLifetime: a beam controller has no speed.
                     if (!(body.Lifetime > 0f))
-                        return Inert("shot beam without lifetime", out inertReason);
+                        return Inert(InertReason.Data("shot beam without lifetime"), out inertReason);
                     var beamContext = new Context(armorMultiplier, children, spawns);
                     var beamTriggers = MapTriggers(ammunition, modifier, 0, beamContext, out inertReason);
                     if (beamTriggers == null) return null;
@@ -87,13 +87,13 @@ namespace Combat.Integration.Core
                     var mode = ToCannonMode(stats.WeaponClass);
                     var magazine = mode == CannonMode.MultiShot || mode == CannonMode.MachineGun ? stats.Magazine : 1;
                     if (magazine < 1)
-                        return Inert($"weapon class {stats.WeaponClass} without magazine", out inertReason);
+                        return Inert(InertReason.Data($"weapon class {stats.WeaponClass} without magazine"), out inertReason);
                     // Fire-rate modifiers scale the shots of a magazine too.
                     var magazineCooldown = mode == CannonMode.MachineGun
                         ? Cooldown(stats.MagazineFireRate, modifier.FireRateMultiplier.Value)
                         : 0f;
                     if (float.IsInfinity(magazineCooldown))
-                        return Inert("fire rate blocked by modifiers", out inertReason);
+                        return Inert(InertReason.Intended("fire rate blocked by modifiers"), out inertReason);
                     var context = new Context(armorMultiplier, children, spawns);
                     var bullet = MapBullet(ammunition, modifier, effects, 0, context, out inertReason);
                     if (bullet == null)
@@ -103,12 +103,12 @@ namespace Combat.Integration.Core
                         magazineCooldown);
                 // Legacy ChargeableCannon: a fire rate of 0 or below never charges.
                 case WeaponClass.RequiredCharging when !(cooldown > 0f):
-                    return Inert("charging weapon without fire rate", out inertReason);
+                    return Inert(InertReason.Data("charging weapon without fire rate"), out inertReason);
                 case WeaponClass.RequiredCharging when ammunition.Controller is BulletController_Beam:
                     if (!TryCheckBeam(ammunition, hasGameplayTriggers, effects, range, out inertReason))
                         return null;
                     if (!(body.Lifetime > 0f))
-                        return Inert("shot beam without lifetime", out inertReason);
+                        return Inert(InertReason.Data("shot beam without lifetime"), out inertReason);
                     var chargedDamage = effects.BeamDamage;
                     return BeamDefinition.Charged(barrelIndex, cooldown, energyCost, range,
                         chargedDamage.Amount * modifier.DamageMultiplier.Value, body.Lifetime, chargedDamage.DamageType,
@@ -131,7 +131,7 @@ namespace Combat.Integration.Core
                     return new CannonDefinition(barrelIndex, cooldown, energyCost, spread, continuousBullet, CannonMode.Continuous);
                 case WeaponClass.Continuous:
                     if (ammunition.Controller.Type != BulletControllerType.Beam)
-                        return Inert($"continuous weapon with controller {ammunition.Controller.Type}", out inertReason);
+                        return Inert(InertReason.Gap($"continuous weapon with controller {ammunition.Controller.Type}"), out inertReason);
                     if (!TryCheckBeam(ammunition, hasGameplayTriggers, effects, range, out inertReason))
                         return null;
 
@@ -140,22 +140,22 @@ namespace Combat.Integration.Core
                         damage.Amount * modifier.DamageMultiplier.Value, damage.DamageType, spread, TrackingAngle(ammunition),
                         effects.ToCore(modifier), friendlyFire: FriendlyFire(body, modifier));
                 default:
-                    return Inert($"weapon class {stats.WeaponClass}", out inertReason);
+                    return Inert(InertReason.Gap($"weapon class {stats.WeaponClass}"), out inertReason);
             }
         }
 
         // The bullet of a device without a weapon, as legacy BulletFactory builds it from the device's modifier at
         // power level 1. A beam, or a bullet that needs its live ship, cannot be a death spawn.
         public static BulletDefinition MapDeviceBullet(Ammunition ammunition, WeaponStatModifier modifier,
-            float armorMultiplier, ChildBullet children, SpawnTrigger spawns, out string inertReason)
+            float armorMultiplier, ChildBullet children, SpawnTrigger spawns, out InertReason inertReason)
         {
             if (!TryCheckTriggers(ammunition, out var hasGameplayTriggers, out inertReason) ||
                 !TryGetEffects(ammunition, hasGameplayTriggers, out var effects, out inertReason))
                 return null;
             if (ammunition.Controller is BulletController_Beam)
-                return InertBullet("device with a beam", out inertReason);
+                return InertBullet(InertReason.Gap("device with a beam"), out inertReason);
             if (ammunition.Body.AttachedToParent || ammunition.Controller is BulletController_Harpoon)
-                return InertBullet("death spawn attached to its ship", out inertReason);
+                return InertBullet(InertReason.Gap("death spawn attached to its ship"), out inertReason);
 
             var context = new Context(armorMultiplier, children, spawns);
             var bullet = MapBullet(ammunition, modifier, effects, 0, context, out inertReason);
@@ -167,33 +167,33 @@ namespace Combat.Integration.Core
 
         // Common shot beams also take Hit spawn triggers and one hit per target.
         private static bool TryCheckBeam(Ammunition ammunition, bool hasGameplayTriggers, in Effects effects, float range,
-            out string inertReason, bool shot = false)
+            out InertReason inertReason, bool shot = false)
         {
             if (hasGameplayTriggers && (!shot || !HasOnlyBeamHitSpawns(ammunition)))
-                inertReason = $"beam with trigger {FirstGameplayTrigger(ammunition)}";
+                inertReason = InertReason.Gap($"beam with trigger {FirstGameplayTrigger(ammunition)}");
             else if (effects.Damage.Count > 1)
-                inertReason = "beam with several damage effects";
+                inertReason = InertReason.Gap("beam with several damage effects");
             // The ramp adds to the beam's one damage type.
             else if (effects.Ramp > 0f && effects.Damage.Count > 0 && effects.Damage[0].DamageType != effects.RampType)
-                inertReason = "progressive damage of another type";
+                inertReason = InertReason.Gap("progressive damage of another type");
             else if (effects.Push != 0f || effects.RadialPush != 0f || effects.RadialPushWithFalloff != 0f)
-                inertReason = "beam with push";
+                inertReason = InertReason.Gap("beam with push");
             else if (effects.Momentum != 0f)
-                inertReason = "beam with impulse";
+                inertReason = InertReason.Gap("beam with impulse");
             else if (effects.Restore > 0f)
-                inertReason = "beam with restore lifetime";
+                inertReason = InertReason.Gap("beam with restore lifetime");
             else if (effects.Devour)
-                inertReason = "beam with devour";
+                inertReason = InertReason.Gap("beam with devour");
             else if (effects.HasFalloff)
-                inertReason = "beam with falloff";
+                inertReason = InertReason.Gap("beam with falloff");
             else if (ammunition.ImpactType != BulletImpactType.DamageOverTime &&
                 (!shot || ammunition.ImpactType != BulletImpactType.HitAllTargets))
-                inertReason = $"beam with impact {ammunition.ImpactType}";
+                inertReason = InertReason.Gap($"beam with impact {ammunition.ImpactType}");
             else if (!(range > 0f))
-                inertReason = "beam without range";
+                inertReason = InertReason.Data("beam without range");
             // Legacy BulletFactory leaves a beam without a parent at its spawn pose; the core ray rides on its barrel.
             else if (!ammunition.Body.AttachedToParent)
-                inertReason = "beam not attached to the parent";
+                inertReason = InertReason.Gap("beam not attached to the parent");
             else
                 inertReason = null;
             return inertReason == null;
@@ -239,7 +239,7 @@ namespace Combat.Integration.Core
         // (BulletStats.Recoil), none for a bullet attached to its parent (ApplyRecoil). Power level 1: no charge. A child
         // also scales its speed and range by AoeRadiusMultiplier.
         private static BulletDefinition MapBullet(Ammunition ammunition, WeaponStatModifier modifier, in Effects effects,
-            int level, Context context, out string inertReason)
+            int level, Context context, out InertReason inertReason)
         {
             var body = ammunition.Body;
             var nested = level > 0;
@@ -260,7 +260,7 @@ namespace Combat.Integration.Core
                 case BulletController_Homing controller:
                     // SmartAim is not supported: no built-in ammunition sets it.
                     if (controller.SmartAim)
-                        return InertBullet("homing with smart aim", out inertReason);
+                        return InertBullet(InertReason.Gap("homing with smart aim"), out inertReason);
                     homing = true;
                     magnetic = controller.IgnoreRotation;
                     startingVelocity = controller.StartingVelocityModifier;
@@ -274,44 +274,44 @@ namespace Combat.Integration.Core
                     break;
                 case BulletController_Harpoon _:
                     if (body.AttachedToParent || nested || !(body.Range > 0f))
-                        return InertBullet("harpoon without a ship parent or range", out inertReason);
+                        return InertBullet(InertReason.Gap("harpoon without a ship parent or range"), out inertReason);
                     harpoon = true;
                     break;
                 case BulletController_StickyMine controller:
                     if (body.AttachedToParent)
-                        return InertBullet("sticky bullet attached to the parent", out inertReason);
+                        return InertBullet(InertReason.Gap("sticky bullet attached to the parent"), out inertReason);
                     if (!(controller.Lifetime > 0f))
-                        return InertBullet("sticky bullet without lifetime", out inertReason);
+                        return InertBullet(InertReason.Data("sticky bullet without lifetime"), out inertReason);
                     stickyLifetime = controller.Lifetime;
                     break;
                 // Legacy AuraController grows over Body.Lifetime; without one it divides by zero.
                 case BulletController_AuraEmitter _:
                     if (!(body.Lifetime > 0f))
-                        return InertBullet("aura without lifetime", out inertReason);
+                        return InertBullet(InertReason.Data("aura without lifetime"), out inertReason);
                     aura = true;
                     break;
                 case BulletController_Parametric controller:
                     parametric = new CoreParametricPath(controller);
                     break;
                 default:
-                    return InertBullet($"cannon with controller {ammunition.Controller.Type}", out inertReason);
+                    return InertBullet(InertReason.Gap($"cannon with controller {ammunition.Controller.Type}"), out inertReason);
             }
             // Legacy AuraController sizes the aura by its lifetime, which its weapon renews. No built-in aura restores it.
             if (aura && effects.Restore > 0f)
-                return InertBullet("aura with restore lifetime", out inertReason);
+                return InertBullet(InertReason.Gap("aura with restore lifetime"), out inertReason);
 
             // Area and over-time impacts. A damage-over-time contact is one interval at a fixed rate.
             var impact = ToImpact(ammunition.ImpactType);
             if (impact == BulletImpact.OverTime)
             {
                 if (effects.Push != 0f || effects.RadialPush != 0f || effects.RadialPushWithFalloff != 0f)
-                    return InertBullet("push over time", out inertReason);
+                    return InertBullet(InertReason.Gap("push over time"), out inertReason);
                 if (effects.HasFalloff)
-                    return InertBullet("falloff over time", out inertReason);
+                    return InertBullet(InertReason.Gap("falloff over time"), out inertReason);
                 // Legacy shares one ramp among every target of the bullet, and any new contact restarts it. No built-in
                 // bullet has it.
                 if (effects.Ramp > 0f)
-                    return InertBullet("progressive damage on a bullet", out inertReason);
+                    return InertBullet(InertReason.Gap("progressive damage on a bullet"), out inertReason);
             }
 
             // Without a prefab legacy uses the area-of-effect bullet (BulletFactory.BulletShape: Mine). A beam shape on
@@ -324,31 +324,31 @@ namespace Combat.Integration.Core
             {
                 var prefab = body.BulletPrefab;
                 if (aura || prefab.Margins >= 1f || prefab.Deformation <= -1f)
-                    return InertBullet("wave with degenerate shape or aura", out inertReason);
+                    return InertBullet(InertReason.Gap("wave with degenerate shape or aura"), out inertReason);
                 // The arc's scale follows its age; a path would scale it too.
                 if (parametric != null)
-                    return InertBullet("parametric wave", out inertReason);
+                    return InertBullet(InertReason.Gap("parametric wave"), out inertReason);
                 wave = new WaveDefinition(prefab.Margins, prefab.Deformation);
             }
             float colliderRadius;
             if (beamBolt)
             {
                 if (!(ammunition.Controller is BulletController_Projectile) && parametric == null)
-                    return InertBullet($"beam bolt with controller {ammunition.Controller.Type}", out inertReason);
+                    return InertBullet(InertReason.Gap($"beam bolt with controller {ammunition.Controller.Type}"), out inertReason);
                 if (body.HitPoints > 0f)
-                    return InertBullet("beam bolt with hit points", out inertReason);
+                    return InertBullet(InertReason.Gap("beam bolt with hit points"), out inertReason);
                 if (body.AttachedToParent)
-                    return InertBullet("beam bolt attached to the parent", out inertReason);
+                    return InertBullet(InertReason.Gap("beam bolt attached to the parent"), out inertReason);
                 colliderRadius = BeamBoltRadius;
             }
             else if (!TryGetColliderRadius(shape, body.BulletPrefab, out colliderRadius))
-                return InertBullet($"bullet shape {shape}", out inertReason);
+                return InertBullet(InertReason.Gap($"bullet shape {shape}"), out inertReason);
 
             // Physics attaches bullets to bodies only; legacy attaches a child to its parent bullet.
             if (body.AttachedToParent && nested)
-                return InertBullet("bullet attached to a bullet", out inertReason);
+                return InertBullet(InertReason.Gap("bullet attached to a bullet"), out inertReason);
             if (body.AttachedToParent && homing)
-                return InertBullet("homing bullet attached to the parent", out inertReason);
+                return InertBullet(InertReason.Gap("homing bullet attached to the parent"), out inertReason);
 
             // Legacy BulletStats.BodySize: an area with effects also scales by AoeRadiusMultiplier. A positive
             // Body.Lifetime replaces range / speed (GetBulletLifetime). Legacy AuraController grows the body to
@@ -361,11 +361,11 @@ namespace Combat.Integration.Core
             var range = body.Range * modifier.RangeMultiplier.Value * aoe;
             var lifetime = body.Lifetime > 0f ? body.Lifetime : 0f;
             if (!(radius > 0f) || !(speed >= 0f) || !(range >= 0f) || !(lifetime > 0f || (speed > 0f && range > 0f)))
-                return InertBullet("bullet without size, speed or range", out inertReason);
+                return InertBullet(InertReason.Data("bullet without size, speed or range"), out inertReason);
             // Legacy BulletFactory makes a moving beam only with a speed; without one its ray never gets a length. A
             // Parametric beam without a speed takes its ray from its path.
             if (beamBolt && !(speed > 0f) && parametric == null)
-                return InertBullet("beam bolt without speed", out inertReason);
+                return InertBullet(InertReason.Data("beam bolt without speed"), out inertReason);
             // Legacy BulletFactory.CreateController: Length, or BodySize when it is 0 (BulletStats.Length: a child also
             // scales it by AoeRadiusMultiplier).
             var beamLength = !beamBolt ? 0f : body.Length > 0f ? body.Length * aoe : scale;
@@ -455,7 +455,7 @@ namespace Combat.Integration.Core
         // (docs/combat_simulator/behaviour_changes.md, "OutOfAmmo detonation"): legacy builds an OutOfAmmo Detonate
         // with the OutOfAmmo condition itself, so it does nothing; the core gives it the conditions too.
         private static List<BulletTriggerDefinition> MapTriggers(Ammunition ammunition, WeaponStatModifier modifier,
-            int level, Context context, out string inertReason)
+            int level, Context context, out InertReason inertReason)
         {
             var result = new List<BulletTriggerDefinition>();
             var outOfAmmo = BulletTriggerConditions.None;
@@ -524,7 +524,7 @@ namespace Combat.Integration.Core
 
         // Legacy BulletTriggerBuilder.CreateFactory: the child's modifiers, colour and random factor.
         private static BulletTriggerDefinition MapSpawn(BulletTrigger_SpawnBullet trigger, BulletTriggerConditions condition,
-            Ammunition parent, WeaponStatModifier modifier, int level, Context context, out string inertReason)
+            Ammunition parent, WeaponStatModifier modifier, int level, Context context, out InertReason inertReason)
         {
             var ammunition = trigger.Ammunition;
             if (!TryCheckTriggers(ammunition, out var hasGameplayTriggers, out inertReason) ||
@@ -534,7 +534,7 @@ namespace Combat.Integration.Core
             if (!(parent.Controller is BulletController_Beam) && trigger.Cooldown > 0f &&
                 condition == BulletTriggerConditions.Hit && parent.Body.HitPoints > 0f)
             {
-                inertReason = "SpawnBullet on Hit with cooldown";
+                inertReason = InertReason.Gap("SpawnBullet on Hit with cooldown");
                 return null;
             }
             var stats = modifier;
@@ -561,7 +561,7 @@ namespace Combat.Integration.Core
             {
                 if (context.Bullets.Count >= MaxChildBullets)
                 {
-                    inertReason = "too many child bullets";
+                    inertReason = InertReason.Intended("too many child bullets");
                     return null;
                 }
                 bullet = MapBullet(ammunition, stats, effects, level + 1, context, out inertReason);
@@ -580,7 +580,7 @@ namespace Combat.Integration.Core
         // (OffsetX(i), OffsetY(i)). A RANDOM call becomes a span: the expression is sampled with the call returning its
         // minimum, its maximum and the midpoint. More than one call, RANDOM_INT, or a result that is not linear in the
         // draw cannot be expressed.
-        private static bool TrySample(BulletTrigger_SpawnBullet trigger, out BulletSpawnPattern pattern, out string inertReason)
+        private static bool TrySample(BulletTrigger_SpawnBullet trigger, out BulletSpawnPattern pattern, out InertReason inertReason)
         {
             var count = Math.Max(trigger.Quantity, 1);
             var slots = new SpawnSlot[count];
@@ -592,7 +592,7 @@ namespace Combat.Integration.Core
                     !TrySample(() => trigger.OffsetY(index), out var y, out var ySpan))
                 {
                     pattern = null;
-                    inertReason = "spawn expression with RANDOM";
+                    inertReason = InertReason.Gap("spawn expression with RANDOM");
                     return false;
                 }
                 slots[i] = new SpawnSlot(rotation * DegreesToRadians, rotationSpan * DegreesToRadians, new Vec2(x, y),
@@ -636,7 +636,7 @@ namespace Combat.Integration.Core
         // Sound and static visual triggers are ignored. SpawnBullet and Detonate run in the core, except on the
         // Cooldown condition. GravityField is the pull field: one, on Created only, as the built-in black hole; legacy
         // creates the field on other conditions too.
-        private static bool TryCheckTriggers(Ammunition ammunition, out bool hasGameplayTriggers, out string inertReason)
+        private static bool TryCheckTriggers(Ammunition ammunition, out bool hasGameplayTriggers, out InertReason inertReason)
         {
             hasGameplayTriggers = false;
             var fields = 0;
@@ -651,7 +651,7 @@ namespace Combat.Integration.Core
                     case BulletEffectType.SpawnBullet:
                         if (trigger.Condition == BulletTriggerCondition.Cooldown)
                         {
-                            inertReason = "SpawnBullet on Cooldown";
+                            inertReason = InertReason.Gap("SpawnBullet on Cooldown");
                             return false;
                         }
                         hasGameplayTriggers = true;
@@ -664,13 +664,13 @@ namespace Combat.Integration.Core
                             continue;
                         if (trigger.Condition != BulletTriggerCondition.Created || ++fields > 1)
                         {
-                            inertReason = fields > 1 ? "several gravity fields" : $"GravityField on {trigger.Condition}";
+                            inertReason = InertReason.Gap(fields > 1 ? "several gravity fields" : $"GravityField on {trigger.Condition}");
                             return false;
                         }
                         hasGameplayTriggers = true;
                         continue;
                     default:
-                        inertReason = $"trigger {trigger.EffectType}";
+                        inertReason = InertReason.Gap($"trigger {trigger.EffectType}");
                         return false;
                 }
             }
@@ -782,7 +782,7 @@ namespace Combat.Integration.Core
         // (BulletDefinition.Momentum): one per ammunition; with DamageOverTime both simulators drop it with a warning
         // (legacy BulletFactory.AddImpulseAction), and the weapon keeps its other effects.
         private static bool TryGetEffects(Ammunition ammunition, bool hasGameplayTriggers, out Effects effects,
-            out string inertReason)
+            out InertReason inertReason)
         {
             effects = default;
             var damage = new List<DamageAmount>(1);
@@ -836,7 +836,7 @@ namespace Combat.Integration.Core
                     case ImpactEffectType.Repair:
                         if (repair > 0f && repairType != (int)effect.DamageType)
                         {
-                            inertReason = "repair of several damage types";
+                            inertReason = InertReason.Gap("repair of several damage types");
                             return false;
                         }
                         repair += effect.Power;
@@ -880,7 +880,7 @@ namespace Combat.Integration.Core
                         // represent several entries or a slow-down after Roll. No built-in ammunition has either.
                         if (++slowDownCount > 1 || roll > 0f)
                         {
-                            inertReason = slowDownCount > 1 ? "several slow-down effects" : "slow-down after roll";
+                            inertReason = InertReason.Gap(slowDownCount > 1 ? "several slow-down effects" : "slow-down after roll");
                             return false;
                         }
                         slowDown = effect.Power;
@@ -894,7 +894,7 @@ namespace Combat.Integration.Core
                         // Each legacy action keeps its own ramp; one ramp in the core. No built-in ammunition has two.
                         if (ramp > 0f)
                         {
-                            inertReason = "several progressive damage effects";
+                            inertReason = InertReason.Gap("several progressive damage effects");
                             return false;
                         }
                         ramp = effect.Power;
@@ -906,7 +906,9 @@ namespace Combat.Integration.Core
                         // Lifetime.Restore gives back the full lifetime at power 0. No built-in ammunition has either.
                         if (restore > 0f || !(effect.Power > 0f))
                         {
-                            inertReason = restore > 0f ? "several restore lifetime effects" : "restore lifetime without power";
+                            inertReason = restore > 0f
+                                ? InertReason.Gap("several restore lifetime effects")
+                                : InertReason.Data("restore lifetime without power");
                             return false;
                         }
                         restore = effect.Power;
@@ -920,7 +922,7 @@ namespace Combat.Integration.Core
                     case ImpactEffectType.Devour:
                         if (ammunition.ImpactType != BulletImpactType.HitAllTargets)
                         {
-                            inertReason = $"devour with impact {ammunition.ImpactType}";
+                            inertReason = InertReason.Gap($"devour with impact {ammunition.ImpactType}");
                             return false;
                         }
                         AddDamage(damage, (int)effect.DamageType, effect.Power, false);
@@ -937,7 +939,7 @@ namespace Combat.Integration.Core
                         // One momentum per bullet; no built-in ammunition has two.
                         if (++impulses > 1)
                         {
-                            inertReason = "several impulse effects";
+                            inertReason = InertReason.Gap("several impulse effects");
                             return false;
                         }
                         momentum = effect.Power;
@@ -945,26 +947,26 @@ namespace Combat.Integration.Core
                         momentumType = (int)effect.DamageType;
                         break;
                     default:
-                        inertReason = $"effect {effect.Type}";
+                        inertReason = InertReason.Gap($"effect {effect.Type}");
                         return false;
                 }
             }
 
             if (siphons > 1 || siphons > 0 && (HasDamageEffect(ammunition) || repair > 0f))
             {
-                inertReason = "siphon with another damage effect";
+                inertReason = InertReason.Gap("siphon with another damage effect");
                 return false;
             }
             if (devour && (damage.Count > 1 || siphons > 0 || repair > 0f || HasDamageEffect(ammunition)))
             {
-                inertReason = "devour with another damage effect";
+                inertReason = InertReason.Gap("devour with another damage effect");
                 return false;
             }
             if (damage.Count == 0 && energyDrain == 0f && shieldDrain == 0f && slowDown == 0f && roll == 0f && ramp == 0f &&
                 restore == 0f && repair == 0f && energyRecharge == 0f && shieldRecharge == 0f && teleport == 0f &&
                 momentum == 0f && !captureDrones && !driveDronesCrazy && !devour && !hasGameplayTriggers)
             {
-                inertReason = "no damage effect";
+                inertReason = InertReason.Data("no damage effect");
                 return false;
             }
 
@@ -1062,13 +1064,13 @@ namespace Combat.Integration.Core
             shape == BulletShape.LaserBeam || shape == BulletShape.LightningBolt ||
             shape == BulletShape.EnergyBeam || shape == BulletShape.PiercingLaser;
 
-        private static DeviceDefinition Inert(string reason, out string inertReason)
+        private static DeviceDefinition Inert(InertReason reason, out InertReason inertReason)
         {
             inertReason = reason;
             return null;
         }
 
-        private static BulletDefinition InertBullet(string reason, out string inertReason)
+        private static BulletDefinition InertBullet(InertReason reason, out InertReason inertReason)
         {
             inertReason = reason;
             return null;

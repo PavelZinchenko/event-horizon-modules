@@ -68,7 +68,7 @@ The mapping rules (legacy sources in brackets; every multiplier is the merged we
 10. **Key bindings** (`GetKeyBindings`, `ShipSystems.ShouldActivateSystem`). The mapper keeps the key of each device; a key below 0 is automatic use (`CoreAutoActivation`, below). Example: point defense with `ActivationType.None` gets key −1 and is always held.
 
 Frontier: `Ship.Mobility` locks the body and selects the engine, in legacy `ShipFactory.CreateShip` too: `Anchored` and `Spinning` fix the position, `Static` also the rotation; `Anchored` turns at `RotationSpeed`, `Spinning` spins at it (legacy `StarbaseEngine`), `Static` has no engine. A drone or a clone keeps the hull's locks and flies its own engine. `Features.TeleportImmunity` gives `teleportImmune`. The AI profile carries `Mobility`: `HasEngine` needs `Mobile`, and the attack nodes may turn an `Anchored` hull (`CanTurn`). Main, until its schema has these fields: a `ShipType.Starbase` ship gets a fixed position and the legacy 10°/s starbase engine (legacy `ShipFactory.CreateStarbase` and the starbase prefabs); its clone gets the fixed position and its own engine. A mod starbase without its own prefab moved in legacy; here it is stationary.
-The mapper also returns a `CoreShipMapping` per ship and drone: key binding, button icon, activation cost and inert reason per device. The adapter logs the inert devices once per battle.
+The mapper also returns a `CoreShipMapping` per ship and drone: key binding, button icon, activation cost and inert reason per device. An inert reason (`InertReason`) has a kind: `CoreGap` (legacy runs it, the core does not yet), `DataError` (the record cannot work) or `Intended` (obsolete ammunition, a fire rate blocked by modifiers, too many child bullets). The ship mapper logs each `CoreGap` and `DataError` reason as an error once per device name and reason per session (`InertReason.Log`), in every battle type. The online duel also lists every inert device once per battle.
 `CoreHullBuilder` builds the hull from `Ship.Collider` times `ModelScale`. It skips an invalid shape with one warning per ship. A ship with no valid shape gets the legacy sprite collider: a circle around the sprite for `SizeClass.Undefined`, otherwise the sprite physics shape reduced with `ColliderTolerance`. It runs on the main thread; the core receives shapes only.
 Editor menus: *Tools/Combat/Check Ship Hulls* builds the hull of every built-in ship from the data and from the sprite and reports parts, inertia and radius. *Tools/Combat/Check Ship Builds* maps every built-in build and reports the armed builds, the behaviour trees they use and the inert reasons with counts.
 
@@ -123,7 +123,7 @@ Differences from legacy: the layout places everything again (positions, guardian
 
 ## Known limits
 
-1. One built-in component is deferred and inert: it keeps its stats and does nothing ([Deferred content](#deferred-content)). The adapter lists inert devices once per battle. Satellite bodies remain pending.
+1. One built-in component is deferred and inert: it keeps its stats and does nothing ([Deferred content](#deferred-content)). The mapper logs inert devices as errors. Satellite bodies remain pending.
 2. `UseNewCombatSimulator` is set by hand in the database. The controls scene still uses the old simulator.
 3. A new player ship spawns at a random map point, so the camera whips toward it (legacy spawns the same way).
 4. The Editor pauses the game when it loses focus with an Android build target (`MobileApplication`). Play-mode checks from the CLI must force focus.
