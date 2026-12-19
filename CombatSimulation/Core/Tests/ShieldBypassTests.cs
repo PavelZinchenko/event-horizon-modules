@@ -69,7 +69,7 @@ namespace CombatSimulation.Core.Tests
         public void AChargedSawKeepsBypassAndScalesItsCircle()
         {
             var charged = Saw.WithCharge(0.5f);
-            Assert.IsTrue(charged.Effects.IgnoreShield);
+            Assert.IsTrue(charged.Payload.IgnoreShield);
             Assert.AreEqual(charged.Radius * 0.8f, charged.CircleCenter.X, 0.001f);
             Assert.Less(charged.Radius, Saw.Radius);
         }

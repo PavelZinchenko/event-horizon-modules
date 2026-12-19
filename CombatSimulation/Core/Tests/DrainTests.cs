@@ -238,15 +238,16 @@ namespace CombatSimulation.Core.Tests
         {
             var bolt = new BulletDefinition(0.25f, 20f, 10f, 5f,
                 effects: new ImpactEffects(energyDrain: 40f, shieldDrain: 20f, siphon: 0.5f, slowDown: 3f, roll: 1.25f));
-            var half = bolt.WithCharge(0.5f).Effects;
-            Assert.AreEqual(20f, half.EnergyDrain);
-            Assert.AreEqual(10f, half.ShieldDrain);
-            Assert.AreEqual(0.5f, half.Siphon);
-            Assert.AreEqual(1.5f, half.SlowDown);
-            Assert.AreEqual(0.625f, half.Roll);
+            var half = bolt.WithCharge(0.5f).Payload;
+            Assert.AreEqual(20f, half.Sum(ImpactKind.EnergyDrain));
+            Assert.AreEqual(10f, half.Sum(ImpactKind.ShieldDrain));
+            Assert.AreEqual(ImpactKind.Siphon, half.Entries[0].Kind);
+            Assert.AreEqual(0.5f, half.Entries[0].Factor);
+            Assert.AreEqual(1.5f, half.Sum(ImpactKind.SlowDown));
+            Assert.AreEqual(0.625f, half.Sum(ImpactKind.Roll));
 
             var beam = BeamDefinition.Charged(0, 1f, 10f, 10f, 10f, 0.5f, effects: new ImpactEffects(energyDrain: 40f));
-            Assert.AreEqual(10f, beam.WithCharge(0.25f).Effects.EnergyDrain);
+            Assert.AreEqual(10f, beam.WithCharge(0.25f).Payload.Sum(ImpactKind.EnergyDrain));
         }
 
         [Test]

@@ -58,6 +58,10 @@ namespace CombatSimulation.Core
         public EntityId RampTargetId;
         public long RampTick;
 
+        // The progressive ramp of a bullet over time: each target's contact (RampContact). The store keeps the map
+        // with the slot.
+        public Dictionary<EntityId, RampContact> Ramps;
+
         // A beam bolt's ray length in this tick: cast at stage 6, cut at its first hit at stage 9.
         public float RayLength;
 
@@ -133,6 +137,13 @@ namespace CombatSimulation.Core
         public MissileCorrection Correction;
     }
 
+    // A target's contact with a bullet over time: its first tick and its last tick.
+    internal struct RampContact
+    {
+        public long Start;
+        public long Last;
+    }
+
     // Bullets in a struct array with a LIFO free list (about 2,000 at R2). Allocation order never affects public IDs.
     internal sealed class BulletStore
     {
@@ -186,12 +197,15 @@ namespace CombatSimulation.Core
         {
             var readyTicks = bullet.TriggerReadyTicks;
             var hitTargets = bullet.BeamHitTargets;
+            var ramps = bullet.Ramps;
             if (readyTicks != null) Array.Clear(readyTicks, 0, readyTicks.Length);
             hitTargets?.Clear();
+            ramps?.Clear();
             bullet = default;
             bullet.Generation = generation;
             bullet.TriggerReadyTicks = readyTicks;
             bullet.BeamHitTargets = hitTargets;
+            bullet.Ramps = ramps;
         }
 
         // False for a stale or foreign handle.
@@ -240,7 +254,7 @@ namespace CombatSimulation.Core
         // takes every touching unit, with one tick of its damage. Neither stops at a hit. A bullet marked for removal
         // before the step (a detonation) takes no contacts and is no target; a sticky bullet records the first ship,
         // drone, tail segment or asteroid it touches.
-        public void CollectHits(PhysicsWorld world, ShapeTable shapes, ShipStore ships, TailSegmentStore segments,
+        public void CollectHits(long tick, PhysicsWorld world, ShapeTable shapes, ShipStore ships, TailSegmentStore segments,
             ContactResolver resolver, RepairBots bots = null, Asteroids asteroids = null, SatelliteStore satellites = null)
         {
             var hits = world.BulletHits;
@@ -267,7 +281,7 @@ namespace CombatSimulation.Core
                     AttackerPassThrough = definition.Impact != BulletImpact.FirstTarget,
                     // One hit per target entity and step, whatever its units.
                     OncePerTargetEntity = definition.Impact != BulletImpact.FirstTarget,
-                    DamageType = definition.DamageType,
+                    DamageType = definition.Payload.PrimaryDamageType,
                     Point = hit.Point,
                 };
 
@@ -291,7 +305,7 @@ namespace CombatSimulation.Core
                     candidate.TargetHitPoints = targetBullet.HitPoints;
                     targetPosition = world.GetBulletPosition(targetBullet.Body);
                     targetScale = targetBullet.Scale;
-                    if (definition.Effects.Devour) devouredHitPoints = targetBullet.Definition.HitPoints;
+                    if (definition.Payload.Devour) devouredHitPoints = targetBullet.Definition.HitPoints;
                 }
                 else
                 {
@@ -312,7 +326,7 @@ namespace CombatSimulation.Core
 
                     // A black hole collapses at a starbase or a Special ship: it stops there. It devours an asteroid
                     // and flies on.
-                    if (definition.Effects.Devour && ship != null && !ship.IsDrone && !ship.IsDecoy &&
+                    if (definition.Payload.Devour && ship != null && !ship.IsDrone && !ship.IsDecoy &&
                             ship.Definition.TeleportImmune && target.Priority != ShapeHitPriority.Shield)
                         candidate.AttackerPassThrough = false;
                     candidate.TargetPriority = target.Priority;
@@ -328,10 +342,12 @@ namespace CombatSimulation.Core
                     ? bullet.Falloff(world.Torus.Delta(world.GetBulletPosition(bullet.Body), targetPosition).Length,
                         targetScale)
                     : 1f;
-                candidate.Damage = TotalDamage(definition, candidate.Falloff) +
-                    definition.Effects.DamageAgainst(bullet.Allegiance, targetAllegiance) *
-                    (definition.Impact == BulletImpact.OverTime ? Battle.TickDuration : 1f);
-                AddMomentum(ref candidate, definition, world.GetBulletVelocity(bullet.Body));
+                candidate.Damage = ContactDamage(definition, candidate.Falloff,
+                    Allegiances.IsHostile(bullet.Allegiance, targetAllegiance));
+                if (definition.HasMomentum && definition.Impact != BulletImpact.OverTime)
+                    AddMomentum(ref candidate, definition.Payload, world.GetBulletVelocity(bullet.Body));
+                if (definition.Payload.HasRamp)
+                    candidate.Damage += definition.Payload.RampTick(RampTicks(bullet, candidate.Target, tick));
                 // A black hole kills a bullet with at least its full hit points, so the resolver, the copies and the hit
                 // records treat it as any other death by damage.
                 if (devouredHitPoints > candidate.Damage) candidate.Damage = devouredHitPoints;
@@ -342,7 +358,7 @@ namespace CombatSimulation.Core
         // Stage 8. Physics never hits the body a bullet rides on, but legacy keeps a stuck sticky bullet inside its
         // target's collider, so its damage over time goes on. Each step a stuck OverTime bullet adds one contact on its
         // target's first shape, at time 0, without a physics query.
-        public void CollectStuckHits(PhysicsWorld world, EntityRegistry entities, ShapeTable shapes, ShipStore ships,
+        public void CollectStuckHits(long tick, PhysicsWorld world, EntityRegistry entities, ShapeTable shapes, ShipStore ships,
             TailSegmentStore segments, ContactResolver resolver, RepairBots bots = null, Asteroids asteroids = null)
         {
             for (var i = 0; i < _count; ++i)
@@ -374,44 +390,53 @@ namespace CombatSimulation.Core
                     AttackerHandle = GetHandle(i),
                     AttackerPassThrough = true,
                     OncePerTargetEntity = true,
-                    DamageType = bullet.Definition.DamageType,
+                    DamageType = bullet.Definition.Payload.PrimaryDamageType,
                     Point = world.GetBulletPosition(bullet.Body),
                     TargetPriority = target.Priority,
                     Target = target.OwnerId,
                     TargetShapeOrder = target.Order,
                     TargetHandle = target.Owner,
                     Falloff = 1f,
-                    Damage = TotalDamage(bullet.Definition, 1f) + bullet.Definition.Effects.DamageAgainst(
-                        bullet.Allegiance, ship?.Allegiance ?? segment?.Allegiance ?? bot?.Allegiance ?? asteroid.Allegiance) *
-                        Battle.TickDuration,
+                    Damage = ContactDamage(bullet.Definition, 1f, Allegiances.IsHostile(bullet.Allegiance,
+                        ship?.Allegiance ?? segment?.Allegiance ?? bot?.Allegiance ?? asteroid.Allegiance)) +
+                        bullet.Definition.Payload.RampTick(RampTicks(bullet, target.OwnerId, tick)),
                 });
             }
         }
 
-        // One hit's damage of each effect, after the falloff; one tick of it for OverTime. A ship takes them one by one.
-        public static float EffectDamage(BulletDefinition definition, float amount, bool falloff, float factor) =>
-            amount * (falloff ? factor : 1f) * (definition.Impact == BulletImpact.OverTime ? Battle.TickDuration : 1f);
+        // One hit's damage of every damage entry after the falloff, and repair's on a hostile target; one tick of it for
+        // OverTime (ImpactPayload.ContactDamage). A ship takes the types one by one.
+        internal static float ContactDamage(BulletDefinition definition, float falloff, bool hostile) =>
+            definition.Payload.ContactDamage(definition.Impact == BulletImpact.OverTime ? Battle.TickDuration : 1f,
+                definition.HasFalloff ? falloff : 1f, hostile);
 
-        // The Impulse effect of a projectile contact: the candidate takes the momentum from the bullet velocity at the
-        // hit, and its damage joins the total. No falloff applies.
-        internal static void AddMomentum(ref ContactCandidate candidate, BulletDefinition definition, Vec2 velocity)
+        // The ramp ticks of a bullet's contact over time: the ticks since its first tick; 0 for a new contact
+        // (legacy ProgressiveDamageAction restarts at IsNew). Stage 8 reads the previous tick's state; stage 9 after
+        // TouchRamp. Per target: legacy shares one ramp among every target of the bullet, and the owner has not yet
+        // approved this difference (docs/combat_simulator/core_weapons.md, "Progressive damage").
+        internal static long RampTicks(in BulletEntity bullet, EntityId target, long tick) =>
+            bullet.Ramps != null && bullet.Ramps.TryGetValue(target, out var contact) && contact.Last >= tick - 1
+                ? tick - contact.Start : 0L;
+
+        // Stage 9: an accepted contact of a bullet with a ramp goes on, or starts in this tick.
+        internal static void TouchRamp(ref BulletEntity bullet, EntityId target, long tick)
         {
-            if (!definition.HasMomentum) return;
-            candidate.Momentum = definition.Momentum * velocity;
-            candidate.Damage += MomentumDamage(definition, candidate.Momentum);
+            if (bullet.Ramps == null) bullet.Ramps = new Dictionary<EntityId, RampContact>();
+            if (!bullet.Ramps.TryGetValue(target, out var contact) || contact.Last < tick - 1) contact.Start = tick;
+            contact.Last = tick;
+            bullet.Ramps[target] = contact;
         }
 
-        public static float MomentumDamage(BulletDefinition definition, Vec2 momentum) =>
-            momentum.Length * definition.MomentumDamageFactor;
-
-        internal static float TotalDamage(BulletDefinition definition, float falloff)
+        // The Impulse effects of a contact (not over time): the candidate takes the momentum from the attacker's velocity
+        // at the hit, and its damage joins the total. No falloff applies.
+        internal static void AddMomentum(ref ContactCandidate candidate, ImpactPayload payload, Vec2 velocity)
         {
-            if (!definition.HasFalloff && definition.Impact != BulletImpact.OverTime) return definition.TotalDamage;
-            var total = EffectDamage(definition, definition.Damage, definition.DamageFalloff, falloff);
-            var extra = definition.ExtraDamage;
-            for (var e = 0; e < extra.Count; ++e)
-                total += EffectDamage(definition, extra[e].Amount, extra[e].Falloff, falloff);
-            return total;
+            candidate.Momentum = payload.Momentum(velocity);
+            candidate.Velocity = velocity;
+            var entries = payload.Entries;
+            for (var i = 0; i < entries.Count; ++i)
+                if (entries[i].Kind == ImpactKind.Impulse)
+                    candidate.Damage += (entries[i].Power * velocity).Length * entries[i].Factor;
         }
 
         // Stage 9. Damage of an accepted hit on a missile; a stale or non-bullet handle is ignored.

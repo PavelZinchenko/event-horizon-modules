@@ -6,7 +6,7 @@ Part of [Combat simulator](index.md).
 
 Devices are explicit code per device (`ShipDevice`), composed from the parts of [Device statuses](core_devices.md#device-statuses).
 
-1. **Definitions.** `ShipDefinition.Devices` lists at most 64 `DeviceDefinition`s; the list index is the device index and its control bit. `ShipDefinition.Barrels` lists `BarrelDefinition`s: the muzzle point and angle in the ship frame (the legacy platform offset included). `CannonDefinition` holds barrel index, cooldown (`1 / FireRate`), energy cost, spread (full angle, radians) and a `BulletDefinition` (radius, speed, range, damage and damage type, extra damage of other types, inertia, `ParentVelocityEffect`, hit points, homing, `StartingVelocityMultiplier`, recoil, push, momentum). Deployment creates or resets cached devices for the definition. A missile launcher is a cannon with homing ammunition: legacy launchers are ordinary weapons, and the ammunition decides the behaviour.
+1. **Definitions.** `ShipDefinition.Devices` lists at most 64 `DeviceDefinition`s; the list index is the device index and its control bit. `ShipDefinition.Barrels` lists `BarrelDefinition`s: the muzzle point and angle in the ship frame (the legacy platform offset included). `CannonDefinition` holds barrel index, cooldown (`1 / FireRate`), energy cost, spread (full angle, radians) and a `BulletDefinition` (radius, speed, range, inertia, `ParentVelocityEffect`, hit points, homing, `StartingVelocityMultiplier`, recoil, and the effects of a contact: an `ImpactPayload`, [Impact payload](#impact-payload)). Deployment creates or resets cached devices for the definition. A missile launcher is a cannon with homing ammunition: legacy launchers are ordinary weapons, and the ammunition decides the behaviour.
 2. **Whole ticks.** `TickTime` converts legacy seconds once, at setup, with exact arithmetic. A legacy `>=` check takes ceil(seconds × 50) ticks; a legacy `>` check takes floor(seconds × 50) + 1. A value within 0.001 tick of a boundary counts as on it. Legacy accumulates float time per step, so at an exact multiple it can differ by one tick.
 3. **Cannon (legacy `CommonCannon` on a `FixedPlatform`).** At stage 2, after the resources recharge, each device of a ship that is not retreating runs in index order (legacy `ShipRetreatEffect` blocks every system). A cannon fires when its bit is held, its cooldown is over (`CooldownTicks`, a `>=` check; it starts ready), its barrel is ready, and `Energy.TryConsume(cost)` succeeds. A failed check spends nothing.
 4. **Barrels.** Weapons on one barrel share a 0.04 s cooldown (legacy weapon platform, a `>` check): 3 ticks. A deployment counts as a barrel shot in the tick before, so the first shot comes 2 ticks after the deploy tick, as in legacy.
@@ -14,11 +14,11 @@ Devices are explicit code per device (`ShipDevice`), composed from the parts of 
 6. **Recoil.** An impulse of −`Recoil` × the bullet velocity relative to the ship (legacy `BulletFactory.ApplyRecoil`), at the muzzle point; an off-centre barrel also spins the ship. `Recoil` comes from `Body.Recoil` only, never from the inertia; the mapper sets it to 0 for a bullet attached to its parent. `PreStepVelocity` keeps the stage 4 value.
 7. **Store.** `BulletStore` is a struct array with a LIFO free list and generations. The free list grows with the array, so a tick that frees many bullets late in a battle allocates nothing; `EntityRegistry` maps bullet IDs too. A physics bullet maps back to its entry by physics index and `BulletId`. Physics bullets are pass-through, so physics reports every target; the core keeps the first valid hit (contact ordering). The bullet's `Owner` body is its ship, so it never hits that ship.
 8. **Filters.** `CollisionFilters` gives one category bit per allegiance group and class, following the legacy layer matrix (four groups; Player and Ally share one). Ship hulls are `Ship(allegiance)` and ignore nothing. An energy bolt is `Energy(allegiance)` and ignores friendly ships and drones and all energy bolts. It hits hostile ships, drones and missiles. A missile is `Missile(allegiance)` and ignores friendly ships, drones, bolts and missiles. It meets hostile ships, drones, missiles and bolts. A test checks every pair against the legacy matrix.
-9. **Hits.** At stage 8 each physics hit on a live ship becomes a candidate at its sweep fraction (`BulletSweep`). A cannon bullet stops at its first valid hit, so stage 9 marks it for removal with reason `Death`. The damage then follows the ship pipeline: shield first, then armor. A ship takes each damage effect (`Damage` and `ExtraDamage`) with its own type; a missile and the hit event take the total. A remote ship gets one hit record per damage effect. A hit on a bullet becomes a candidate only when the target is a missile, with the missile's hit points as `TargetHitPoints` (see Missiles and target grid).
+9. **Hits.** At stage 8 each physics hit on a live ship becomes a candidate at its sweep fraction (`BulletSweep`). A cannon bullet stops at its first valid hit, so stage 9 marks it for removal with reason `Death`. The damage then follows the ship pipeline: shield first, then armor. A ship takes the damage of each type with its own resistance; a missile and the hit event take the total. A remote ship gets one hit record per damage type and falloff ([Impact payload](#impact-payload)). A hit on a bullet becomes a candidate only when the target is a missile, with the missile's hit points as `TargetHitPoints` (see Missiles and target grid).
 10. **Lifetime.** Range / speed, with a `>` check: `LifetimeTicks`. A bullet spawned at tick s flies in the physics of ticks s to s + `LifetimeTicks` − 1. Stage 11 of the last tick marks it `Expiry`.
 11. **Removal (stage 12).** Bullets leave after the ship changes, in entity ID order, so the events do not depend on storage. A bullet outlives the ship that fired it; physics ignores its stale owner body.
 12. **Push.** A hit on a ship or drone adds `Push` × the bullet velocity as an impulse at the target's origin (legacy `PushAction`: no spin; negative pulls). Missiles are never pushed: legacy `MissileDamageHandler` drops impulses. On a remote target the attacker's copy moves at once as a prediction; the first hit record carries the impulse, and the target owner applies it when the record arrives.
-13. **Impulse** (`ImpactEffectType.Impulse`, legacy `StrikeAction`). `Momentum` = `Power` × `WeightMultiplier`; the charge scales it by (0.5 + 0.5c), as the weight it replaces. Stage 8 sets the candidate's `Momentum` p = `Momentum` × the bullet velocity at the hit, and adds |p| × `MomentumDamageFactor` (`Factor` × `DamageMultiplier`; 0: push only) of `MomentumDamageType` to the candidate damage. Every target takes that damage, a missile and a shield too. A ship, a drone, a decoy or an asteroid takes p at the contact point: p at its origin, plus the angular impulse cross(point − origin, p), so an off-centre hit spins it. A tail segment takes p at its origin, a repair bot or a satellite at its centre. Shields and missiles take no push. `FirstTarget` applies it once, `AllTargets` once per new contact. `OverTime` rejects it; the mapper drops the effect with one warning per ammunition and keeps the other effects. On a remote ship or decoy the first hit record carries p in its impulse and the spin in `AngularImpulse`; the momentum damage has its own record. A beam with it is inert (`beam with impulse`); so is ammunition with two (`several impulse effects`).
+13. **Impulse** (`ImpactEffectType.Impulse`, legacy `StrikeAction`). An `Impulse` entry: its power is `Power` × `WeightMultiplier`; the charge scales it by (0.5 + 0.5c), as the weight it replaces. Stage 8 sets the candidate's `Momentum` p = power × the bullet velocity at the hit, and adds |p| × the entry's factor (`Factor` × `DamageMultiplier`; 0: push only) of its damage type to the candidate damage. Every target takes that damage, a missile and a shield too. A ship, a drone, a decoy or an asteroid takes p at the contact point: p at its origin, plus the angular impulse cross(point − origin, p), so an off-centre hit spins it. A tail segment takes p at its origin, a repair bot or a satellite at its centre. Shields and missiles take no push. `FirstTarget` applies it once, `AllTargets` once per new contact. `OverTime` rejects it; the mapper drops the effect with one warning per ammunition and keeps the other effects. On a remote ship or decoy the first hit record carries p in its impulse and the spin in `AngularImpulse`; the momentum damage joins the record of its damage type. Several Impulse entries add their momenta, and each deals its own damage. A shot beam with `HitAllTargets` takes it from its carrier's velocity (legacy `WorldVelocity`).
 
 ## Missiles and target grid
 
@@ -64,20 +64,56 @@ The rules port legacy `HomingController` on new ammunition, with `W = 1 / (0.2 +
 `BulletDefinition.Impact` copies legacy `BulletImpactType`. A bullet that is neither a missile nor a `FirstTarget` bolt is a legacy area of effect (`IsArea`): it has the energy filter, point defense ignores it (legacy `PointDefenseCollisionAction`), and nothing damages it.
 
 1. **`AllTargets`** (legacy `HitAllTargets`, `OnTriggerEnter`): a target unit counts when it enters the bullet (physics `Begin`), so a target that stays inside is hit once and a target that leaves and comes back is hit again. The bullet never stops at a hit. A missile with `AllTargets` flies through its targets (legacy builds no `DetonateAtTargetAction` for it).
-2. **`OverTime`** (legacy `DamageOverTime`, `OnTriggerStay`): every step the bullet touches a target, the target takes `Damage × 0.02` once per bullet and target entity. The definition allows one damage type and no push or falloff, because a remote ship takes it as one interval at a fixed rate; the record names shape 0, so the interval stays one contact while the bullet crosses the hull parts. A remote bullet target gets one record per tick, as a ray.
+2. **`OverTime`** (legacy `DamageOverTime`, `OnTriggerStay`): every step the bullet touches a target, the target takes one tick of its payload, × 0.02, once per bullet and target entity. A remote ship takes it as intervals ([Impact payload](#impact-payload), item 6); the records name shape 0, so an interval stays one contact while the bullet crosses the hull parts. A remote bullet target gets one record per tick, as a ray.
 3. **Falloff.** A `DamageAmount` with `Falloff` (legacy `DamageWithFalloff`) and `RadialPushWithFalloff` scale by `clamp01((R + target scale − d) / R)`: R is half the bullet `Scale`, d the torus distance between the centres after the physics step, and the target scale is `ShipDefinition.Scale` (legacy `ModelScale`) or the target bullet's `Scale`. Stage 8 stores the factor in the candidate; the candidate damage is the total after the falloff.
 4. **Radial push** (legacy `RadialPushAction`: `PushFromCenter`, `PullToCenter`, `PushFromCenterWithFalloff`): an impulse along the line from the bullet centre to the target's origin, negative toward the centre, added to `Push`. Legacy applies it at the bullet centre; that point lies on the same line, so applying it at the origin gives the same spin. Missiles are never pushed. A remote target gets it in the first hit record.
 5. **Lifetime.** A positive `lifetime` (legacy `Body.Lifetime`) replaces range / speed; speed and range may then be 0. A child's random factor varies it as before.
 6. **Attached bullets** (`AttachedToParent`): the bullet rides on its ship at the barrel pose (physics `AttachBullet`), without spread, recoil or velocity of its own. Each device attaches its copy to its own ship copy; a fire confirmation does not re-aim it. When the ship leaves (death, retreat, vanish), stage 12 removes the bullet with `Disposal` and runs none of its triggers ([behaviour changes](behaviour_changes.md)). A child cannot be attached: physics attaches bullets to bodies only.
-7. **Mapper.** `CoreWeaponMapper` maps `HitAllTargets` and `DamageOverTime`, `DamageWithFalloff`, the three radial push effects, `Body.Lifetime` and `AttachedToParent`. A bullet without a prefab is the legacy area bullet: a circle of radius 0.5 × size. An area with effects scales its size by `AoeRadiusMultiplier` (legacy `BulletStats.BodySize`); `Scale` is that size. Inert reasons: `push over time`, `falloff over time`, `several damage types over time`, `bullet attached to a bullet`, `homing bullet attached to the parent`, `beam with falloff`. No built-in ammunition uses them.
+7. **Mapper.** `CoreWeaponMapper` maps `HitAllTargets` and `DamageOverTime`, `DamageWithFalloff`, the three radial push effects, `Body.Lifetime` and `AttachedToParent`. A bullet without a prefab is the legacy area bullet: a circle of radius 0.5 × size. An area with effects scales its size by `AoeRadiusMultiplier` (legacy `BulletStats.BodySize`); `Scale` is that size. Push, falloff and a repeated damage type over time are ordinary payload entries ([Impact payload](#impact-payload)). Inert reasons: `bullet attached to a bullet`, `homing bullet attached to the parent`. No built-in ammunition uses them.
 8. **Views.** A bullet without a prefab has no look of its own in legacy (its trigger effects draw it), so `CoreBulletVisuals` draws the legacy flash glow at the bullet's `Scale`, in its colour at half alpha, a placeholder look.
+
+## Impact payload
+
+Tests: `Core/Tests/ImpactPayloadTests.cs`; every other effect section tests its own kind.
+
+1. **Model.** `BulletDefinition.Payload` and `BeamDefinition.Payload` hold one `ImpactPayload`: a list of `ImpactEntry`
+   items in database order, one per legacy collision action (`BulletFactory.CreateCollisionBehaviour`). An entry has a
+   kind (`ImpactKind`, one per `ImpactEffectType`; `Pull` and `PullToCenter` are pushes with a negative power), a power,
+   a damage type, a factor and a falloff flag. The mapper applies the modifiers; a charge scales each entry
+   (`ImpactEntry.WithCharge`). The definitions' scalar arguments (`damage`, `extraDamage`, `push`, `effects`, …) build a
+   payload in a fixed order for tests and fixtures (`ImpactPayload.FromScalars`); a definition takes either.
+2. **Delivery.** Every delivery takes the whole payload: a projectile, an area, a bullet over time, a beam bolt and a
+   beam. A hit applies each entry once; over time, each tick, × 0.02 (legacy `CollisionData.TimeInterval`). Roll,
+   teleport and the drone owner change act on contact entry only; the ramp acts over time only, and the Impulse effect
+   on a hit only. `ImpactApplier` applies the payload to a ship, a drone or a shield; the other targets take the
+   candidate's total damage and the contact's push (`ImpactApplier.ContactImpulse`).
+3. **Order.** The applier walks the entries in order. Slow-down and roll change the velocity at once, as legacy does, so
+   two slow-downs multiply and a slow-down after a roll also slows the roll. The pushes wait for the end of the contact,
+   as the legacy `Impact` does.
+4. **Damage.** The applier sums the damage per type and falloff flag before `AddPendingDamage`: the damage entries
+   (`Damage`, `Siphon`, `Devour`), the Impulse effect, repair's hostile branch and the ramp. Each siphon heals from its
+   own entry.
+5. **Push over time.** Push and radial push over time act each tick, × 0.02. A beam rides on its ship: legacy
+   `PushAction` reads its own velocity, which is zero, so a beam's push entries push nothing, and a radial push acts
+   from the beam origin. A beam's falloff is around its origin, with `BeamDefinition.Scale` (the ammunition's body size,
+   legacy `Body.WorldScale` without the ship's scale).
+6. **Network.** A record names its payload entry (`ResolvedHit.Entry`), and the interval key includes it, so two entries
+   of one kind over time are two intervals. A push over time is an interval with the signed power per second
+   (`HitEffect.Push`, `RadialPush`); a damage or radial push interval with falloff carries the full rate and the
+   `Falloff` flag. The target owner computes each tick from its copy of the attacker: the bullet's velocity, its
+   centre or the beam origin, and the falloff; without a copy, the last falloff, and no push. Motion stays outside
+   the correction replay; a falloff interval replays at the predicting device's present falloff. `SessionCodec` stays
+   at version 13 before the first release.
+7. **Mapper.** `CoreWeaponMapper` keeps database order and drops only what legacy drops: `ProgressiveDamage` on an
+   impact that is not over time, and the Impulse effect over time (with a warning). Inert: `beam with restore lifetime`
+   (only the owner could tell when such a beam expires), `restore lifetime without power`, an effect with a negative
+   power where legacy has no sign (`… with negative power`), and an unknown effect.
 
 ## Drains and siphon
 
 Tests: `Core/Tests/DrainTests.cs`.
 
-1. **Model.** `BulletDefinition.Effects` and `BeamDefinition.Effects` hold one `ImpactEffects`: `EnergyDrain`, `ShieldDrain` and the
-   `Siphon` factor. A hit applies each drain once at full power, without falloff (legacy actions); an `OverTime` bullet and a
+1. **Model.** `EnergyDrain`, `ShieldDrain` and `Siphon` payload entries ([Impact payload](#impact-payload)). A hit applies each drain once at full power, without falloff (legacy actions); an `OverTime` bullet and a
    beam apply it per second, × 0.02 per tick. A charge scales the drains, not the siphon factor. Only ship and drone targets take
    them; a missile or a tail segment takes the damage only.
 2. **Stage 9 and 10.** Stage 9 adds the drains to the target's `PendingEffects` beside its pending damage. Stage 10 (legacy
@@ -85,7 +121,7 @@ Tests: `Core/Tests/DrainTests.cs`.
    so a drain at least as large as the shield lets all damage reach the armor. The shield loses drain plus absorbed. The armor
    takes what passed less the repair. Energy gains its share first, then loses the drain, clamped at 0; the drain restarts its
    recharge delay. Several hits in one tick sum, so the order holds for the sum.
-3. **Siphon** (legacy `SiphonHitPointsAction`). The siphon heals from the first damage effect: the attacker's ship (`ShipId`, also
+3. **Siphon** (legacy `SiphonHitPointsAction`). Each siphon entry heals from its own damage: the attacker's ship (`ShipId`, also
    for a child bullet) regains that damage × (1 − the target's armor resistance of its type, with its resistance share) ×
    `Siphon`, as a repair at stage 10, capped at its maximum. The target's shield does not reduce it (finding 7a, kept). Only the
    attacker's owner heals its own ship; a copy follows corrections.
@@ -94,8 +130,7 @@ Tests: `Core/Tests/DrainTests.cs`.
    target owner applies it like damage; the attacker's copy takes it at once as a prediction, and the correction replay
    includes it. A drain makes no `Hit` event on the receiver.
 5. **Mapper.** `DrainEnergy` (× `EffectPowerMultiplier`), `DrainShield` (× `DamageMultiplier`) and `SiphonHitPoints` (a damage
-   effect × `DamageMultiplier`, with its `Factor`). A bullet or beam with only drains maps with damage 0. Inert reason: `siphon
-   with another damage effect` (the core heals from one damage effect; no built-in ammunition has it).
+   effect × `DamageMultiplier`, with its `Factor`). A bullet or beam with only drains has no damage entry.
 
 **Examples.** `EnergySiphon_M`: continuous beam, range 10, 5 energy per second; 1 energy damage and 20 energy drain per second. `EmpTorpedo_M_1`: its explosion child (size 6, 0.5 s, `HitAllTargets`) deals 10 energy damage with falloff, 100 energy drain and 250 shield drain. `VampiricRay_M`: continuous beam, range 10, 10 corrosive per second, siphon `Factor` 1.
 
@@ -112,8 +147,8 @@ Tests: `Core/Tests/DrainTests.cs`.
 
 Tests extend `Core/Tests/ImpactEffectTests.cs`, `DrainTests.cs`, and `Runtime/Tests/SessionCodecTests.cs`.
 
-1. **Mapping and weight.** `ImpactEffects.SlowDown` and `Roll` use `EffectPowerMultiplier` and scale with charge.
-   Neither uses damage falloff. Effects without damage map with damage 0. `ShipDefinition.Mass` comes from the same
+1. **Mapping and weight.** `SlowDown` and `Roll` entries use `EffectPowerMultiplier` and scale with charge.
+   Neither uses damage falloff. `ShipDefinition.Mass` comes from the same
    `stats.Weight` as legacy bodies, for ships and drones. Its 0.01 minimum is below the built-in weight floor of 0.05.
 2. **Slow-down.** Stage 9 scales velocity and angular velocity by `1 - min(1, power / sqrt(mass))`, before push.
    Over-time bullets and beams use `power * 0.02` each tick. Separate contacts multiply separately.
@@ -122,14 +157,14 @@ Tests extend `Core/Tests/ImpactEffectTests.cs`, `DrainTests.cs`, and `Runtime/Te
    Zero spin starts counter-clockwise. Physics receives radians through `SetAngularVelocity`.
    Two reused sets of attacker/target pairs prevent repeated kicks during sustained contact. Leaving and returning
    starts a new contact. Both motion effects ignore missiles and tail segments (the approved minimal Roll port).
-4. **Network.** Version 11's `HitEffect` field holds `SlowDown` and `Roll`.
+4. **Network.** Version 11's `HitEffect` field holds `SlowDown` and `Roll`, one record per entry.
    A slow-down record precedes the damage record carrying push. Its amount is power, or power per second for an interval.
    Roll is a discrete record carrying a positive degrees/s change; the receiver chooses its own spin direction.
    The target owner applies both on arrival. Missed slow-down ticks compound the per-tick multiplier against current
    velocity; they do not replay intervening engine inputs. Motion effects make no remote damage event and stay outside
    resource correction replay. Existing velocity corrections handle motion; they do not reconstruct contact history.
-5. **Unsupported combinations.** The mapper reports `several slow-down effects` or `slow-down after roll` instead of
-   merging non-equivalent action sequences into one power. No built-in ammunition uses either combination.
+5. **Several entries.** Several slow-downs and a slow-down after a roll act in payload order
+   ([Impact payload](#impact-payload), item 3). No built-in ammunition uses either combination.
 
 **Examples.** `StasisField_M_1`: bolt, speed 10, range 20, 4 energy damage, `SlowDown` 3. `PlasmaWeb_M_1`: a `Manageable` bomb; its web (size 8, 10 s) deals 8 heat and `SlowDown` 4 per second. `SingularityCannon_M_1`: bolt, speed 16, 5 energy damage, `Roll` 1.25. The weight is the legacy body weight.
 
@@ -146,23 +181,26 @@ Tests extend `Core/Tests/ImpactEffectTests.cs`, `DrainTests.cs`, and `Runtime/Te
 
 Tests: `Core/Tests/ProgressiveDamageTests.cs` and `Runtime/Tests/SessionCodecTests.cs`.
 
-1. **Rule.** Legacy `ProgressiveDamageAction` on a beam: `ImpactEffects.Ramp` (power × `DamageMultiplier`, × charge)
-   and `RampTime` (the effect's `Factor`, unchanged by charge). Contact tick k deals
-   `Ramp × min(1, k × 0.02 / RampTime) × 0.02` more damage of the beam's type; tick 0 deals none (legacy `IsNew`).
-2. **Contact.** The contact is the first body on the ray. `BulletEntity.RampTargetId` and `RampTick` hold it. A tick
-   without an accepted contact, another first body or a new beam starts again at k = 0. Another hull part of the same
-   ship keeps the contact.
+1. **Rule.** Legacy `ProgressiveDamageAction` over time: a `ProgressiveDamage` entry, its power (× `DamageMultiplier`,
+   × charge) and its ramp time (the effect's `Factor`, unchanged by charge). Contact tick k deals
+   `power × min(1, k × 0.02 / ramp time) × 0.02` more damage of the entry's type; tick 0 deals none (legacy `IsNew`).
+   Each entry has its own ramp.
+2. **Contact.** A beam's contact is the first body on the ray. `BulletEntity.RampTargetId` and `RampTick` hold it. A
+   tick without an accepted contact, another first body or a new beam starts again at k = 0. Another hull part of the
+   same ship keeps the contact. A bullet over time keeps one contact per target (`BulletEntity.Ramps`). Legacy shares
+   one ramp among every target of the bullet, and each new contact restarts it. This difference waits for the owner's
+   approval; until then it is not in [behaviour changes](behaviour_changes.md). No built-in ammunition has a ramp on a
+   bullet.
 3. **Any target.** Stage 6 adds the ramp to the ray candidate's damage. A ship, a drone, a missile and a tail segment
    take it, as legacy adds it to the target's impact. The resolver walk counts it, so the ramp can stop a missile.
 4. **Network.** A remote ship target gets a `ProgressiveDamage` interval beside the damage interval: the full ramp per
    second as amount, the beam's damage type, shape 0 and `ResolvedHit.RampTime`. The target owner counts k from the
    interval's first local tick, so a late start record catches up the ramp, not a flat rate. The correction replay uses
-   the same closed form (`ImpactEffects.RampDamage`). `SessionCodec` version 11 writes the ramp time (32-bit float) after
+   the same closed form (`ImpactPayload.RampDamage`). `SessionCodec` version 11 writes the ramp time (32-bit float) after
    the effect of this record only. A bullet or segment target gets the ramp inside its contact's damage, as before.
-5. **Mapper.** A non-over-time impact ignores the effect, as legacy. Inert: `progressive damage of another type` (a
-   beam whose ramp type differs from its damage type), `several progressive damage effects`, `progressive damage on a
-   bullet` (legacy shares one ramp among every target of an over-time bullet), and a siphon beside a ramp (`siphon with
-   another damage effect`). No built-in ammunition has any of them. A beam with the ramp only deals no fixed damage.
+5. **Mapper.** A non-over-time impact ignores the effect, as legacy. A ramp of another type, several ramps and a ramp
+   on a bullet over time are ordinary entries; no built-in ammunition has any of them. A beam with the ramp only deals
+   no fixed damage.
 
 **Examples.** `LaserBeam_L_2` (`HeavyLaserBeam`): continuous beam, range 20, 50 heat per second; `ProgressiveDamage` 50 heat per second over `Factor` 3 s.
 
@@ -177,11 +215,11 @@ Tests: `Core/Tests/ProgressiveDamageTests.cs` and `Runtime/Tests/SessionCodecTes
 
 Tests: `Core/Tests/RestoreLifetimeTests.cs`.
 
-1. **Spawn.** Legacy `Lifetime.Take(Max × Factor)`: `ImpactEffects.LifetimeLoss` (the effect's `Factor`) is spent at
-   creation. `BulletDefinition.SpawnLifetimeTicks` flies `After(lifetime × (1 − LifetimeLoss))` ticks, after the random
+1. **Spawn.** Legacy `Lifetime.Take(Max × Factor)`: `ImpactPayload.LifetimeLoss` (the sum of the entries' `Factor`s) is
+   spent at creation. `BulletDefinition.SpawnLifetimeTicks` flies `After(lifetime × (1 − LifetimeLoss))` ticks, after the random
    factor. `BulletEntity.LifetimeCapTicks` keeps `After(lifetime)`, the full lifetime.
 2. **Restore.** Legacy `RestoreLifeAction`: an accepted contact with a ship or a drone moves `ExpiryTick` back by
-   `ImpactEffects.Restore` ticks per tick over time, or `Restore` seconds once per hit. The expiry stops at
+   `ImpactPayload.Restore` (the sum of the entries' powers) ticks per tick over time, or `Restore` seconds once per hit. The expiry stops at
    `tick + LifetimeCapTicks − 1`, a full lifetime from the contact tick. A missile or a tail segment restores nothing.
 3. **Fractions.** A restore that is not a whole number of ticks keeps its fraction in `BulletEntity.RestoreCarry` for
    the next contact. The cap clears it. No built-in power has a fraction.
@@ -189,9 +227,10 @@ Tests: `Core/Tests/RestoreLifetimeTests.cs`.
    `BulletDefinition.HasOwnerLifetime`, as an aura: it never expires by itself and leaves with the owner's removal
    record. A late spawn record of such a bullet, or of such a child, is never skipped as expired. No record is new.
 5. **Charge.** Legacy reads the raw power, so a charge scales neither `Restore` nor `LifetimeLoss`.
-6. **Mapper.** Inert, mods only: `several restore lifetime effects`, `restore lifetime without power` (legacy
-   `Lifetime.Restore` gives back the full lifetime at power 0), `beam with restore lifetime`, `aura with restore
-   lifetime` (the aura's size follows its renewed lifetime). The core definitions reject the last two.
+6. **Mapper.** Several restore entries sum, as legacy takes each loss and each restore. Inert, mods only: `restore
+   lifetime without power` (legacy `Lifetime.Restore` gives back the full lifetime at power 0), `beam with restore
+   lifetime`, `aura with restore lifetime` (the aura's size follows its renewed lifetime). The core definitions reject
+   the last two.
 
 **Examples.** `Parasite`: magnetic homing missile, speed 15, hit points 25, lifetime 12 s; over time 15 corrosive and `SlowDown` 2.5 per second; `RestoreLifetime` 3, `Factor` 0.75. `ParasiteBig`: lifetime 16 s, `RestoreLifetime` 5, `Factor` 0.8.
 
@@ -211,15 +250,15 @@ Tests: `Core/Tests/RestoreLifetimeTests.cs`.
    The bullet keeps its firing ship's allegiance for repair and recharge. Rays and projectile contacts exclude
    the firing ship, its drones, its tail and its bullets. Another ship of the same network owner remains a target.
    Friendly rays grow their reusable hit buffer on overflow, so excluded units cannot hide the next valid target.
-2. **Repair.** An allied ship or drone receives `ImpactEffects.Repair`, without resistance. Stage 10 nets it against
-   armor damage before the death check and caps armor at its maximum. A hostile target takes `RepairDamage` of
-   `RepairDamageType`, shield first. An allied missile blocks the ray but receives no repair. A hostile missile
+2. **Repair.** An allied ship or drone receives a `Repair` entry's power, without resistance. Stage 10 nets it against
+   armor damage before the death check and caps armor at its maximum. A hostile target takes the entry's factor as
+   damage of its type, shield first. An allied missile blocks the ray but receives no repair. A hostile missile
    or tail segment takes the damage branch; neither receives repair or recharge.
 3. **Recharge.** Allied shield and energy gains net against their respective drains. Shield recharge reduces the
    final shield loss, but does not add shield for this tick's damage absorption, as in legacy `Impact.ApplyShield`.
    Enemy recharge effects become drains. Repair and shield powers use the damage multiplier; energy powers use
    the effect-power multiplier and energy-cost multiplier on both branches. A nonpositive `Factor` reads as 1.
-   Charge scales every power. A mod with repairs of several damage types is inert; no built-in ammunition has it.
+   Charge scales every power. Repairs of several damage types are separate entries; no built-in ammunition has them.
 4. **Network.** The core accepts several owners on one side, and allegiance can change during battle. A remote ally
    therefore needs records: `Repair`, `EnergyRecharge` and `ShieldRecharge`, each with its own over-time interval.
    The target owner applies them; the firing owner's copy predicts them and replays unacknowledged gains after
@@ -245,7 +284,7 @@ Tests: `Core/Tests/RestoreLifetimeTests.cs`.
 
 ## Shield bypass and CircularSaw
 
-`ImpactEffects.IgnoreShield` skips shield absorption for that impact's damage only.
+An `IgnoreShield` entry skips shield absorption for every damage of its payload only.
 
 1. **Damage.** Each ship accumulates bypass damage separately by damage type. Stage 10 applies ordinary damage to the shield first.
    Bypass damage then joins the remainder before armor resistance, energy absorption, repair and energy drain.
@@ -298,7 +337,7 @@ Tests: `Core/Tests/RestoreLifetimeTests.cs`.
 
 ## Teleport impacts
 
-`ImpactEffects.Teleport` carries the raw distance; weapon modifiers and charge do not scale it.
+A `Teleport` entry carries the raw distance; weapon modifiers and charge do not scale it.
 `QuantumRiftTorpedo` maps its carrier and the `QuantumRift` child: 50 impact damage and a 100-unit teleport.
 
 1. **Targets.** Ships and drones move along their current heading, with torus wrapping. Their linear velocity clears; spin stays.
@@ -329,7 +368,7 @@ Tests: `Core/Tests/RestoreLifetimeTests.cs`.
 5. **Network.** No records: each peer pulls every unit it simulates; copies follow corrections.
 6. **Checks.** `BlackHoleTests` covers mass, the radius, the step, friendly fire, asteroids, missiles and bolts, attached and homing bullets, two fields and a removed field.
 
-`ImpactEffects.Devour` gives a bullet the legacy `Devour` target rules, once per new contact. A beam cannot devour.
+A `Devour` entry gives a bullet or a beam the legacy `Devour` target rules, on each impact. A beam never collapses: it ends with its lifetime or its device.
 
 1. **Ships.** A ship takes the damage and the teleport; through a shield contact too (legacy `TeleportAction` moves the shield's ship). A starbase or `Special` ship (`TeleportImmune`) takes the damage, and the bullet stops at it (collapses).
 2. **Kills.** A drone or decoy dies, without damage. A bullet takes at least its full hit points as damage, so it dies as by any other damage. The black hole flies on.
@@ -342,9 +381,9 @@ Tests: `Core/Tests/RestoreLifetimeTests.cs`.
 `CoreWeaponMapper` maps both, so `BlackHole_M_1` runs on the core.
 
 1. **Pull.** A `GravityField` trigger on `Created` sets `PullRadius` = `Size` × `AoeRadiusMultiplier` and `PullAcceleration` = `PowerMultiplier`. The power takes no multiplier (legacy multiplies it by `AoeRadiusMultiplier`). The built-in black hole (ammunition 146) has `PowerMultiplier` 30. The trigger counts as a gameplay trigger, so a bullet with only a field is valid.
-2. **Devour.** The effect power × `DamageMultiplier` is the bullet's damage, of the effect's damage type, and sets `ImpactEffects.Devour`.
+2. **Devour.** The effect power × `DamageMultiplier` is a `Devour` entry: damage of the effect's damage type, beside any other entry.
 3. **Shape.** `BulletShape.BlackHole` has a circle of radius `BulletPrefab.Margins` at body size 1; a record with `Margins` 0 keeps the legacy `WormHole` circle, 0.2 (`CoreWeaponMapper.BlackHoleRadius`). Legacy ignores `Margins` and always uses 0.2.
-4. **Inert.** A field on another condition, two fields, a beam with a field or `Devour`, `Devour` without `HitAllTargets`, and `Devour` with another damage, siphon or repair effect. No built-in ammunition has any of them. Legacy deals no `Devour` damage to drones and bullets, and the core keeps one damage per bullet, so a second damage effect cannot be represented.
+4. **Inert.** A field on another condition, two fields, and a beam with a field. No built-in ammunition has any of them. `Devour` on any impact and beside other damage is an ordinary payload entry: a drone, a decoy or a bullet it kills takes no other damage, as legacy.
 
 The core view of the black hole (legacy keeps its particles).
 
@@ -627,7 +666,7 @@ Immediate shutdown replaces the legacy lifetime tail ([behaviour changes](behavi
 9. **Shot beam** (legacy `CommonCannon` with a beam controller). `BeamDefinition.Shot` has a lifetime (`IsShot`); `ActivationCost` is the energy per shot and `EnergyPerSecond` is 0. The device fires as a single-mode cannon: the held bit, the weapon cooldown from the last shot, the barrel and the energy, then one barrel shot. It holds no beam (`DeviceState.ActiveBullet` is empty) and is a shot weapon, so a warp blocks it. The beam rides on its barrel and expires after `LifetimeTicks` (`TickTime.After`) at stage 11, as a projectile does; stage 12 removes it with `Expiry`. Ship removal removes a live shot beam with `Disposal`, without triggers (legacy `BulletCompositeDisposable`).
 10. **Spread** (legacy `BeamController`). Each tick stage 6 turns the ray from the barrel by (r − 0.5) × `Spread`, for a continuous or a shot beam. `r` comes from `CounterRandom` (`BeamJitter`, the beam ID and tick), so a remote copy with the owner's ID draws the same angle. A beam without spread draws nothing.
 11. **Tracking** (legacy `LookAtTargetController`, `TrackingAngle` > 0). Stage 6 points the ray at the position of the target the beam touched in the previous tick (a ship, a tail segment or a missile; the nearest torus image), at most `TrackingAngle` from the barrel. Without a target it turns by (2r − 1) × `Spread`: the full spread either way (legacy).
-12. **Mapper.** A `Common` weapon with a beam controller maps to a shot beam with `Body.Lifetime` (inert: `shot beam without lifetime`); `RequiredCharging` maps to a charged beam ([Weapon classes and rockets](#weapon-classes-and-rockets), item 11); other classes that fire projectiles keep the reason `cannon with controller Beam`. Both forms take the weapon `Spread` and the controller `TrackingAngle`, and the same limits: one damage type, no push or falloff, a positive range, and `AttachedToParent` (inert: `beam not attached to the parent`; legacy leaves such a beam at its spawn pose). A charged beam also needs damage over time and no gameplay trigger. A Common shot beam also allows `Hit` spawn triggers and `HitAllTargets`.
+12. **Mapper.** A `Common` weapon with a beam controller maps to a shot beam with `Body.Lifetime` (inert: `shot beam without lifetime`); `RequiredCharging` maps to a charged beam ([Weapon classes and rockets](#weapon-classes-and-rockets), item 11); other classes that fire projectiles keep the reason `cannon with controller Beam`. Both forms take the weapon `Spread`, the controller `TrackingAngle`, the whole payload ([Impact payload](#impact-payload)) and `Scale`, and the same limits: no restore of the lifetime, a positive range, and `AttachedToParent` (inert: `beam not attached to the parent`; legacy leaves such a beam at its spawn pose). A charged beam also needs damage over time and no gameplay trigger. A Common shot beam also allows `Hit` spawn triggers and `HitAllTargets`.
 13. **Beam bolt** (legacy `MovingBeamController` and `RayCastCollider`). A cannon bullet with `BeamLength` > 0 is a ray of up to that length from its pose along its heading (`BeamBolts`). Its physics body pairs with nothing, and point defense skips it (the legacy prefab has no collider). It launches with `ParentVelocityEffect` × the ship velocity only. Its ray is 0 in the spawn tick, then speed × age × 0.02, at most the length and the range. In the tick the ray reaches the length (`GrowthTicks`, `TickTime.AtLeast(length / speed)`), stage 4 adds speed × heading to its velocity. Its lifetime starts after the growth, so `LifetimeTicks` and the random-factor draws add the growth ticks. In flight the ray is the remaining lifetime × speed when that is shorter than the length; otherwise the length, capped by the range (the legacy collider keeps its growth cap). A late spawn record replays the launch in `RocketSteering.Advance`.
 14. **Bolt contacts.** Stage 6 casts the ray on the poses at the start of the step, with the energy filter, ignoring the bolt's ship. Each hit becomes a projectile contact (`BulletSweep`, time 0, the ray fraction orders the targets), so the projectile rules apply: a `FirstTarget` bolt stops at its first valid hit and runs its `Hit` triggers; an `AllTargets` bolt hits a unit when the unit enters its ray (it was not on the ray in the tick before); an `OverTime` bolt hits every tick. Only missiles among bullets take its hits. A ray without pass-through (`Piercing` false: every beam shape but `PiercingLaser`) gives an `AllTargets` or `OverTime` bolt its first unit only. Stage 9 cuts such a ray at its first accepted hit for the view: the snapshot draws it from the bolt's pose after the step (`BulletState.HasRay`, `BeamEndPoint`), 0 once the bolt has passed the hit. The network needs no new record: a bolt is a plain projectile (spawn record with its launch pose).
 15. **Bolt mapper.** A beam shape on a cannon with the `Projectile` or `Parametric` controller maps to a beam bolt; its length is `Body.Length`, or the body size when 0 (a child scales it by `AoeRadiusMultiplier`). Inert: `beam bolt with controller …`, `beam bolt with hit points`, `beam bolt attached to the parent`, `beam bolt without speed` (not for `Parametric`: [Parametric bullets](#parametric-bullets)). `BeamBoltTests` covers growth, launch, lifetime, shrink, the range cap, first-hit and piercing rays, damage over time, point defense and a late remote copy.

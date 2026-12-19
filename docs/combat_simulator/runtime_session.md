@@ -222,6 +222,10 @@ opens `DuelLobbyScene` as a modal state over `MainMenuState`.
      `ProgressiveDamageIgnoringShield` keeps the ramp time. Both name ship targets; bullets and segments use ordinary damage.
      Version 13 adds `Teleport`: distance on entry for a ship, destruction for a tail segment. It has no damage type or impulse.
      `Devour` (black hole; the version stays 13) kills a drone, or a decoy as a contact target. It comes once on entry, with amount 0, and has no damage type or impulse.
+     Then the payload entry (`VarUInt`, below 256) and the falloff flag (1 bit); the version stays 13. The interval key
+     includes the entry. `Push` and `RadialPush` (the version stays 13) are intervals over time on a ship, with a signed,
+     finite amount and no damage type or impulse; the falloff flag names a damage or radial push interval over time on a
+     ship ([Impact payload](core_weapons.md#impact-payload)).
    - Retreat: ship control index. Roster changes and drone launches are rare and keep full-width IDs, records and poses. A roster
      change with reason `Killed` has a silent flag (1 bit) after the reason.
    - Missile target (kind 7): missile bullet age, a segment flag (1 bit; version 11), then the target

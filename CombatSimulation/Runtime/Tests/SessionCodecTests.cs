@@ -186,15 +186,37 @@ namespace CombatSimulation.Runtime.Tests
                 Hit(ref w, 0, 100, impact: HitImpactKind.DamageOverTime, effect: HitEffect.Teleport)), out _, out _));
             Assert.Throws<FormatException>(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) =>
                 Hit(ref w, 0, 100, damageType: 1, effect: HitEffect.Teleport)), out _, out _));
-            // Black hole: Devour once on entry, without damage type or push; the next value is unknown.
+            // Black hole: Devour once on entry, without damage type or push.
             Assert.DoesNotThrow(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) =>
                 Hit(ref w, 0, 0, effect: HitEffect.Devour), 1), out _, out _));
             Assert.Throws<FormatException>(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) =>
                 Hit(ref w, 0, 0, impact: HitImpactKind.DamageOverTime, effect: HitEffect.Devour)), out _, out _));
             Assert.Throws<FormatException>(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) =>
                 Hit(ref w, 0, 0, damageType: 1, effect: HitEffect.Devour)), out _, out _));
+            // A push over time is an interval on a ship with a signed, finite power and no damage type; the value after
+            // RadialPush is unknown.
+            Assert.DoesNotThrow(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) =>
+                Hit(ref w, 0, -5f, impact: HitImpactKind.DamageOverTime, effect: HitEffect.RadialPush, falloff: true, entry: 3),
+                1), out _, out _));
+            Assert.DoesNotThrow(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) =>
+                Hit(ref w, 0, 5f, impact: HitImpactKind.DamageOverTime, effect: HitEffect.Push), 1), out _, out _));
             Assert.Throws<FormatException>(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) =>
-                Hit(ref w, 0, 0, effect: HitEffect.Devour + 1)), out _, out _));
+                Hit(ref w, 0, 5f, effect: HitEffect.Push)), out _, out _));
+            Assert.Throws<FormatException>(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) =>
+                Hit(ref w, 0, float.NaN, impact: HitImpactKind.DamageOverTime, effect: HitEffect.Push)), out _, out _));
+            Assert.Throws<FormatException>(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) =>
+                Hit(ref w, 0, 5f, impact: HitImpactKind.DamageOverTime, damageType: 1, effect: HitEffect.Push)), out _, out _));
+            Assert.Throws<FormatException>(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) =>
+                Hit(ref w, 0, 0, effect: HitEffect.RadialPush + 1)), out _, out _));
+            // Falloff names a damage interval over time on a ship; the entry fits a byte.
+            Assert.DoesNotThrow(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) =>
+                Hit(ref w, 0, 5f, impact: HitImpactKind.DamageOverTime, falloff: true), 1), out _, out _));
+            Assert.Throws<FormatException>(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) =>
+                Hit(ref w, 0, 5f, falloff: true)), out _, out _));
+            Assert.Throws<FormatException>(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) =>
+                Hit(ref w, 0, 5f, impact: HitImpactKind.DamageOverTime, effect: HitEffect.SlowDown, falloff: true)), out _, out _));
+            Assert.Throws<FormatException>(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) =>
+                Hit(ref w, 0, 5f, entry: 256)), out _, out _));
             // A push must be finite.
             Assert.DoesNotThrow(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) => Hit(ref w, 0, 1, impulseX: 2f), 1), out _, out _));
             Assert.Throws<FormatException>(() => Deployed().Read(Raw(10, 1, 0, (ref BitWriter w) =>
@@ -245,7 +267,7 @@ namespace CombatSimulation.Runtime.Tests
 
             void Hit(ref BitWriter w, ulong target, float amount, bool bullet = false, HitImpactKind impact = HitImpactKind.Impact,
                 ulong damageType = 0, float impulseX = 0f, HitEffect effect = HitEffect.Damage, float rampTime = 0f,
-                ulong shape = 0)
+                ulong shape = 0, ulong entry = 0, bool falloff = false)
             {
                 w.WriteBool(false); w.WriteVarUInt(0); w.WriteBool(bullet);
                 if (bullet) w.WriteBits(target, 64); else w.WriteVarUInt(target);
@@ -262,6 +284,7 @@ namespace CombatSimulation.Runtime.Tests
                 w.WriteBits((ulong)effect, 4);
                 if (effect == HitEffect.ProgressiveDamage)
                     w.WriteBits(unchecked((uint)BitConverter.SingleToInt32Bits(rampTime)), 32);
+                w.WriteVarUInt(entry); w.WriteBool(falloff);
             }
         }
 

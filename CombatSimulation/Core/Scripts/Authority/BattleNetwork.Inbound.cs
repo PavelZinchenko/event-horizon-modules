@@ -25,10 +25,17 @@ namespace CombatSimulation.Core
                 hit.AttackerOwner != record.SenderOwner || !Setup.HasOwner(hit.TargetOwner) ||
                 !Setup.IsLocalOwner(hit.TargetOwner) || record.Sequence == 0 || hit.AttackerId.IsNull ||
                 hit.TargetId.IsNull || hit.Tick < 0 || hit.Tick > long.MaxValue - 6 ||
-                hit.DeviceIndex < -1 || hit.TargetShape < 0 || !Finite(hit.Amount) || hit.Amount < 0f ||
+                hit.DeviceIndex < -1 || hit.TargetShape < 0 || !Finite(hit.Amount) || hit.Amount < 0f && !hit.IsPushInterval ||
                 hit.ContactState < HitContactState.Start || hit.ContactState > HitContactState.End ||
                 hit.ImpactKind < HitImpactKind.Impact || hit.ImpactKind > HitImpactKind.Stop ||
-                !Setup.DamageTypes.Contains(hit.DamageType) || hit.Effect > HitEffect.Devour)
+                !Setup.DamageTypes.Contains(hit.DamageType) || hit.Effect > HitEffect.RadialPush)
+                return false;
+            // A push over time names a ship target, and only a damage or radial push interval over time scales by its
+            // falloff.
+            if (hit.IsPushInterval && (hit.TargetIsBullet || hit.ImpactKind != HitImpactKind.DamageOverTime))
+                return false;
+            if (hit.Falloff && (hit.TargetIsBullet || hit.ImpactKind != HitImpactKind.DamageOverTime ||
+                hit.Effect != HitEffect.Damage && hit.Effect != HitEffect.DamageIgnoringShield && hit.Effect != HitEffect.RadialPush))
                 return false;
             // An effect names a ship target (or a segment for Teleport; a drone or a decoy for Devour), without damage type
             // or push. The progressive ramp

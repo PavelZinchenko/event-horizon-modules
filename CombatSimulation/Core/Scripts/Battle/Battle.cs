@@ -220,8 +220,8 @@ namespace CombatSimulation.Core
         internal void ApplyPush(ShipEntity target, Vec2 impulse, float angularImpulse = 0f) =>
             _contacts.ApplyPush(target, impulse, angularImpulse);
         internal float MomentumSpin(in ContactCandidate hit, Vec2 origin) => _contacts.MomentumSpin(hit, origin);
-        internal Vec2 PushImpulse(in BulletEntity bullet, Vec2 target, float falloff) =>
-            _contacts.PushImpulse(bullet, target, falloff);
+        internal Vec2 ContactImpulse(in ContactCandidate hit, in BulletEntity bullet, Vec2 origin) =>
+            _contacts.ContactImpulse(hit, bullet, origin);
         internal void ApplyShieldFirst(ref ResourcePool shield, ref ResourcePool armor, ref ResourcePool energy,
             float[] damage, in PendingEffects effects, ShipDefinition definition, float resistanceShare,
             float[] damageIgnoringShield) =>

@@ -1,13 +1,10 @@
 using System;
+using System.Collections.Generic;
 
 namespace CombatSimulation.Core
 {
-    // Effects of a bullet or beam on a ship or drone target besides damage and push. A hit applies each once, at full
-    // power (legacy actions have no falloff); damage over time and a beam apply each per second, except Roll and
-    // Teleport, which run on contact entry only.
-    // Missiles and tail segments take the progressive ramp and repair's hostile branch as damage. Teleport destroys
-    // a destroyable tail segment instead of moving it; fixed segments and missiles ignore it.
-    // The restore acts on the bullet itself.
+    // Effects of a bullet or beam besides damage and push, as named arguments of the definition constructors: they
+    // build the ImpactPayload (AddEntries). The payload holds the effects; its kinds describe each one.
     public readonly struct ImpactEffects
     {
         public ImpactEffects(float energyDrain = 0f, float shieldDrain = 0f, float siphon = 0f,
@@ -115,36 +112,29 @@ namespace CombatSimulation.Core
         public float EnemyEnergyDrain { get; }
         public float EnemyShieldDrain { get; }
 
-        internal float DamageAgainst(Allegiance source, Allegiance target) =>
-            Allegiances.IsHostile(source, target) ? RepairDamage : 0f;
-
-        // Legacy BulletStats with PowerLevel c: effect powers x c. The siphon factor, ramp time, restore and teleport stay
-        // (legacy BulletFactory reads the raw RestoreLifetime and Teleport powers).
-        internal ImpactEffects WithCharge(float charge) =>
-            new ImpactEffects(EnergyDrain * charge, ShieldDrain * charge, Siphon, SlowDown * charge, Roll * charge,
-                Ramp * charge, RampTime, Restore, LifetimeLoss, Repair * charge, RepairDamage * charge, RepairDamageType,
-                EnergyRecharge * charge, ShieldRecharge * charge, EnemyEnergyDrain * charge, EnemyShieldDrain * charge,
-                IgnoreShield, Teleport, CaptureDrones, DriveDronesCrazy, Devour);
-
-        // The ramp damage of the contact ticks [from, to), counted from the contact's first tick (0). Tick k deals
-        // ramp x min(1, k x TickDuration / rampTime) x TickDuration; tick 0 deals none (legacy IsNew). The owner adds
-        // one tick at a time; the target owner and the correction replay add ranges, so the sum has a closed form.
-        internal static double RampDamage(float ramp, float rampTime, long from, long to)
+        // The payload entries of these effects, in the order the core applied them: drains, slow-down, drone owner,
+        // roll, teleport, the ramp (of rampDamageType), repair, recharge, restore, shield bypass. The siphon and devour
+        // ride on the first damage entry (ImpactPayload.FromScalars).
+        internal void AddEntries(List<ImpactEntry> entries, int rampDamageType)
         {
-            from = Math.Max(from, 1L);
-            if (to <= from || !(ramp > 0f)) return 0.0;
-            var full = rampTime / (double)Battle.TickDuration;
-            // Ticks below the first full one grow linearly: k / full.
-            var firstFull = Math.Max(from, Math.Min(to, (long)Math.Ceiling(full)));
-            var growing = 0.0;
-            if (firstFull > from) growing = ((double)from + firstFull - 1) * (firstFull - from) / 2.0 / full;
-            return ramp * Battle.TickDuration * (growing + (to - firstFull));
+            if (EnergyDrain > 0f) entries.Add(new ImpactEntry(ImpactKind.EnergyDrain, EnergyDrain));
+            if (ShieldDrain > 0f) entries.Add(new ImpactEntry(ImpactKind.ShieldDrain, ShieldDrain));
+            if (SlowDown > 0f) entries.Add(new ImpactEntry(ImpactKind.SlowDown, SlowDown));
+            if (CaptureDrones) entries.Add(new ImpactEntry(ImpactKind.CaptureDrones, 0f));
+            if (DriveDronesCrazy) entries.Add(new ImpactEntry(ImpactKind.DriveDronesCrazy, 0f));
+            if (Roll > 0f) entries.Add(new ImpactEntry(ImpactKind.Roll, Roll));
+            if (Teleport > 0f) entries.Add(new ImpactEntry(ImpactKind.Teleport, Teleport));
+            if (Ramp > 0f) entries.Add(new ImpactEntry(ImpactKind.ProgressiveDamage, Ramp, rampDamageType, RampTime));
+            if (Repair > 0f || RepairDamage > 0f)
+                entries.Add(new ImpactEntry(ImpactKind.Repair, Repair, RepairDamageType, RepairDamage));
+            if (EnergyRecharge > 0f || EnemyEnergyDrain > 0f)
+                entries.Add(new ImpactEntry(ImpactKind.RechargeEnergy, EnergyRecharge, 0, EnemyEnergyDrain));
+            if (ShieldRecharge > 0f || EnemyShieldDrain > 0f)
+                entries.Add(new ImpactEntry(ImpactKind.RechargeShield, ShieldRecharge, 0, EnemyShieldDrain));
+            if (Restore > 0f || LifetimeLoss > 0f)
+                entries.Add(new ImpactEntry(ImpactKind.RestoreLifetime, Restore, 0, LifetimeLoss));
+            if (IgnoreShield) entries.Add(new ImpactEntry(ImpactKind.IgnoreShield, 0f));
         }
-
-        internal static float RampTick(float ramp, float rampTime, long tick) =>
-            tick < 1 || !(ramp > 0f) ? 0f :
-            rampTime > 0f ? ramp * Math.Min(1f, tick * Battle.TickDuration / rampTime) * Battle.TickDuration :
-            ramp * Battle.TickDuration;
 
         private static void Validate(float value, string name)
         {

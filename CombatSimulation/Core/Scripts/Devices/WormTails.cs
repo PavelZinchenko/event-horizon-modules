@@ -222,9 +222,11 @@ namespace CombatSimulation.Core
                 ref readonly var attacker = ref _world.Bullets[index];
                 attackerOwner = attacker.Owner;
                 deviceIndex = attacker.DeviceIndex;
-                teleport = attacker.IsBeam ? attacker.BeamDefinition.Effects.Teleport : attacker.Definition.Effects.Teleport;
+                teleport = attacker.IsBeam ? attacker.BeamDefinition.Payload.Teleport : attacker.Definition.Payload.Teleport;
                 // A black hole only damages the parts of a ship: its teleport destroys no segment.
-                if (!attacker.IsBeam && attacker.Definition.Effects.Devour) teleport = 0f;
+                if ((attacker.IsBeam ? attacker.BeamDefinition.Payload : attacker.Definition.Payload).Devour) teleport = 0f;
+                // A segment takes the push at its origin, and the Impulse effect.
+                impulse = _battle.ContactImpulse(hit, attacker, Physics.GetPosition(segment.Body));
                 if (attacker.IsBeam && attacker.BeamDefinition.Impact != BulletImpact.OverTime)
                 {
                     kind = HitImpactKind.Energy;
@@ -236,9 +238,6 @@ namespace CombatSimulation.Core
                 {
                     kind = attacker.Definition.IsMissile ? HitImpactKind.Impact : HitImpactKind.Energy;
                     perTick = false;
-                    // A segment takes the Impulse effect at its origin.
-                    impulse = _battle.PushImpulse(attacker, Physics.GetPosition(segment.Body),
-                        attacker.Definition.HasFalloff ? hit.Falloff : 1f) + hit.Momentum;
                 }
             }
             else

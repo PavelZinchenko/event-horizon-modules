@@ -152,7 +152,10 @@ namespace CombatSimulation.Core.Tests
         [Test]
         public void ChargeKeepsBothOwnershipEffects()
         {
-            var effects = new ImpactEffects(captureDrones: true, driveDronesCrazy: true).WithCharge(0f);
+            var effects = new ImpactPayload(new[]
+            {
+                new ImpactEntry(ImpactKind.CaptureDrones, 0f), new ImpactEntry(ImpactKind.DriveDronesCrazy, 0f),
+            }).WithCharge(0f);
             Assert.IsTrue(effects.CaptureDrones);
             Assert.IsTrue(effects.DriveDronesCrazy);
         }

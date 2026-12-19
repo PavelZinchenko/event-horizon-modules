@@ -356,7 +356,7 @@ namespace CombatSimulation.Core
                 var hit = records[i];
                 // Motion effects follow velocity corrections, never the resource prediction ledger.
                 if (hit.TargetIsBullet || hit.Effect == HitEffect.SlowDown || hit.Effect == HitEffect.Roll ||
-                    hit.Effect == HitEffect.Teleport || hit.Effect == HitEffect.Devour) continue;
+                    hit.Effect == HitEffect.Teleport || hit.Effect == HitEffect.Devour || hit.IsPushInterval) continue;
                 if (hit.ImpactKind != HitImpactKind.DamageOverTime)
                 {
                     if (hit.ContactState != HitContactState.End) _predictedHits.Add(new PredictedHit(hit));
@@ -417,8 +417,10 @@ namespace CombatSimulation.Core
                             var ownerEnd = endKnown ? entry.EndTick + delay : long.MaxValue;
                             applied = Math.Max(0L, Math.Min(tick + 1, ownerEnd) - (start + delay));
                         }
+                        // An interval with falloff replays at the falloff of this tick.
                         if (shown > applied)
-                            any |= AddReplayDamage(entry.Hit, IntervalDamage(entry.Hit, applied, shown));
+                            any |= AddReplayDamage(entry.Hit, IntervalDamage(entry.Hit, applied, shown) *
+                                (entry.Hit.Falloff ? PredictedFalloff(entry.Hit) : 1f));
                         keep = !(endKnown && tick + 1 >= entry.EndTick + delay);
                     }
                 }
@@ -451,6 +453,8 @@ namespace CombatSimulation.Core
                 case HitEffect.Roll:
                 case HitEffect.Teleport:
                 case HitEffect.Devour:
+                case HitEffect.Push:
+                case HitEffect.RadialPush:
                     return false;
                 case HitEffect.EnergyDrain:
                     _replayEffects.EnergyDrain = (float)Math.Min(float.MaxValue, _replayEffects.EnergyDrain + amount);

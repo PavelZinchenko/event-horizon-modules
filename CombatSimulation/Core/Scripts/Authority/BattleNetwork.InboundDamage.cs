@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CombatSimulation.Physics;
 
 namespace CombatSimulation.Core
 {
@@ -72,8 +73,10 @@ namespace CombatSimulation.Core
                     if (interval.Hit.Effect == HitEffect.SlowDown)
                         ContactSystem.ApplySlowDown(Physics, LocalHitTarget(interval.Hit),
                             interval.Hit.Amount * Battle.TickDuration, through - interval.NextTick);
+                    else if (interval.Hit.IsPushInterval) PushInterval(interval.Hit, through - interval.NextTick);
                     else
                     {
+                        if (interval.Hit.Falloff) amount *= CopyFalloff(ref interval);
                         AddRemoteDamage(interval.Hit, (float)Math.Min(float.MaxValue, amount));
                         _battle.Observer?.BeamDamage(new BeamDamageObservation(interval.Hit, Tick, interval.NextTick,
                             through, (float)Math.Min(float.MaxValue, amount)));
@@ -89,8 +92,57 @@ namespace CombatSimulation.Core
         // progressive ramp, which grows from the first tick.
         internal static double IntervalDamage(in ResolvedHit hit, long from, long to) =>
             hit.Effect == HitEffect.ProgressiveDamage || hit.Effect == HitEffect.ProgressiveDamageIgnoringShield
-                ? ImpactEffects.RampDamage(hit.Amount, hit.RampTime, from, to)
+                ? ImpactPayload.RampDamage(hit.Amount, hit.RampTime, from, to)
                 : (double)(to - from) * hit.Amount * Battle.TickDuration;
+
+        // A push over time: this device's copy of the attacker gives its velocity (Push) or its centre (RadialPush) at
+        // each tick. Without a copy nothing pushes.
+        private void PushInterval(in ResolvedHit hit, long ticks)
+        {
+            var target = LocalHitTarget(hit);
+            if (target == null || !TryGetCopy(hit.AttackerId, out var index)) return;
+            ref readonly var bullet = ref _world.Bullets[index];
+            var power = hit.Amount * Battle.TickDuration * ticks;
+            var origin = Physics.GetPosition(target.Body);
+            Vec2 impulse;
+            if (hit.Effect == HitEffect.Push)
+            {
+                if (bullet.IsBeam) return;
+                impulse = power * Physics.GetBulletVelocity(bullet.Body);
+            }
+            else
+            {
+                if (hit.Falloff) power *= ImpactApplier.Falloff(Physics, bullet, origin, target.Definition.Scale);
+                impulse = power * Physics.Torus.Delta(ImpactApplier.PushCentre(Physics, bullet), origin).Normalized;
+            }
+            _battle.ApplyPush(target, impulse);
+        }
+
+        // The falloff of a damage interval in this tick, from this device's copy of the attacker; without a copy, the
+        // last one it had.
+        private float CopyFalloff(ref RemoteInterval interval)
+        {
+            var target = LocalHitTarget(interval.Hit);
+            if (target != null && TryGetCopy(interval.Hit.AttackerId, out var index))
+                interval.Falloff = ImpactApplier.Falloff(Physics, _world.Bullets[index], Physics.GetPosition(target.Body),
+                    target.Definition.Scale);
+            return interval.Falloff;
+        }
+
+        // The predicting device's falloff of its own attacker on the target's copy; 1 without either.
+        private float PredictedFalloff(in ResolvedHit hit)
+        {
+            var target = _world.FindShip(hit.TargetId);
+            return target != null && TryGetCopy(hit.AttackerId, out var index)
+                ? ImpactApplier.Falloff(Physics, _world.Bullets[index], Physics.GetPosition(target.Body), target.Definition.Scale)
+                : 1f;
+        }
+
+        private bool TryGetCopy(EntityId attacker, out int index)
+        {
+            index = -1;
+            return _world.Entities.TryGet(attacker, out var handle) && _world.Bullets.TryGet(handle, out index);
+        }
 
         // A remote attacker's contact on a local ship: the stealth rule counts it when it arrives. A contact on a
         // shield does not count.
@@ -114,7 +166,7 @@ namespace CombatSimulation.Core
         // The remote attacker is this device's copy of a black hole. Without a copy the death keeps its effects.
         private bool IsDevourCopy(EntityId attacker) =>
             _world.Entities.TryGet(attacker, out var handle) && _world.Bullets.TryGet(handle, out var index) &&
-            !_world.Bullets[index].IsBeam && _world.Bullets[index].Definition.Effects.Devour;
+            !_world.Bullets[index].IsBeam && _world.Bullets[index].Definition.Payload.Devour;
 
         private static bool IsDamage(HitEffect effect) => effect == HitEffect.Damage ||
             effect == HitEffect.DamageIgnoringShield || effect == HitEffect.ProgressiveDamage ||
@@ -279,6 +331,8 @@ namespace CombatSimulation.Core
             public readonly long StartTick;
             public long NextTick;
             public long EndTick;
+            // The last falloff from the attacker's copy (Falloff intervals).
+            public float Falloff;
 
             public RemoteInterval(ResolvedHit hit, long nextTick)
             {
@@ -286,6 +340,7 @@ namespace CombatSimulation.Core
                 StartTick = nextTick;
                 NextTick = nextTick;
                 EndTick = long.MaxValue;
+                Falloff = 1f;
             }
         }
 

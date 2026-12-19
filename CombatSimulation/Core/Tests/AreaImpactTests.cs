@@ -292,13 +292,15 @@ namespace CombatSimulation.Core.Tests
         public void InvalidCombinationsAreRejected()
         {
             Assert.Throws<ArgumentException>(() => new BulletDefinition(1f, 0f, 0f, 1f));
+            // Legacy drops the Impulse effect over time.
             Assert.Throws<ArgumentException>(() =>
+                new BulletDefinition(1f, 0f, 0f, 1f, momentum: 1f, impact: BulletImpact.OverTime, lifetime: 1f));
+            // Push, falloff and a repeated damage type over time are payload entries like any other.
+            Assert.DoesNotThrow(() =>
                 new BulletDefinition(1f, 0f, 0f, 1f, push: 1f, impact: BulletImpact.OverTime, lifetime: 1f));
-            Assert.Throws<ArgumentException>(() =>
+            Assert.DoesNotThrow(() =>
                 new BulletDefinition(1f, 0f, 0f, 1f, damageFalloff: true, impact: BulletImpact.OverTime, lifetime: 1f));
-            Assert.Throws<ArgumentException>(() => new BulletDefinition(1f, 0f, 0f, 1f, impact: BulletImpact.OverTime,
-                lifetime: 1f, extraDamage: new[] { new DamageAmount(0, 1f) }));
-            Assert.Throws<ArgumentException>(() => new BulletDefinition(1f, 0f, 0f, 1f, impact: BulletImpact.OverTime,
+            Assert.DoesNotThrow(() => new BulletDefinition(1f, 0f, 0f, 1f, impact: BulletImpact.OverTime,
                 lifetime: 1f, extraDamage: new[] { new DamageAmount(1, 1f), new DamageAmount(1, 2f) }));
             var attached = new BulletDefinition(1f, 0f, 0f, 1f, lifetime: 1f, attachedToParent: true);
             Assert.Throws<ArgumentException>(() =>

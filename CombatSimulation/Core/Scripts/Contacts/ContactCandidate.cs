@@ -76,9 +76,10 @@ namespace CombatSimulation.Core
         // A gravity wave's push on a non-bullet target, from the poses at the start of the step. Zero for other sources.
         public Vec2 Impulse;
 
-        // A projectile's Impulse effect: BulletDefinition.Momentum x its velocity at the hit, pushed at Point. Its
-        // damage is in Damage. Zero for other attackers.
+        // A projectile's Impulse effects: their power x its velocity at the hit, pushed at Point. Its damage is in
+        // Damage. Zero for other attackers. Velocity is that velocity, for the damage of each Impulse entry.
         public Vec2 Momentum;
+        public Vec2 Velocity;
 
         // A tuple comparison, not one packed number, so the full 64-bit entity IDs stay intact.
         public static int Compare(in ContactCandidate a, in ContactCandidate b)

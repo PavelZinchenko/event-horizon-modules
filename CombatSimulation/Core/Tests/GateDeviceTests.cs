@@ -438,10 +438,11 @@ namespace CombatSimulation.Core.Tests
         {
             var explosion = DetonatorDefinition.CreateExplosion(180f, 0, 10f, 4f, 100f);
             Assert.AreEqual(20f, explosion.Radius, Tolerance);
-            Assert.AreEqual(200f, explosion.RadialPushWithFalloff, Tolerance);
+            Assert.AreEqual(200f, explosion.Payload.Entries.Single(e => e.Kind == ImpactKind.RadialPush && e.Falloff).Power,
+                Tolerance);
             Assert.AreEqual(0.5f, explosion.Falloff(12f, 2f), Tolerance);
             Assert.AreEqual(BulletImpact.AllTargets, explosion.Impact);
-            Assert.IsTrue(explosion.DamageFalloff);
+            Assert.IsTrue(explosion.Payload.Entries[0].Falloff);
             Assert.AreEqual(16, explosion.LifetimeTicks);
         }
 

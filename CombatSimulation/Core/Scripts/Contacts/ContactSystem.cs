@@ -19,6 +19,7 @@ namespace CombatSimulation.Core
             _triggers = triggers;
             _network = network;
             _ledger = ledger;
+            _applier = new ImpactApplier(world, network);
         }
 
         private BattleSetup Setup => _world.Setup;
@@ -49,9 +50,9 @@ namespace CombatSimulation.Core
             _bolts.Collect(_resolver);
             _pointDefense.Collect(_resolver);
             _gravityWaves.Collect(_resolver);
-            _world.Bullets.CollectHits(Physics, _world.Shapes, _world.Ships, _world.Segments, _resolver, _world.RepairBots,
+            _world.Bullets.CollectHits(Tick, Physics, _world.Shapes, _world.Ships, _world.Segments, _resolver, _world.RepairBots,
                 _world.Asteroids, _world.SatelliteStore);
-            _world.Bullets.CollectStuckHits(Physics, _world.Entities, _world.Shapes, _world.Ships, _world.Segments, _resolver,
+            _world.Bullets.CollectStuckHits(Tick, Physics, _world.Entities, _world.Shapes, _world.Ships, _world.Segments, _resolver,
                 _world.RepairBots, _world.Asteroids);
             _ramming.Collect(Physics, _world.Shapes, _world.Ships, _world.Segments, _resolver,
                 Setup.DamageTypes.RammingDamageType, _world.RepairBots, _world.Asteroids, _world.SatelliteStore,
@@ -65,10 +66,7 @@ namespace CombatSimulation.Core
         // Stage 9. Ship contacts belong to the attacker; bullet damage belongs to the target bullet.
         public void Resolve()
         {
-            var previousEntries = _previousEntries;
-            _previousEntries = _currentEntries;
-            _currentEntries = previousEntries;
-            _currentEntries.Clear();
+            _applier.BeginStep();
             _resolver.Resolve();
             _beams.Complete(_battle, _resolver);
             _bolts.Complete(_battle, _resolver);
@@ -109,6 +107,11 @@ namespace CombatSimulation.Core
                 }
                 // Legacy: a shield hit reaches its ship through Affect, not OnCollision, so it runs no OnHit trigger.
                 if (hit.TargetHandle.Kind == EntityKind.Ship && hit.TargetPriority != ShapeHitPriority.Shield) MarkContact(hit);
+
+                // A bullet's ramp follows each target's contact.
+                if (_world.Bullets.TryGet(hit.AttackerHandle, out var rampIndex) && !_world.Bullets[rampIndex].IsBeam &&
+                    _world.Bullets[rampIndex].Definition.Payload.HasRamp)
+                    BulletStore.TouchRamp(ref _world.Bullets[rampIndex], hit.Target, Tick);
 
                 // Keep the first body as the ray endpoint even when this shot already hit it.
                 if (hit.Source == ContactSource.Ray && _world.Bullets.TryGet(hit.AttackerHandle, out var beamIndex))
@@ -159,9 +162,9 @@ namespace CombatSimulation.Core
                             if (attackerBullet && !Setup.HasRemoteOwners)
                             {
                                 ref readonly var source = ref _world.Bullets[attackerIndex];
-                                var effects = source.IsBeam ? source.BeamDefinition.Effects : source.Definition.Effects;
-                                if (effects.ChangesDroneOwner && Entered(hit))
-                                    ChangeMissileOwner(ref _world.Bullets[index], source, effects);
+                                var payload = source.IsBeam ? source.BeamDefinition.Payload : source.Definition.Payload;
+                                if (payload.ChangesDroneOwner && _applier.Entered(hit))
+                                    ChangeMissileOwner(ref _world.Bullets[index], source, payload);
                             }
                             _triggers.AddPendingHit(index);
                         }
@@ -223,282 +226,9 @@ namespace CombatSimulation.Core
                     // or lifetime restore; their damage pays the shield's energy at stage 10.
                     var shield = hit.TargetPriority == ShapeHitPriority.Shield ? ShieldRules.Find(target, hit.TargetShapeOrder) : null;
                     if (shield != null) shield.LastHitTick = Tick;
-                    int owner, deviceIndex;
-                    HitImpactKind kind;
-                    var amount = hit.Damage;
-                    var damage = hit.Damage;
-                    var damageType = hit.DamageType;
-                    BulletDefinition projectile = null;
-                    BulletDefinition overTime = null;
-                    var impulse = Vec2.Zero;
-                    var spin = 0f;
-                    var falloff = 1f;
-                    var shape = hit.TargetShapeOrder;
-                    // Drains and siphon: a hit applies them once; over time, per tick.
-                    var effects = default(ImpactEffects);
-                    var effectScale = 1f;
-                    var attackerShip = default(EntityId);
-                    var hostile = true;
-                    // The unit that gets the performance credit (PerformanceLedger); none for an asteroid.
-                    Unit credit = null;
                     if (_world.Bullets.TryGet(hit.AttackerHandle, out var index))
-                    {
-                        ref readonly var attacker = ref _world.Bullets[index];
-                        owner = attacker.Owner;
-                        credit = attacker.SourceUnit;
-                        deviceIndex = attacker.DeviceIndex;
-                        attackerShip = attacker.SourceShipId;
-                        hostile = Allegiances.IsHostile(attacker.Allegiance, target.Allegiance);
-                        kind = attacker.IsBeam ? HitImpactKind.DamageOverTime :
-                            attacker.Definition.IsMissile ? HitImpactKind.Impact : HitImpactKind.Energy;
-                        if (attacker.IsBeam)
-                        {
-                            amount = attacker.BeamDefinition.DamagePerSecond;
-                            effects = attacker.BeamDefinition.Effects;
-                            effectScale = attacker.BeamDefinition.Impact == BulletImpact.OverTime ? Battle.TickDuration : 1f;
-                            if (attacker.BeamDefinition.Impact != BulletImpact.OverTime) kind = HitImpactKind.Energy;
-                            // The ray candidate includes repair's enemy damage for missile and segment targets.
-                            if (hostile && effects.RepairDamage > 0f) damage -= effects.RepairDamage * effectScale;
-                        }
-                        else if (attacker.Definition.Impact == BulletImpact.OverTime)
-                        {
-                            // Each damage type at a fixed rate (BulletDefinition); this is the first, overTime the
-                            // others. The record names shape 0, so the interval stays one contact while the bullet
-                            // moves over the hull parts.
-                            kind = HitImpactKind.DamageOverTime;
-                            overTime = attacker.Definition;
-                            amount = attacker.Definition.Damage;
-                            damage = amount * Battle.TickDuration;
-                            damageType = attacker.Definition.DamageType;
-                            if (shield == null) shape = 0;
-                            effects = attacker.Definition.Effects;
-                            effectScale = Battle.TickDuration;
-                        }
-                        else
-                        {
-                            // The candidate holds the total; a ship takes each damage effect with its own type.
-                            projectile = attacker.Definition;
-                            if (projectile.HasFalloff) falloff = hit.Falloff;
-                            amount = damage = BulletStore.EffectDamage(projectile, projectile.Damage,
-                                projectile.DamageFalloff, falloff);
-                            damageType = projectile.DamageType;
-                            var origin = Physics.GetPosition(target.Body);
-                            impulse = PushImpulse(attacker, origin, falloff) + hit.Momentum;
-                            spin = MomentumSpin(hit, origin);
-                            effects = projectile.Effects;
-                        }
-                    }
-                    else if (_world.Asteroids.Get(hit.AttackerHandle) is Asteroid rammer)
-                    {
-                        // An asteroid rams; physics already bounced the bodies.
-                        owner = rammer.Owner;
-                        deviceIndex = -1;
-                        kind = HitImpactKind.Impact;
-                    }
-                    else if (_world.Obstacles.Get(hit.AttackerHandle) is Obstacle obstacle)
-                    {
-                        // The island rams as an asteroid does.
-                        owner = obstacle.Owner;
-                        deviceIndex = -1;
-                        kind = HitImpactKind.Impact;
-                    }
-                    else
-                    {
-                        var attacker = _world.Ships.Get(hit.AttackerHandle);
-                        if (attacker == null) continue;
-                        owner = attacker.Owner;
-                        credit = attacker.CreditUnit;
-                        hostile = Allegiances.IsHostile(attacker.Allegiance, target.Allegiance);
-                        deviceIndex = hit.AttackerDeviceIndex;
-                        kind = hit.PointDefense != null ? HitImpactKind.Energy : HitImpactKind.Impact;
-                        impulse = hit.Impulse;
-                    }
-                    if (shield != null)
-                    {
-                        impulse = Vec2.Zero;
-                        spin = 0f;
-                    }
-                    authority = _world.Authority(owner);
-                    if (authority == BattleEventAuthority.Committed && shield != null && effects.IgnoreShield)
-                    {
-                        // Legacy IgnoresShield on a shield: the hit is lost and the shield turns off.
-                        if (Setup.IsLocalOwner(target.Owner)) shield.RequestDrop(target);
-                        else
-                            _network.OutgoingHits.Add(new ResolvedHit(BattleId, Tick, hit.Attacker, owner, deviceIndex,
-                                hit.Target, target.Owner, shape, HitContactState.Start, kind, amount,
-                                damageType: (byte)damageType, effect: HitEffect.DamageIgnoringShield));
-                    }
-                    else if (authority == BattleEventAuthority.Committed)
-                    {
-                        // A remote target's copy takes the same damage and push as a prediction; it never dies of it.
-                        // The push on a remote target travels in the first record.
-                        var remote = !Setup.IsLocalOwner(target.Owner);
-                        var damageEffect = effects.IgnoreShield ? HitEffect.DamageIgnoringShield : HitEffect.Damage;
-                        var repairDamage = hostile ? effects.RepairDamage : 0f;
-                        if (effects.RepairDamageType == damageType)
-                        {
-                            amount += repairDamage;
-                            damage += repairDamage * effectScale;
-                        }
-                        else if (repairDamage > 0f && !HasExtraDamage(overTime, effects.RepairDamageType))
-                        {
-                            AddPendingDamage(target, shield, effects.RepairDamageType, repairDamage * effectScale, effects.IgnoreShield,
-                                credit, hostile);
-                            if (remote)
-                                _network.OutgoingHits.Add(new ResolvedHit(BattleId, Tick, hit.Attacker, owner, deviceIndex,
-                                    hit.Target, target.Owner, shape, HitContactState.Start, kind, repairDamage,
-                                    damageType: (byte)effects.RepairDamageType, effect: damageEffect));
-                        }
-                        // Motion changes precede push, both here and in the outgoing record order.
-                        if (effects.SlowDown > 0f && shield == null)
-                        {
-                            ApplySlowDown(Physics, target, effects.SlowDown * effectScale);
-                            if (remote)
-                                AddEffectRecord(hit, owner, deviceIndex, target, shape, kind, HitEffect.SlowDown,
-                                    effects.SlowDown);
-                        }
-                        if (effects.Roll > 0f || effects.Teleport > 0f ||
-                            !Setup.HasRemoteOwners && target.IsDrone && effects.ChangesDroneOwner)
-                        {
-                            if (Entered(hit))
-                            {
-                                if (!Setup.HasRemoteOwners && target.IsDrone && effects.ChangesDroneOwner && shield == null)
-                                {
-                                    ref readonly var source = ref _world.Bullets[index];
-                                    _world.SetAllegiance(target, effects.DriveDronesCrazy ? Allegiance.Undefined : source.Allegiance);
-                                    target.MothershipOverride = effects.DriveDronesCrazy ? default(EntityId) : source.SourceShipId;
-                                }
-                                if (effects.Roll > 0f && shield == null)
-                                {
-                                    var degrees = effects.Roll / (float)Math.Sqrt(target.Definition.Mass) * 180f;
-                                    ApplyRoll(Physics, target, degrees);
-                                    if (remote)
-                                        AddEffectRecord(hit, owner, deviceIndex, target, shape, HitImpactKind.Energy,
-                                            HitEffect.Roll, degrees);
-                                }
-                                if (effects.Teleport > 0f && !target.Definition.TeleportImmune)
-                                {
-                                    if (remote)
-                                        AddEffectRecord(hit, owner, deviceIndex, target, shape, HitImpactKind.Energy,
-                                            HitEffect.Teleport, effects.Teleport);
-                                    // The target owner moves it; copies follow position corrections. Predicting the
-                                    // jump lets an older correction put it back in the rift and create another hit.
-                                    else ApplyTeleport(Physics, target, effects.Teleport);
-                                }
-                            }
-                        }
-                        // A ship that dies of a black hole's damage in this tick dies without death effects.
-                        if (effects.Devour && !remote) target.DevourDamageTick = Tick;
-                        AddPendingDamage(target, shield, damageType, damage, effects.IgnoreShield, credit, hostile);
-                        if (remote)
-                        {
-                            _network.OutgoingHits.Add(new ResolvedHit(BattleId, Tick, hit.Attacker, owner, deviceIndex,
-                                hit.Target, target.Owner, shape, HitContactState.Start, kind, amount,
-                                damageType: (byte)damageType, impulse: impulse, effect: damageEffect,
-                                angularImpulse: spin));
-                            // The ramp is in this tick's damage; its interval on shape 0 lasts while the ray stays on
-                            // the target, so the target owner counts the ramp from its first tick.
-                            if (effects.Ramp > 0f)
-                                _network.OutgoingHits.Add(new ResolvedHit(BattleId, Tick, hit.Attacker, owner,
-                                    deviceIndex, hit.Target, target.Owner, shield != null ? shape : 0, HitContactState.Start, kind, effects.Ramp,
-                                    damageType: (byte)damageType, effect: effects.IgnoreShield
-                                        ? HitEffect.ProgressiveDamageIgnoringShield : HitEffect.ProgressiveDamage,
-                                    rampTime: effects.RampTime));
-                        }
-                        if (projectile != null)
-                        {
-                            var extra = projectile.ExtraDamage;
-                            for (var e = 0; e < extra.Count; ++e)
-                            {
-                                var extraAmount = BulletStore.EffectDamage(projectile, extra[e].Amount, extra[e].Falloff,
-                                    falloff);
-                                AddPendingDamage(target, shield, extra[e].DamageType, extraAmount, effects.IgnoreShield,
-                                    credit, hostile);
-                                if (remote)
-                                    _network.OutgoingHits.Add(new ResolvedHit(BattleId, Tick, hit.Attacker, owner, deviceIndex,
-                                        hit.Target, target.Owner, hit.TargetShapeOrder, HitContactState.Start, kind,
-                                        extraAmount, damageType: (byte)extra[e].DamageType, effect: damageEffect));
-                            }
-                            // The Impulse effect's damage, also through a shield.
-                            var momentumDamage = BulletStore.MomentumDamage(projectile, hit.Momentum);
-                            if (momentumDamage > 0f)
-                            {
-                                AddPendingDamage(target, shield, projectile.MomentumDamageType, momentumDamage,
-                                    effects.IgnoreShield, credit, hostile);
-                                if (remote)
-                                    _network.OutgoingHits.Add(new ResolvedHit(BattleId, Tick, hit.Attacker, owner, deviceIndex,
-                                        hit.Target, target.Owner, hit.TargetShapeOrder, HitContactState.Start, kind,
-                                        momentumDamage, damageType: (byte)projectile.MomentumDamageType,
-                                        effect: damageEffect));
-                            }
-                        }
-                        // The other damage types over time: an interval each, at its rate, with repair's enemy damage of
-                        // the same type.
-                        if (overTime != null)
-                        {
-                            var extra = overTime.ExtraDamage;
-                            for (var e = 0; e < extra.Count; ++e)
-                            {
-                                var rate = extra[e].Amount +
-                                    (extra[e].DamageType == effects.RepairDamageType ? repairDamage : 0f);
-                                AddPendingDamage(target, shield, extra[e].DamageType, rate * effectScale,
-                                    effects.IgnoreShield, credit, hostile);
-                                if (remote)
-                                    _network.OutgoingHits.Add(new ResolvedHit(BattleId, Tick, hit.Attacker, owner, deviceIndex,
-                                        hit.Target, target.Owner, shape, HitContactState.Start, kind, rate,
-                                        damageType: (byte)extra[e].DamageType, effect: damageEffect));
-                            }
-                        }
-                        // A projectile's push, or a gravity wave's.
-                        if (impulse.X != 0f || impulse.Y != 0f || spin != 0f) ApplyPush(target, impulse, spin);
-                        // Through a shield, an energy drain or recharge loses 75%; a shield drain or recharge also counts in
-                        // the shield's energy cost (legacy EnergyShieldDamageHandler).
-                        var energyShare = shield != null ? ShieldRules.EnergyDrainShare : 1f;
-                        var energyDrain = (effects.EnergyDrain + (hostile ? effects.EnemyEnergyDrain : 0f)) * energyShare;
-                        var shieldDrain = effects.ShieldDrain + (hostile ? effects.EnemyShieldDrain : 0f);
-                        if (energyDrain > 0f || shieldDrain > 0f)
-                        {
-                            if (shield == null) target.AddPendingDrain(energyDrain * effectScale, shieldDrain * effectScale);
-                            else
-                            {
-                                target.AddPendingDrain(energyDrain * effectScale, 0f);
-                                shield.AddPendingDrain(target, shieldDrain * effectScale);
-                            }
-                            if (remote)
-                            {
-                                AddEffectRecord(hit, owner, deviceIndex, target, shape, kind, HitEffect.EnergyDrain,
-                                    energyDrain);
-                                AddEffectRecord(hit, owner, deviceIndex, target, shape, kind, HitEffect.ShieldDrain,
-                                    shieldDrain);
-                            }
-                        }
-                        if (!hostile)
-                        {
-                            target.AddPendingRepair(effects.Repair * effectScale);
-                            if (!remote) PerformanceLedger.AddRepair(credit, effects.Repair * effectScale);
-                            if (shield == null)
-                                target.AddPendingRecharge(effects.EnergyRecharge * effectScale, effects.ShieldRecharge * effectScale);
-                            else
-                            {
-                                target.AddPendingRecharge(effects.EnergyRecharge * energyShare * effectScale, 0f);
-                                shield.AddPendingRecharge(target, effects.ShieldRecharge * effectScale);
-                            }
-                            if (remote)
-                            {
-                                AddEffectRecord(hit, owner, deviceIndex, target, shape, kind, HitEffect.Repair, effects.Repair);
-                                AddEffectRecord(hit, owner, deviceIndex, target, shape, kind, HitEffect.EnergyRecharge,
-                                    effects.EnergyRecharge * energyShare);
-                                AddEffectRecord(hit, owner, deviceIndex, target, shape, kind, HitEffect.ShieldRecharge,
-                                    effects.ShieldRecharge);
-                            }
-                        }
-                        // Legacy SiphonHitPointsAction heals only from ships and drones.
-                        if (effects.Siphon > 0f && !target.IsDecoy && shield == null) Siphon(attackerShip, target, damageType, damage * effects.Siphon);
-                        // A hit restores Restore seconds; over time, Restore seconds per second: Restore ticks per tick.
-                        if (effects.Restore > 0f && shield == null)
-                            RestoreLifetime(ref _world.Bullets[index], kind == HitImpactKind.DamageOverTime
-                                ? effects.Restore : TickTime.Ticks(effects.Restore));
-                    }
+                        authority = _applier.ApplyToShip(hit, index, target, shield);
+                    else if (!TryResolveRam(hit, target, shield, out authority)) continue;
                 }
 
                 _world.Events.Add(BattleEvent.HitEvent(BattleId, Tick, _world.Events.Count, hit, authority));
@@ -518,7 +248,7 @@ namespace CombatSimulation.Core
             authority = BattleEventAuthority.Committed;
             if (!_world.Bullets.TryGet(hit.AttackerHandle, out var index)) return false;
             ref readonly var attacker = ref _world.Bullets[index];
-            if (attacker.IsBeam || !attacker.Definition.Effects.Devour) return false;
+            if (!(attacker.IsBeam ? attacker.BeamDefinition.Payload : attacker.Definition.Payload).Devour) return false;
 
             switch (hit.TargetHandle.Kind)
             {
@@ -622,79 +352,64 @@ namespace CombatSimulation.Core
             if (ship != null && ship.HasContactStealth && Setup.IsLocalOwner(ship.Owner)) ship.LastContactTick = Tick;
         }
 
-        private bool Entered(in ContactCandidate hit)
+        // A ship, an asteroid or the island rams, or a ship's point defense or gravity wave hits: the candidate's damage
+        // of its type, and its push. Physics already bounced rammed bodies.
+        private bool TryResolveRam(in ContactCandidate hit, ShipEntity target, ShieldDevice shield,
+            out BattleEventAuthority authority)
         {
-            var pair = new EntityPair(hit.Attacker, hit.Target);
-            return _currentEntries.Add(pair) && !_previousEntries.Contains(pair);
+            authority = BattleEventAuthority.Committed;
+            int owner, deviceIndex;
+            HitImpactKind kind;
+            Unit credit = null;
+            var hostile = true;
+            var impulse = Vec2.Zero;
+            if (_world.Asteroids.Get(hit.AttackerHandle) is Asteroid rammer)
+            {
+                owner = rammer.Owner;
+                deviceIndex = -1;
+                kind = HitImpactKind.Impact;
+            }
+            else if (_world.Obstacles.Get(hit.AttackerHandle) is Obstacle obstacle)
+            {
+                // The island rams as an asteroid does.
+                owner = obstacle.Owner;
+                deviceIndex = -1;
+                kind = HitImpactKind.Impact;
+            }
+            else
+            {
+                var attacker = _world.Ships.Get(hit.AttackerHandle);
+                if (attacker == null) return false;
+                owner = attacker.Owner;
+                credit = attacker.CreditUnit;
+                hostile = Allegiances.IsHostile(attacker.Allegiance, target.Allegiance);
+                deviceIndex = hit.AttackerDeviceIndex;
+                kind = hit.PointDefense != null ? HitImpactKind.Energy : HitImpactKind.Impact;
+                // A gravity wave's push.
+                if (shield == null) impulse = hit.Impulse;
+            }
+            authority = _world.Authority(owner);
+            if (authority != BattleEventAuthority.Committed) return true;
+
+            // A remote target's copy takes the same damage and push as a prediction; the push travels in the record.
+            _applier.AddPendingDamage(target, shield, hit.DamageType, hit.Damage, false, credit, hostile);
+            if (!Setup.IsLocalOwner(target.Owner))
+                _network.OutgoingHits.Add(new ResolvedHit(BattleId, Tick, hit.Attacker, owner, deviceIndex, hit.Target,
+                    target.Owner, hit.TargetShapeOrder, HitContactState.Start, kind, hit.Damage,
+                    damageType: (byte)hit.DamageType, impulse: impulse));
+            if (impulse.X != 0f || impulse.Y != 0f) _applier.ApplyPush(target, impulse);
+            return true;
         }
 
-        private void ChangeMissileOwner(ref BulletEntity target, in BulletEntity source, in ImpactEffects effects)
+        private void ChangeMissileOwner(ref BulletEntity target, in BulletEntity source, ImpactPayload payload)
         {
             if (target.IsBeam || !target.Definition.IsMissile) return;
-            target.AllegianceOwner = effects.DriveDronesCrazy ? default(EntityId) : source.SourceShipId;
-            target.Allegiance = effects.DriveDronesCrazy ? Allegiance.Undefined : source.Allegiance;
+            target.AllegianceOwner = payload.DriveDronesCrazy ? default(EntityId) : source.SourceShipId;
+            target.Allegiance = payload.DriveDronesCrazy ? Allegiance.Undefined : source.Allegiance;
             Physics.SetBulletFilter(target.Body, CollisionFilters.Of(target));
             Physics.SetBulletOwner(target.Body, _world.FindShip(target.SourceShipId)?.Body ?? default);
             target.TargetId = default;
             target.NextSearchTick = Tick + 1;
-        }
-
-        // A shield shape's damage pays the shield's energy at stage 10. The attacker's unit gets the performance
-        // credit.
-        private void AddPendingDamage(ShipEntity target, ShieldDevice shield, int type, float amount, bool ignoreShield,
-            Unit credit, bool hostile)
-        {
-            if (shield != null) shield.AddPendingDamage(target, type, amount);
-            else target.AddPendingDamage(type, amount, ignoreShield);
-            _world.Performance.AddDamage(target, credit, amount, hostile);
-        }
-
-        private static bool HasExtraDamage(BulletDefinition definition, int damageType)
-        {
-            if (definition == null) return false;
-            var extra = definition.ExtraDamage;
-            for (var e = 0; e < extra.Count; ++e)
-                if (extra[e].DamageType == damageType) return true;
-            return false;
-        }
-
-        // A ship effect on a remote target: its own record, or its own interval with the rate as amount.
-        private void AddEffectRecord(in ContactCandidate hit, int owner, int deviceIndex, ShipEntity target, int shape,
-            HitImpactKind kind, HitEffect effect, float amount)
-        {
-            if (amount > 0f)
-                _network.OutgoingHits.Add(new ResolvedHit(BattleId, Tick, hit.Attacker, owner, deviceIndex, hit.Target,
-                    target.Owner, shape, HitContactState.Start, kind, amount, effect: effect));
-        }
-
-        // Legacy SiphonHitPointsAction: the attacker's ship regains the damage less the target's armor resistance of
-        // its type, whatever the target's shield absorbs. The attacker's owner heals its own ship; a copy follows
-        // corrections, so no record travels.
-        private void Siphon(EntityId attackerShip, ShipEntity target, int damageType, float damage)
-        {
-            var ship = _world.FindShip(attackerShip);
-            if (ship == null || !Setup.IsLocalOwner(ship.Owner)) return;
-            var resistance = DamageSystem.ArmorResistance(Setup.DamageTypes, target.Definition, damageType,
-                target.ResistanceShare);
-            ship.AddPendingRepair(damage * (1f - resistance));
-        }
-
-        // Legacy RestoreLifeAction on the attacker's owner: the expiry moves back by the restored ticks, at most to a
-        // full lifetime from this tick (Lifetime.Restore stops the elapsed time at 0). A fraction of a tick waits for
-        // the next contact. A copy follows the owner's removal record, so no record travels.
-        private void RestoreLifetime(ref BulletEntity bullet, double ticks)
-        {
-            var total = bullet.RestoreCarry + ticks;
-            var whole = Math.Floor(total);
-            var cap = Tick + bullet.LifetimeCapTicks - 1;
-            if (whole >= cap - bullet.ExpiryTick)
-            {
-                bullet.ExpiryTick = Math.Max(bullet.ExpiryTick, cap);
-                bullet.RestoreCarry = 0f;
-                return;
-            }
-            bullet.ExpiryTick += (long)whole;
-            bullet.RestoreCarry = (float)(total - whole);
         }
 
         // Legacy Asteroid.OnCollision applies the impact's impulse: a projectile's push and Impulse effect, or a gravity
@@ -703,26 +418,15 @@ namespace CombatSimulation.Core
         {
             spin = 0f;
             if (!_world.Bullets.TryGet(hit.AttackerHandle, out var index)) return hit.Impulse;
-            ref readonly var bullet = ref _world.Bullets[index];
-            if (bullet.IsBeam) return Vec2.Zero;
             var origin = Physics.GetPosition(asteroid.Body);
             spin = MomentumSpin(hit, origin);
-            return PushImpulse(bullet, origin, bullet.Definition.HasFalloff ? hit.Falloff : 1f) + hit.Momentum;
+            return ContactImpulse(hit, _world.Bullets[index], origin);
         }
 
-        // Legacy PushAction: the impulse acts at the target's origin, so it never turns the target. The angular impulse
-        // adds the spin of an Impulse effect's off-centre hit (MomentumSpin).
-        public void ApplyPush(ShipEntity target, Vec2 impulse, float angularImpulse = 0f)
-        {
-            Physics.ApplyImpulse(target.Body, impulse, Physics.GetPosition(target.Body));
-            if (angularImpulse != 0f) Physics.ApplyAngularImpulse(target.Body, angularImpulse);
-        }
+        public void ApplyPush(ShipEntity target, Vec2 impulse, float angularImpulse = 0f) =>
+            _applier.ApplyPush(target, impulse, angularImpulse);
 
-        // Legacy StrikeAction pushes at the contact point (AddForceAtPosition). With the momentum at the target's
-        // origin, this angular impulse gives the same motion: cross(point - origin, momentum).
-        public float MomentumSpin(in ContactCandidate hit, Vec2 origin) =>
-            hit.Momentum.X == 0f && hit.Momentum.Y == 0f ? 0f
-                : Vec2.Cross(Physics.Torus.Delta(origin, hit.Point), hit.Momentum);
+        public float MomentumSpin(in ContactCandidate hit, Vec2 origin) => _applier.MomentumSpin(hit, origin);
 
         // Missed over-time ticks compound; adding their powers would stop a target too soon. Engine inputs between
         // those ticks are not replayed, as with the push-on-arrival rule. One tick uses the same float on both peers.
@@ -752,19 +456,9 @@ namespace CombatSimulation.Core
             physics.SetLinearVelocity(target.Body, Vec2.Zero);
         }
 
-        // Legacy PushAction (Push x the bullet velocity) plus RadialPushAction: away from the bullet centre toward the
-        // target's origin. Legacy applies the radial impulse at the bullet centre; that point lies on the same line
-        // through the origin, so the torque is the same.
-        public Vec2 PushImpulse(in BulletEntity bullet, Vec2 target, float falloff)
-        {
-            var definition = bullet.Definition;
-            var impulse = Vec2.Zero;
-            if (definition.Push != 0f) impulse = definition.Push * Physics.GetBulletVelocity(bullet.Body);
-            var radial = definition.RadialPush + definition.RadialPushWithFalloff * falloff;
-            if (radial != 0f)
-                impulse += radial * Physics.Torus.Delta(Physics.GetBulletPosition(bullet.Body), target).Normalized;
-            return impulse;
-        }
+        // The push of a bullet or beam contact on a target other than a ship (ImpactApplier.ContactImpulse).
+        public Vec2 ContactImpulse(in ContactCandidate hit, in BulletEntity bullet, Vec2 origin) =>
+            _applier.ContactImpulse(hit, bullet, origin);
 
         // A removed segment leaves the ramming tracker and the bullet contact ledger.
         public void Forget(EntityId id)
@@ -788,7 +482,6 @@ namespace CombatSimulation.Core
         private readonly BeamBolts _bolts = new BeamBolts();
         private readonly PointDefenseQueries _pointDefense = new PointDefenseQueries();
         private readonly GravityWaveQueries _gravityWaves = new GravityWaveQueries();
-        private HashSet<EntityPair> _previousEntries = new HashSet<EntityPair>();
-        private HashSet<EntityPair> _currentEntries = new HashSet<EntityPair>();
+        private readonly ImpactApplier _applier;
     }
 }

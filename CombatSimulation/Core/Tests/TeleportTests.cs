@@ -181,8 +181,8 @@ namespace CombatSimulation.Core.Tests
         public void ChargeDoesNotScaleTeleportDistance()
         {
             var rift = Rift().WithCharge(0.5f);
-            Assert.AreEqual(100f, rift.Effects.Teleport);
-            Assert.Less(rift.Damage, 50f);
+            Assert.AreEqual(100f, rift.Payload.Teleport);
+            Assert.Less(rift.Payload.Entries[0].Power, 50f);
         }
 
         [Test]

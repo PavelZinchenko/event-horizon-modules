@@ -154,26 +154,29 @@ namespace CombatSimulation.Core
                     $"A ship has {ship.Resistances.Count} resistances; the battle has {DamageTypes.Count} damage types.");
             foreach (var device in ship.Devices)
             {
-                var type = device switch
+                if (device is PointDefenseDefinition pointDefense && !DamageTypes.Contains(pointDefense.DamageType))
+                    throw new ArgumentException($"Damage type {pointDefense.DamageType} does not exist in the battle's table.");
+                var payload = device switch
                 {
-                    CannonDefinition cannon => cannon.Bullet.DamageType,
-                    BeamDefinition beam => beam.DamageType,
-                    PointDefenseDefinition pointDefense => pointDefense.DamageType,
-                    _ => 0,
+                    CannonDefinition cannon => cannon.Bullet.Payload,
+                    BeamDefinition beam => beam.Payload,
+                    _ => null,
                 };
-                if (!DamageTypes.Contains(type))
-                    throw new ArgumentException($"Damage type {type} does not exist in the battle's table.");
-                var effects = device switch
+                if (payload != null)
                 {
-                    CannonDefinition cannon => cannon.Bullet.Effects,
-                    BeamDefinition beam => beam.Effects,
-                    _ => default,
-                };
-                if (effects.RepairDamage > 0f && !DamageTypes.Contains(effects.RepairDamageType))
-                    throw new ArgumentException($"Repair damage type {effects.RepairDamageType} does not exist in the battle's table.");
+                    if (!DamageTypes.Contains(payload.PrimaryDamageType))
+                        throw new ArgumentException($"Damage type {payload.PrimaryDamageType} does not exist in the battle's table.");
+                    foreach (var entry in payload.Entries)
+                        if (DealsDamage(entry) && !DamageTypes.Contains(entry.DamageType))
+                            throw new ArgumentException($"{entry.Kind} damage type {entry.DamageType} does not exist in the battle's table.");
+                }
                 if (device.ChildShip != null) ValidateDamageTypes(device.ChildShip, checkedShips);
             }
         }
+
+        private static bool DealsDamage(in ImpactEntry entry) => entry.IsDamage ||
+            entry.Kind == ImpactKind.ProgressiveDamage && entry.Power > 0f ||
+            entry.Kind == ImpactKind.Impulse && entry.Factor > 0f || entry.Kind == ImpactKind.Repair && entry.Factor > 0f;
 
         private readonly HashSet<int> _localOwners;
         private readonly HashSet<int> _owners = new HashSet<int>();

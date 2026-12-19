@@ -114,7 +114,7 @@ namespace CombatSimulation.Core
                 RayFraction = hit.Fraction,
                 AttackerPassThrough = definition.Impact != BulletImpact.FirstTarget,
                 OncePerTargetEntity = definition.Impact != BulletImpact.FirstTarget,
-                DamageType = definition.DamageType,
+                DamageType = definition.Payload.PrimaryDamageType,
                 Point = hit.Point,
             };
 
@@ -161,10 +161,12 @@ namespace CombatSimulation.Core
             candidate.Falloff = definition.HasFalloff
                 ? bolt.Falloff(world.Torus.Delta(origin, targetPosition).Length, targetScale)
                 : 1f;
-            candidate.Damage = BulletStore.TotalDamage(definition, candidate.Falloff) +
-                definition.Effects.DamageAgainst(bolt.Allegiance, targetAllegiance) *
-                (definition.Impact == BulletImpact.OverTime ? Battle.TickDuration : 1f);
-            BulletStore.AddMomentum(ref candidate, definition, world.GetBulletVelocity(bolt.Body));
+            candidate.Damage = BulletStore.ContactDamage(definition, candidate.Falloff,
+                Allegiances.IsHostile(bolt.Allegiance, targetAllegiance));
+            if (definition.HasMomentum && definition.Impact != BulletImpact.OverTime)
+                BulletStore.AddMomentum(ref candidate, definition.Payload, world.GetBulletVelocity(bolt.Body));
+            if (definition.Payload.HasRamp)
+                candidate.Damage += definition.Payload.RampTick(BulletStore.RampTicks(bolt, candidate.Target, battle.Tick));
             return true;
         }
 

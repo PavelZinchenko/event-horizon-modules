@@ -398,22 +398,17 @@ namespace CombatSimulation.Core
                 ? _world.Bullets[index].BeamDefinition.Impact == BulletImpact.OverTime
                 : _world.Bullets[index].Definition.Impact == BulletImpact.OverTime);
             var impulse = hit.Impulse;
-            if (bulletHit && !_world.Bullets[index].IsBeam)
-            {
-                ref readonly var projectile = ref _world.Bullets[index];
-                // A satellite takes the Impulse effect at its centre.
-                impulse = _battle.PushImpulse(projectile, _world.Physics.GetPosition(satellite.Body),
-                    projectile.Definition.HasFalloff ? hit.Falloff : 1f) + hit.Momentum;
-            }
+            // A satellite takes the Impulse effect at its centre.
+            if (bulletHit) impulse = _battle.ContactImpulse(hit, _world.Bullets[index], _world.Physics.GetPosition(satellite.Body));
             if (_world.Setup.IsLocalOwner(satellite.Owner))
             {
                 if (!_world.Setup.IsLocalOwner(owner) && !_battle.RecordBulletContact(hit.Attacker, satellite.Id, perTick ? _world.Tick : -1)) return;
                 satellite.Damage += hit.Damage;
-                if (bulletHit && !_world.Bullets[index].IsBeam)
+                if (bulletHit)
                 {
                     ref readonly var bullet = ref _world.Bullets[index];
                     _world.Physics.ApplyImpulseToCenter(satellite.Body, impulse);
-                    if (!hit.AttackerPassThrough && !_world.Setup.IsLocalOwner(owner))
+                    if (!bullet.IsBeam && !hit.AttackerPassThrough && !_world.Setup.IsLocalOwner(owner))
                         _battle.ClaimBulletContact(satellite.Id, satellite.Owner, -1, bullet, HitImpactKind.Stop, 0f);
                 }
                 else if (hit.GravityWave != null) _world.Physics.ApplyImpulseToCenter(satellite.Body, impulse);

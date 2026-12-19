@@ -29,8 +29,8 @@ namespace CombatSimulation.Core
         public long Tag { get; }
         public Vec2 Position { get; }
         public float Radius => Definition.Radius;
-        public int DamageType => Definition.DamageType;
-        public float DamagePerSecond => Definition.Damage;
+        public int DamageType => Definition.Payload.Entries[0].DamageType;
+        public float DamagePerSecond => Definition.Payload.Entries[0].Power;
 
         // Legacy UnitSide.Enemy: the zone damages the player and its allies.
         public Allegiance Allegiance { get; }

@@ -36,7 +36,8 @@ namespace CombatSimulation.Core
                 // A tick without a contact ends the ramp (legacy RayCastCollider clears ActiveCollision).
                 if (beam.TargetId.IsNull) beam.RampTargetId = default;
                 beam.TargetId = default;
-                var effects = definition.Effects;
+                var payload = definition.Payload;
+                var scale = definition.Impact == BulletImpact.OverTime ? Battle.TickDuration : 1f;
                 var count = world.RayCast(beam.BeamOrigin, translation, CollisionFilters.Energy(beam.Allegiance, definition.FriendlyFire),
                     ship.Body, true, _hits, out beam.RayOverflow);
 
@@ -60,12 +61,16 @@ namespace CombatSimulation.Core
                         RayFraction = hit.Fraction,
                         AttackerPassThrough = false,
                         OncePerTargetEntity = true,
-                        Damage = definition.DamagePerSecond * (definition.Impact == BulletImpact.OverTime ? Battle.TickDuration : 1f),
-                        DamageType = definition.DamageType,
+                        Damage = payload.EntryDamage(scale, 1f),
+                        DamageType = payload.PrimaryDamageType,
+                        Falloff = 1f,
                         Point = hit.Point,
                     };
 
                     Allegiance targetAllegiance;
+                    Vec2 targetPosition;
+                    float targetScale;
+                    var devouredHitPoints = 0f;
                     if (hit.Target.IsBullet)
                     {
                         if (!bullets.TryGetByBody(hit.Target.Bullet, out var targetIndex)) continue;
@@ -77,6 +82,10 @@ namespace CombatSimulation.Core
                         candidate.TargetHandle = bullets.GetHandle(targetIndex);
                         candidate.TargetPriority = ShapeHitPriority.Hull;
                         candidate.TargetHitPoints = target.HitPoints;
+                        targetPosition = world.GetBulletPosition(target.Body);
+                        targetScale = target.Scale;
+                        // A black hole kills a missile with its full hit points (BulletStore.CollectHits).
+                        if (payload.Devour) devouredHitPoints = target.Definition.HitPoints;
                     }
                     else
                     {
@@ -95,14 +104,28 @@ namespace CombatSimulation.Core
                         candidate.TargetHandle = target.Owner;
                         candidate.TargetPriority = target.Priority;
                         candidate.TargetShapeOrder = target.Order;
+                        targetPosition = world.GetPosition(targetShip?.Body ?? segment?.Body ?? bot?.Body ??
+                            satellite?.Body ?? asteroid.Body);
+                        targetScale = targetShip?.Definition.Scale ?? segment?.Scale ?? bot?.Scale ?? satellite?.Scale ??
+                            asteroid.Scale;
                     }
+                    // Falloff around the beam origin (BeamDefinition.Scale).
+                    if (payload.HasFalloff)
+                    {
+                        candidate.Falloff = definition.Falloff(world.Torus.Delta(beam.BeamOrigin, targetPosition).Length,
+                            targetScale);
+                        candidate.Damage = payload.EntryDamage(scale, candidate.Falloff);
+                    }
+                    // Legacy ImpulseAction reads the beam's world velocity: its carrier's.
+                    if (payload.HasMomentum && definition.Impact != BulletImpact.OverTime)
+                        BulletStore.AddMomentum(ref candidate, payload, world.GetLinearVelocity(carrier));
                     // Legacy ProgressiveDamageAction: the ramp grows while the first body stays the same; a new first
                     // body starts at 0. Any target takes it, as damage of the beam's type.
-                    if (effects.Ramp > 0f)
-                        candidate.Damage += ImpactEffects.RampTick(effects.Ramp, effects.RampTime,
-                            candidate.Target == beam.RampTargetId ? battle.Tick - beam.RampTick : 0);
-                    candidate.Damage += effects.DamageAgainst(beam.Allegiance, targetAllegiance) *
-                        (definition.Impact == BulletImpact.OverTime ? Battle.TickDuration : 1f);
+                    if (payload.HasRamp)
+                        candidate.Damage += payload.RampTick(candidate.Target == beam.RampTargetId ? battle.Tick - beam.RampTick : 0);
+                    if (Allegiances.IsHostile(beam.Allegiance, targetAllegiance))
+                        candidate.Damage += payload.RepairDamage(scale);
+                    if (devouredHitPoints > candidate.Damage) candidate.Damage = devouredHitPoints;
                     if (beam.BeamHitTargets != null && beam.BeamHitTargets.Contains(candidate.Target))
                         candidate.Damage = 0f;
                     _candidates.Add(candidate);

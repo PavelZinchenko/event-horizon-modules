@@ -102,6 +102,9 @@ namespace CombatSimulation.Runtime
     //     Version 12 adds DamageIgnoringShield and ProgressiveDamageIgnoringShield; the latter also carries ramp time.
     //     Version 13 adds Teleport: distance once on entry for a ship, or destruction of a tail segment. Devour (black
     //     hole; the version stays 13) kills a drone or a decoy (a contact target) once on entry, with amount 0.
+    //     Then the payload entry (VarUInt, below 256) and the falloff flag (1 bit) (version stays 13). Push and RadialPush
+    //     (version stays 13) are intervals over time on a ship target with a signed, finite amount; the falloff flag
+    //     names a damage or radial push interval over time on a ship target.
     //     The sequence is the hit's position in the stream.
     //   Roster: entity (64), roster ID (32), revision (VarUInt), previous status (2), status (2), reason (3), for
     //     Killed the silent flag (1 bit; DeathEffect.None, the version stays 13), deployment count and order (VarUInt),
@@ -296,6 +299,7 @@ namespace CombatSimulation.Runtime
             w.WriteBits((ulong)hit.Effect, EffectBits);
             if (hit.Effect == HitEffect.ProgressiveDamage || hit.Effect == HitEffect.ProgressiveDamageIgnoringShield)
                 Float(ref w, hit.RampTime);
+            w.WriteVarUInt(hit.Entry); w.WriteBool(hit.Falloff);
             own.Hits = hit.Sequence;
         }
 
@@ -343,10 +347,17 @@ namespace CombatSimulation.Runtime
                         var ramp = effect == (ulong)HitEffect.ProgressiveDamage ||
                             effect == (ulong)HitEffect.ProgressiveDamageIgnoringShield;
                         var rampTime = ramp ? r.Float() : 0f;
-                        Require(contact <= (ulong)HitContactState.End && impact <= (ulong)HitImpactKind.Stop && amount >= 0 &&
+                        var entry = r.VarUInt(); var falloff = r.Bool();
+                        var pushes = effect == (ulong)HitEffect.Push || effect == (ulong)HitEffect.RadialPush;
+                        var overTimeOnShip = !targetBullet && impact == (ulong)HitImpactKind.DamageOverTime;
+                        Require(entry <= byte.MaxValue && (!pushes || overTimeOnShip) &&
+                            (!falloff || overTimeOnShip && (effect == (ulong)HitEffect.Damage ||
+                                effect == (ulong)HitEffect.DamageIgnoringShield || effect == (ulong)HitEffect.RadialPush)) &&
+                            (pushes ? !float.IsNaN(amount) && !float.IsInfinity(amount) : amount >= 0));
+                        Require(contact <= (ulong)HitContactState.End && impact <= (ulong)HitImpactKind.Stop &&
                             damageType < DamageTypeTable.MaxTypes &&
                             (targetBullet ? targetName != 0 : impact <= (ulong)HitImpactKind.DamageOverTime) &&
-                            effect <= (ulong)HitEffect.Devour && (effect == (ulong)HitEffect.Damage ||
+                            effect <= (ulong)HitEffect.RadialPush && (effect == (ulong)HitEffect.Damage ||
                                 (!targetBullet || effect == (ulong)HitEffect.Teleport || effect == (ulong)HitEffect.Devour) &&
                                 (effect == (ulong)HitEffect.DamageIgnoringShield ||
                                     (damageType == 0 || ramp) && !push)) &&
@@ -360,7 +371,7 @@ namespace CombatSimulation.Runtime
                         hits.Add(new ResolvedHit(battle, r.Tick, attacker, sender, device,
                             targetBullet ? new EntityId(targetName) : Body(own, targetName), receiver, shape,
                             (HitContactState)contact, (HitImpactKind)impact, amount, ++peer.Hits, targetBullet,
-                            (byte)damageType, impulse, (HitEffect)effect, rampTime, angularImpulse));
+                            (byte)damageType, impulse, (HitEffect)effect, rampTime, angularImpulse, (byte)entry, falloff));
                         break;
                     case RecordKind.Unit:
                         var entity = r.Entity(); var id = new UnitId((uint)r.Bits(32)); var revision = r.Int();

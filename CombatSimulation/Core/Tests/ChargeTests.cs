@@ -31,6 +31,10 @@ namespace CombatSimulation.Core.Tests
 
         private static readonly CannonDefinition Bomb = CannonDefinition.Charged(0, 2.5f, 20f, 0f, Carrier);
 
+        // The nth payload entry of a kind.
+        private static ImpactEntry Entry(BulletDefinition bullet, ImpactKind kind, int n = 0) =>
+            bullet.Payload.Entries.Where(e => e.Kind == kind).ElementAt(n);
+
         [Test]
         public void AChargedCopyScalesByItsCharge()
         {
@@ -43,11 +47,11 @@ namespace CombatSimulation.Core.Tests
 
             Assert.AreSame(bolt, half.Uncharged);
             Assert.AreEqual(0.5f, half.Charge);
-            Assert.AreEqual(250f, half.Damage);
-            Assert.AreEqual(5f, half.ExtraDamage[0].Amount);
-            Assert.AreEqual(1.5f, half.Push);
-            Assert.AreEqual(2f, half.RadialPush);
-            Assert.AreEqual(2.5f, half.RadialPushWithFalloff);
+            Assert.AreEqual(250f, Entry(half, ImpactKind.Damage).Power);
+            Assert.AreEqual(5f, Entry(half, ImpactKind.Damage, 1).Power);
+            Assert.AreEqual(1.5f, Entry(half, ImpactKind.Push).Power);
+            Assert.AreEqual(2f, Entry(half, ImpactKind.RadialPush).Power);
+            Assert.AreEqual(2.5f, Entry(half, ImpactKind.RadialPush, 1).Power);
             Assert.AreEqual(40f, half.Range);
             Assert.AreEqual(0.4f, half.Lifetime, 1e-6f); // range / speed
             Assert.AreEqual(100f, half.Speed);
@@ -56,15 +60,15 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(0.3f, half.Inertia, 1e-6f);
             Assert.AreEqual(1.5f, half.Recoil);
             // The momentum scales as the weight it replaces; |p| carries the charge, so the damage factor stays.
-            Assert.AreEqual(1.5f, half.Momentum);
-            Assert.AreEqual(0.5f, half.MomentumDamageFactor);
-            Assert.AreEqual(1, half.MomentumDamageType);
+            Assert.AreEqual(1.5f, Entry(half, ImpactKind.Impulse).Power);
+            Assert.AreEqual(0.5f, Entry(half, ImpactKind.Impulse).Factor);
+            Assert.AreEqual(1, Entry(half, ImpactKind.Impulse).DamageType);
             Assert.AreEqual(75f, half.BeamLength);
 
             // Each child takes the charge of its parent.
             var child = half.Triggers[0].Bullet;
             Assert.AreSame(Explosion, child.Uncharged);
-            Assert.AreEqual(37.5f, child.Damage);
+            Assert.AreEqual(37.5f, Entry(child, ImpactKind.Damage).Power);
             Assert.AreEqual(10.5f, child.Scale);
             Assert.AreEqual(0.3f, child.Lifetime); // a body lifetime stays
 
@@ -87,7 +91,7 @@ namespace CombatSimulation.Core.Tests
             var half = Laser.WithCharge(0.5f);
             Assert.AreSame(Laser, half.Uncharged);
             Assert.AreEqual(12.5f, half.Range);
-            Assert.AreEqual(100f, half.DamagePerSecond);
+            Assert.AreEqual(100f, half.Payload.Entries[0].Power);
             Assert.AreEqual(0.75f, half.Lifetime);
             Assert.AreEqual(38, half.LifetimeTicks);
             Assert.IsTrue(half.IsCharged);
@@ -255,7 +259,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(2.4f, carrier.Scale, 1e-5f);
             Assert.AreEqual(Carrier.LifetimeTicks, carrier.LifetimeTicks);
             Assert.AreSame(Explosion, explosion.Uncharged);
-            Assert.AreEqual(45f, explosion.Damage, 1e-4f);
+            Assert.AreEqual(45f, Entry(explosion, ImpactKind.Damage).Power, 1e-4f);
             Assert.AreEqual(11.2f, explosion.Scale, 1e-5f);
             Assert.AreEqual(Explosion.LifetimeTicks, explosion.LifetimeTicks);
 

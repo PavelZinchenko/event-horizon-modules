@@ -26,7 +26,7 @@ namespace CombatSimulation.Core.Tests
         // No shield, so every tick's damage reaches the armor.
         private static readonly ShipDefinition Hull = Fixtures.ShipWith(armor: 1000f, shield: new ResourceDefinition(0f));
 
-        private static float Ramp(long tick) => ImpactEffects.RampTick(50f, 3f, tick);
+        private static float Ramp(long tick) => ImpactPayload.RampTick(50f, 3f, tick);
 
         private static float StepDamage(Driver driver)
         {
@@ -184,7 +184,7 @@ namespace CombatSimulation.Core.Tests
             Assert.AreEqual(damage.Tick, ramp.Tick);
 
             var ticks = rampEnd.Tick - ramp.Tick;
-            var expected = (float)(ticks * 1.0 + ImpactEffects.RampDamage(50f, 3f, 0, ticks));
+            var expected = (float)(ticks * 1.0 + ImpactPayload.RampDamage(50f, 3f, 0, ticks));
             Assert.AreEqual(1000f - expected, p.B.Ship(101).Armor.Value, 0.01f, "The attacker's copy predicts the ramp.");
 
             p.Correct(p.A, p.B);
@@ -207,26 +207,30 @@ namespace CombatSimulation.Core.Tests
         public void TheRampSumMatchesItsTicks(float rampTime, long from, long to)
         {
             var sum = 0.0;
-            for (var k = from; k < to; ++k) sum += ImpactEffects.RampTick(50f, rampTime, k);
-            Assert.AreEqual(sum, ImpactEffects.RampDamage(50f, rampTime, from, to), 1e-3);
+            for (var k = from; k < to; ++k) sum += ImpactPayload.RampTick(50f, rampTime, k);
+            Assert.AreEqual(sum, ImpactPayload.RampDamage(50f, rampTime, from, to), 1e-3);
         }
 
         [Test]
         public void AChargeScalesTheRampButNotItsTime()
         {
             var beam = BeamDefinition.Charged(0, 1f, 10f, 10f, 50f, 0.5f, effects: new ImpactEffects(ramp: 50f, rampTime: 3f));
-            var half = beam.WithCharge(0.5f).Effects;
-            Assert.AreEqual(25f, half.Ramp);
-            Assert.AreEqual(3f, half.RampTime);
+            var half = beam.WithCharge(0.5f).Payload.Entries.Single(e => e.Kind == ImpactKind.ProgressiveDamage);
+            Assert.AreEqual(25f, half.Power);
+            Assert.AreEqual(3f, half.Factor);
         }
 
         [Test]
-        public void TheRampIsABeamEffectOnly()
+        public void TheRampActsOverTimeOnly()
         {
             Assert.Throws<System.ArgumentOutOfRangeException>(() => new ImpactEffects(ramp: -1f));
             Assert.Throws<System.ArgumentOutOfRangeException>(() => new ImpactEffects(ramp: 1f, rampTime: float.NaN));
-            Assert.Throws<System.ArgumentOutOfRangeException>(() => new BulletDefinition(4f, 0f, 0f, 8f,
+            Assert.DoesNotThrow(() => new BulletDefinition(4f, 0f, 0f, 8f,
                 impact: BulletImpact.OverTime, lifetime: 1f, effects: new ImpactEffects(ramp: 1f, rampTime: 1f)));
+            Assert.Throws<System.ArgumentException>(() => new BulletDefinition(4f, 0f, 0f, 8f,
+                impact: BulletImpact.AllTargets, lifetime: 1f, effects: new ImpactEffects(ramp: 1f, rampTime: 1f)));
+            Assert.Throws<System.ArgumentException>(() => BeamDefinition.Shot(0, 1f, 0f, 10f, 10f, 1f,
+                impact: BulletImpact.AllTargets, effects: new ImpactEffects(ramp: 1f, rampTime: 1f)));
         }
 
         // A received ramp is damage of a type over time on shape 0, with a finite ramp time; no other record has one.

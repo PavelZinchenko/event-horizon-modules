@@ -9,7 +9,7 @@ namespace CombatSimulation.Core
     public enum HitEffect : byte
     {
         Damage, EnergyDrain, ShieldDrain, SlowDown, Roll, ProgressiveDamage, Repair, EnergyRecharge, ShieldRecharge,
-        DamageIgnoringShield, ProgressiveDamageIgnoringShield, Teleport, Devour
+        DamageIgnoringShield, ProgressiveDamageIgnoringShield, Teleport, Devour, Push, RadialPush
     }
 
     // An owner-decided contact against a remote ship or drone. No live object is needed to apply it.
@@ -39,6 +39,12 @@ namespace CombatSimulation.Core
     // Teleport (version 13): raw distance on contact entry, applied on arrival. A segment target dies instead.
     // Devour (black hole; version stays 13 before the first release): the target dies, once on contact entry, with
     // amount 0. A drone as a ship target, a decoy as a contact target.
+    // Entry (version stays 13): the payload entry of the record, so two entries of one kind over time are two
+    // intervals (ImpactApplier). Falloff: a damage or radial push interval that the target owner scales each tick by
+    // the falloff of its copy of the attacker.
+    // Push and RadialPush (version stays 13): a push over time on a ship target, an interval with the signed power per
+    // second as amount (negative pulls) and damage type 0. The target owner pushes each tick from its copy of the
+    // attacker: Push x the bullet's velocity, RadialPush away from the bullet centre or the beam origin.
     public readonly struct ResolvedHit
     {
         public readonly BattleId BattleId;
@@ -61,11 +67,14 @@ namespace CombatSimulation.Core
         public readonly HitEffect Effect;
         // Seconds to the full ramp; ProgressiveDamage only, 0 otherwise.
         public readonly float RampTime;
+        public readonly byte Entry;
+        public readonly bool Falloff;
 
         public ResolvedHit(BattleId battleId, long tick, EntityId attackerId, int attackerOwner, int deviceIndex,
             EntityId targetId, int targetOwner, int targetShape, HitContactState contactState,
             HitImpactKind impactKind, float amount, ulong sequence = 0, bool targetIsBullet = false, byte damageType = 0,
-            Vec2 impulse = default, HitEffect effect = HitEffect.Damage, float rampTime = 0f, float angularImpulse = 0f)
+            Vec2 impulse = default, HitEffect effect = HitEffect.Damage, float rampTime = 0f, float angularImpulse = 0f,
+            byte entry = 0, bool falloff = false)
         {
             BattleId = battleId;
             Tick = tick;
@@ -85,15 +94,17 @@ namespace CombatSimulation.Core
             AngularImpulse = angularImpulse;
             Effect = effect;
             RampTime = rampTime;
+            Entry = entry;
+            Falloff = falloff;
         }
 
         internal ResolvedHit EndAt(long tick) => new ResolvedHit(BattleId, tick, AttackerId, AttackerOwner,
             DeviceIndex, TargetId, TargetOwner, TargetShape, HitContactState.End, ImpactKind, Amount, 0, TargetIsBullet,
-            DamageType, Impulse, Effect, RampTime, AngularImpulse);
+            DamageType, Impulse, Effect, RampTime, AngularImpulse, Entry, Falloff);
 
         internal ResolvedHit WithSequence(ulong sequence) => new ResolvedHit(BattleId, Tick, AttackerId, AttackerOwner,
             DeviceIndex, TargetId, TargetOwner, TargetShape, ContactState, ImpactKind, Amount, sequence, TargetIsBullet,
-            DamageType, Impulse, Effect, RampTime, AngularImpulse);
+            DamageType, Impulse, Effect, RampTime, AngularImpulse, Entry, Falloff);
 
         // A push of either kind.
         internal bool HasPush => Impulse.X != 0f || Impulse.Y != 0f || AngularImpulse != 0f;
@@ -101,6 +112,8 @@ namespace CombatSimulation.Core
         // One interval per effect of a contact.
         internal bool SameContact(in ResolvedHit other) => AttackerId == other.AttackerId &&
             DeviceIndex == other.DeviceIndex && TargetId == other.TargetId && TargetShape == other.TargetShape &&
-            Effect == other.Effect && DamageType == other.DamageType;
+            Effect == other.Effect && DamageType == other.DamageType && Entry == other.Entry;
+
+        internal bool IsPushInterval => Effect == HitEffect.Push || Effect == HitEffect.RadialPush;
     }
 }

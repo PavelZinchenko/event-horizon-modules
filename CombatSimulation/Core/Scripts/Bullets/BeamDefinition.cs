@@ -10,25 +10,27 @@ namespace CombatSimulation.Core
     // fires its charge.
     public sealed class BeamDefinition : DeviceDefinition
     {
+        // The damage and effects build the payload (ImpactPayload.FromScalars); with a payload they keep their defaults.
         public BeamDefinition(int barrelIndex, float cooldown, float activationCost, float energyPerSecond,
             float range, float damagePerSecond, int damageType = 0, float spread = 0f, float trackingAngle = 0f,
-            ImpactEffects effects = default, bool friendlyFire = false)
-            : this(barrelIndex, cooldown, activationCost, energyPerSecond, range, damagePerSecond, damageType, spread,
-                trackingAngle, 0f, 0f, effects, null, 1f, friendlyFire, null, BulletImpact.OverTime)
+            ImpactEffects effects = default, bool friendlyFire = false, float scale = 0f, ImpactPayload payload = null)
+            : this(barrelIndex, cooldown, activationCost, energyPerSecond, range, spread, trackingAngle, 0f, 0f,
+                BuildPayload(payload, damagePerSecond, damageType, effects), null, 1f, friendlyFire, null, BulletImpact.OverTime,
+                scale)
         {
         }
 
         private BeamDefinition(int barrelIndex, float cooldown, float activationCost, float energyPerSecond,
-            float range, float damagePerSecond, int damageType, float spread, float trackingAngle, float lifetime,
-            float chargeTime, ImpactEffects effects, BeamDefinition uncharged, float charge, bool friendlyFire,
-            IReadOnlyList<BulletTriggerDefinition> triggers, BulletImpact impact)
+            float range, float spread, float trackingAngle, float lifetime, float chargeTime, ImpactPayload payload,
+            BeamDefinition uncharged, float charge, bool friendlyFire, IReadOnlyList<BulletTriggerDefinition> triggers,
+            BulletImpact impact, float scale)
         {
             if (barrelIndex < 0) throw new ArgumentOutOfRangeException(nameof(barrelIndex));
             ValidateAmount(cooldown, nameof(cooldown));
             ValidateAmount(activationCost, nameof(activationCost));
             ValidateAmount(energyPerSecond, nameof(energyPerSecond));
-            ValidateAmount(damagePerSecond, nameof(damagePerSecond));
             ValidateAmount(spread, nameof(spread));
+            ValidateAmount(scale, nameof(scale));
             ValidateAmount(lifetime, nameof(lifetime));
             ValidateAmount(chargeTime, nameof(chargeTime));
             // Legacy RangeMultiplier is 0 at a charge of 0.1 or less: the beam hits nothing.
@@ -36,13 +38,17 @@ namespace CombatSimulation.Core
                 throw new ArgumentOutOfRangeException(nameof(range));
             if (!(trackingAngle >= 0f) || trackingAngle > (float)Math.PI)
                 throw new ArgumentOutOfRangeException(nameof(trackingAngle));
-            DamageTypeTable.ValidateIndex(damageType, nameof(damageType));
-            if (effects.Restore > 0f || effects.LifetimeLoss > 0f)
-                throw new ArgumentOutOfRangeException(nameof(effects), "A beam does not restore its lifetime.");
-            if (effects.Devour) throw new ArgumentOutOfRangeException(nameof(effects), "A beam does not devour.");
+            Payload = payload ?? throw new ArgumentNullException(nameof(payload));
+            if (payload.Restore > 0f || payload.LifetimeLoss > 0f)
+                throw new ArgumentOutOfRangeException(nameof(payload), "A beam does not restore its lifetime.");
 
             if (impact != BulletImpact.OverTime && (impact != BulletImpact.AllTargets || lifetime <= 0f))
                 throw new ArgumentOutOfRangeException(nameof(impact));
+            // Legacy ProgressiveDamageAction acts over time only; the Impulse effect only on a hit.
+            if (impact != BulletImpact.OverTime && payload.HasRamp)
+                throw new ArgumentException("Only a beam over time takes a progressive ramp.", nameof(payload));
+            if (impact == BulletImpact.OverTime && payload.HasMomentum)
+                throw new ArgumentException("A beam over time takes no momentum.", nameof(payload));
             var copied = new List<BulletTriggerDefinition>();
             if (triggers != null)
                 foreach (var trigger in triggers)
@@ -59,11 +65,9 @@ namespace CombatSimulation.Core
             ActivationCost = activationCost;
             EnergyPerSecond = energyPerSecond;
             Range = range;
-            DamagePerSecond = damagePerSecond;
-            DamageType = damageType;
+            Scale = scale;
             Spread = spread;
             TrackingAngle = trackingAngle;
-            Effects = effects;
             FriendlyFire = friendlyFire;
             Lifetime = lifetime;
             LifetimeTicks = lifetime > 0f ? TickTime.After(lifetime) : 0;
@@ -76,23 +80,36 @@ namespace CombatSimulation.Core
         public static BeamDefinition Shot(int barrelIndex, float cooldown, float energyCost, float range,
             float damagePerSecond, float lifetime, int damageType = 0, float spread = 0f, float trackingAngle = 0f,
             ImpactEffects effects = default, bool friendlyFire = false, IReadOnlyList<BulletTriggerDefinition> triggers = null,
-            BulletImpact impact = BulletImpact.OverTime)
+            BulletImpact impact = BulletImpact.OverTime, float scale = 0f, ImpactPayload payload = null)
         {
             if (!(lifetime > 0f)) throw new ArgumentOutOfRangeException(nameof(lifetime));
-            return new BeamDefinition(barrelIndex, cooldown, energyCost, 0f, range, damagePerSecond, damageType, spread,
-                trackingAngle, lifetime, 0f, effects, null, 1f, friendlyFire, triggers, impact);
+            return new BeamDefinition(barrelIndex, cooldown, energyCost, 0f, range, spread, trackingAngle, lifetime, 0f,
+                BuildPayload(payload, damagePerSecond, damageType, effects), null, 1f, friendlyFire, triggers, impact, scale);
         }
 
         // Legacy ChargeableCannon with a beam controller: a full charge takes chargeTime seconds (1 / FireRate) and
         // energyCost energy. The beam lives Lifetime seconds at a full charge.
         public static BeamDefinition Charged(int barrelIndex, float chargeTime, float energyCost, float range,
             float damagePerSecond, float lifetime, int damageType = 0, float spread = 0f, float trackingAngle = 0f,
-            ImpactEffects effects = default, bool friendlyFire = false)
+            ImpactEffects effects = default, bool friendlyFire = false, float scale = 0f, ImpactPayload payload = null)
         {
             if (!(chargeTime > 0f) || float.IsInfinity(chargeTime)) throw new ArgumentOutOfRangeException(nameof(chargeTime));
             if (!(lifetime > 0f)) throw new ArgumentOutOfRangeException(nameof(lifetime));
-            return new BeamDefinition(barrelIndex, 0f, energyCost, 0f, range, damagePerSecond, damageType, spread,
-                trackingAngle, lifetime, chargeTime, effects, null, 1f, friendlyFire, null, BulletImpact.OverTime);
+            return new BeamDefinition(barrelIndex, 0f, energyCost, 0f, range, spread, trackingAngle, lifetime, chargeTime,
+                BuildPayload(payload, damagePerSecond, damageType, effects), null, 1f, friendlyFire, null, BulletImpact.OverTime,
+                scale);
+        }
+
+        private static ImpactPayload BuildPayload(ImpactPayload payload, float damagePerSecond, int damageType,
+            in ImpactEffects effects)
+        {
+            ValidateAmount(damagePerSecond, nameof(damagePerSecond));
+            DamageTypeTable.ValidateIndex(damageType, nameof(damageType));
+            if (payload == null)
+                return ImpactPayload.FromScalars(damageType, damagePerSecond, false, null, 0f, 0f, 0, 0f, 0f, 0f, effects);
+            if (damagePerSecond != 0f || damageType != 0 || !effects.Equals(default(ImpactEffects)))
+                throw new ArgumentException("A beam takes a payload or scalar effects, not both.", nameof(payload));
+            return payload;
         }
 
         public int BarrelIndex { get; }
@@ -105,11 +122,18 @@ namespace CombatSimulation.Core
         // A continuous beam only.
         public float EnergyPerSecond { get; }
         public float Range { get; }
-        // Per second for OverTime; per new target for AllTargets.
-        public float DamagePerSecond { get; }
 
-        // An index into the battle's damage type table.
-        public int DamageType { get; }
+        // Legacy Body.WorldScale of the beam (the ammunition's body size; the ship's scale is not in it): its falloff
+        // diameter around the beam origin. 0: no falloff (legacy GetFalloff is 1 without a radius).
+        public float Scale { get; }
+
+        public float Falloff(float distance, float targetScale)
+        {
+            if (!(Scale > 0f)) return 1f;
+            var radius = Scale / 2f;
+            var value = (radius + targetScale - distance) / radius;
+            return value <= 0f ? 0f : value >= 1f ? 1f : value;
+        }
 
         // Legacy weapon Spread in radians: the full angle. Each tick the ray turns from the barrel by a random angle within
         // half of it either way (legacy BeamController), or within all of it either way while a tracking beam touches
@@ -120,8 +144,8 @@ namespace CombatSimulation.Core
         // it touched in the previous tick, at most this angle from the barrel.
         public float TrackingAngle { get; }
 
-        // Drains and siphon per second on a ship or drone target; the siphon heals from DamagePerSecond.
-        public ImpactEffects Effects { get; }
+        // The effects of a contact, in database order: per second for OverTime; per new target for AllTargets.
+        public ImpactPayload Payload { get; }
         public bool FriendlyFire { get; }
         public IReadOnlyList<BulletTriggerDefinition> Triggers { get; }
         public BulletImpact Impact { get; }
@@ -149,9 +173,9 @@ namespace CombatSimulation.Core
             var beam = Uncharged;
             if (charge >= 1f) return beam;
             return new BeamDefinition(beam.BarrelIndex, beam.Cooldown, beam.ActivationCost, beam.EnergyPerSecond,
-                beam.Range * (charge > 0.1f ? charge : 0f), beam.DamagePerSecond * charge, beam.DamageType, beam.Spread,
-                beam.TrackingAngle, beam.Lifetime * (0.5f + 0.5f * charge), beam.ChargeTime, beam.Effects.WithCharge(charge),
-                beam, charge, beam.FriendlyFire, beam.Triggers, beam.Impact);
+                beam.Range * (charge > 0.1f ? charge : 0f), beam.Spread, beam.TrackingAngle,
+                beam.Lifetime * (0.5f + 0.5f * charge), beam.ChargeTime, beam.Payload.WithCharge(charge), beam, charge,
+                beam.FriendlyFire, beam.Triggers, beam.Impact, beam.Scale * (0.5f + 0.5f * charge));
         }
 
         internal override void Validate(int barrelCount)

@@ -404,6 +404,7 @@ namespace CombatSimulation.Core
                 // The store reuses these with the slot.
                 Bullet.TriggerReadyTicks = null;
                 Bullet.BeamHitTargets = null;
+                Bullet.Ramps = null;
                 Velocity = velocity;
                 RemovedTick = long.MaxValue;
             }

@@ -215,8 +215,8 @@ namespace CombatSimulation.Core.Tests
             CannonTests.BulletRemovals(events).Single(e => e.EntityId == bullet).RemovalReason;
 
         [Test]
-        public void ABeamCannotDevour() => Assert.Throws<ArgumentOutOfRangeException>(() =>
-            new BeamDefinition(0, 0f, 0f, 0f, 20f, 100f, effects: new ImpactEffects(devour: true)));
+        public void ABeamCanDevour() => Assert.IsTrue(
+            new BeamDefinition(0, 0f, 0f, 0f, 20f, 100f, effects: new ImpactEffects(devour: true)).Payload.Devour);
 
         // A ship takes the damage and the teleport; the black hole flies on.
         [Test]

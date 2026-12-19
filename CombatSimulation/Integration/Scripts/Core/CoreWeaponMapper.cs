@@ -12,7 +12,8 @@ namespace Combat.Integration.Core
 {
     // Maps one weapon with new-format ammunition to a core cannon or beam. A weapon with any part the core cannot run
     // is inert as a whole; the reason names that part and its kind (InertReason). The mapper covers:
-    // - recoil, push, the Impulse effect and several damage effects on cannons;
+    // - every impact effect in database order, on bullets and beams alike (ImpactPayload), except a restore of a
+    //   beam's lifetime; recoil;
     // - SpawnBullet and Detonate triggers, with child bullets mapped as cannon bullets. A child the core cannot run
     //   makes the weapon inert with the child's own reason;
     // - HitAllTargets and DamageOverTime impacts, falloff and radial push effects, bullets without a prefab (the legacy
@@ -24,10 +25,7 @@ namespace Combat.Integration.Core
     // - RequiredCharging weapons, as a charging cannon or a charged beam; the cooldown of the fire rate is the time of
     //   a full charge;
     // - a Continuous weapon with the AuraEmitter controller, as a continuous cannon;
-    // - DrainEnergy, DrainShield and SiphonHitPoints effects (ImpactEffects), SlowDown and Roll, ProgressiveDamage on a
-    //   beam;
-    // - the black hole's GravityField trigger and Devour effect (docs/combat_simulator/core_weapons.md, "Black hole
-    //   pull").
+    // - the black hole's GravityField trigger (docs/combat_simulator/core_weapons.md, "Black hole pull").
     public static class CoreWeaponMapper
     {
         // A child bullet the mapper made, with its modifiers (the trigger colour among them): the ship mapper records its
@@ -74,12 +72,11 @@ namespace Combat.Integration.Core
                     var beamTriggers = MapTriggers(ammunition, modifier, 0, beamContext, out inertReason);
                     if (beamTriggers == null) return null;
                     beamContext.Commit();
-                    var shotDamage = effects.BeamDamage;
-                    return BeamDefinition.Shot(barrelIndex, cooldown, energyCost, range,
-                        shotDamage.Amount * modifier.DamageMultiplier.Value, body.Lifetime, shotDamage.DamageType,
-                        spread, TrackingAngle(ammunition), effects.ToCore(modifier), friendlyFire: FriendlyFire(body, modifier),
+                    return BeamDefinition.Shot(barrelIndex, cooldown, energyCost, range, 0f, body.Lifetime,
+                        spread: spread, trackingAngle: TrackingAngle(ammunition), friendlyFire: FriendlyFire(body, modifier),
                         triggers: beamTriggers, impact: ammunition.ImpactType == BulletImpactType.HitAllTargets ?
-                            BulletImpact.AllTargets : BulletImpact.OverTime);
+                            BulletImpact.AllTargets : BulletImpact.OverTime, scale: BeamScale(ammunition, modifier),
+                        payload: effects.ToPayload(modifier));
                 case WeaponClass.Common:
                 case WeaponClass.MultiShot:
                 case WeaponClass.MashineGun:
@@ -109,10 +106,9 @@ namespace Combat.Integration.Core
                         return null;
                     if (!(body.Lifetime > 0f))
                         return Inert(InertReason.Data("shot beam without lifetime"), out inertReason);
-                    var chargedDamage = effects.BeamDamage;
-                    return BeamDefinition.Charged(barrelIndex, cooldown, energyCost, range,
-                        chargedDamage.Amount * modifier.DamageMultiplier.Value, body.Lifetime, chargedDamage.DamageType,
-                        spread, TrackingAngle(ammunition), effects.ToCore(modifier), friendlyFire: FriendlyFire(body, modifier));
+                    return BeamDefinition.Charged(barrelIndex, cooldown, energyCost, range, 0f, body.Lifetime,
+                        spread: spread, trackingAngle: TrackingAngle(ammunition), friendlyFire: FriendlyFire(body, modifier),
+                        scale: BeamScale(ammunition, modifier), payload: effects.ToPayload(modifier));
                 case WeaponClass.RequiredCharging:
                     var chargeContext = new Context(armorMultiplier, children, spawns);
                     var charged = MapBullet(ammunition, modifier, effects, 0, chargeContext, out inertReason);
@@ -135,10 +131,9 @@ namespace Combat.Integration.Core
                     if (!TryCheckBeam(ammunition, hasGameplayTriggers, effects, range, out inertReason))
                         return null;
 
-                    var damage = effects.BeamDamage;
-                    return new BeamDefinition(barrelIndex, cooldown, energyCost * body.Lifetime, energyCost, range,
-                        damage.Amount * modifier.DamageMultiplier.Value, damage.DamageType, spread, TrackingAngle(ammunition),
-                        effects.ToCore(modifier), friendlyFire: FriendlyFire(body, modifier));
+                    return new BeamDefinition(barrelIndex, cooldown, energyCost * body.Lifetime, energyCost, range, 0f,
+                        spread: spread, trackingAngle: TrackingAngle(ammunition), friendlyFire: FriendlyFire(body, modifier),
+                        scale: BeamScale(ammunition, modifier), payload: effects.ToPayload(modifier));
                 default:
                     return Inert(InertReason.Gap($"weapon class {stats.WeaponClass}"), out inertReason);
             }
@@ -165,27 +160,15 @@ namespace Combat.Integration.Core
             return bullet;
         }
 
-        // Common shot beams also take Hit spawn triggers and one hit per target.
+        // Common shot beams also take Hit spawn triggers and one hit per target. Only the owner could tell when a beam
+        // that restores its lifetime expires, and the core beam has no such expiry.
         private static bool TryCheckBeam(Ammunition ammunition, bool hasGameplayTriggers, in Effects effects, float range,
             out InertReason inertReason, bool shot = false)
         {
             if (hasGameplayTriggers && (!shot || !HasOnlyBeamHitSpawns(ammunition)))
                 inertReason = InertReason.Gap($"beam with trigger {FirstGameplayTrigger(ammunition)}");
-            else if (effects.Damage.Count > 1)
-                inertReason = InertReason.Gap("beam with several damage effects");
-            // The ramp adds to the beam's one damage type.
-            else if (effects.Ramp > 0f && effects.Damage.Count > 0 && effects.Damage[0].DamageType != effects.RampType)
-                inertReason = InertReason.Gap("progressive damage of another type");
-            else if (effects.Push != 0f || effects.RadialPush != 0f || effects.RadialPushWithFalloff != 0f)
-                inertReason = InertReason.Gap("beam with push");
-            else if (effects.Momentum != 0f)
-                inertReason = InertReason.Gap("beam with impulse");
-            else if (effects.Restore > 0f)
+            else if (effects.Has(ImpactEffectType.RestoreLifetime))
                 inertReason = InertReason.Gap("beam with restore lifetime");
-            else if (effects.Devour)
-                inertReason = InertReason.Gap("beam with devour");
-            else if (effects.HasFalloff)
-                inertReason = InertReason.Gap("beam with falloff");
             else if (ammunition.ImpactType != BulletImpactType.DamageOverTime &&
                 (!shot || ammunition.ImpactType != BulletImpactType.HitAllTargets))
                 inertReason = InertReason.Gap($"beam with impact {ammunition.ImpactType}");
@@ -198,6 +181,13 @@ namespace Combat.Integration.Core
                 inertReason = null;
             return inertReason == null;
         }
+
+        // Legacy BulletStats.BodySize, as a bullet's: the falloff diameter around the beam origin.
+        private static float BeamScale(Ammunition ammunition, WeaponStatModifier modifier) =>
+            ammunition.Body.Size * (IsArea(ammunition) ? modifier.AoeRadiusMultiplier.Value : 1f);
+
+        private static bool IsArea(Ammunition ammunition) =>
+            ammunition.ImpactType != BulletImpactType.HitFirstTarget && ammunition.Effects.Count > 0;
 
         private static bool HasOnlyBeamHitSpawns(Ammunition ammunition)
         {
@@ -297,22 +287,9 @@ namespace Combat.Integration.Core
                     return InertBullet(InertReason.Gap($"cannon with controller {ammunition.Controller.Type}"), out inertReason);
             }
             // Legacy AuraController sizes the aura by its lifetime, which its weapon renews. No built-in aura restores it.
-            if (aura && effects.Restore > 0f)
+            if (aura && effects.Has(ImpactEffectType.RestoreLifetime))
                 return InertBullet(InertReason.Gap("aura with restore lifetime"), out inertReason);
-
-            // Area and over-time impacts. A damage-over-time contact is one interval at a fixed rate.
             var impact = ToImpact(ammunition.ImpactType);
-            if (impact == BulletImpact.OverTime)
-            {
-                if (effects.Push != 0f || effects.RadialPush != 0f || effects.RadialPushWithFalloff != 0f)
-                    return InertBullet(InertReason.Gap("push over time"), out inertReason);
-                if (effects.HasFalloff)
-                    return InertBullet(InertReason.Gap("falloff over time"), out inertReason);
-                // Legacy shares one ramp among every target of the bullet, and any new contact restarts it. No built-in
-                // bullet has it.
-                if (effects.Ramp > 0f)
-                    return InertBullet(InertReason.Gap("progressive damage on a bullet"), out inertReason);
-            }
 
             // Without a prefab legacy uses the area-of-effect bullet (BulletFactory.BulletShape: Mine). A beam shape on
             // a cannon is a beam bolt (legacy MovingBeamController). Its body touches nothing, so its circle carries
@@ -354,8 +331,7 @@ namespace Combat.Integration.Core
             // Body.Lifetime replaces range / speed (GetBulletLifetime). Legacy AuraController grows the body to
             // 2 x BodySize, its full size.
             var aoe = nested ? modifier.AoeRadiusMultiplier.Value : 1f;
-            var isAoe = ammunition.ImpactType != BulletImpactType.HitFirstTarget && ammunition.Effects.Count > 0;
-            var scale = body.Size * (isAoe ? modifier.AoeRadiusMultiplier.Value : 1f) * (aura ? 2f : 1f);
+            var scale = body.Size * (IsArea(ammunition) ? modifier.AoeRadiusMultiplier.Value : 1f) * (aura ? 2f : 1f);
             var radius = colliderRadius * scale;
             var speed = body.Velocity * modifier.VelocityMultiplier.Value * aoe;
             var range = body.Range * modifier.RangeMultiplier.Value * aoe;
@@ -375,41 +351,21 @@ namespace Combat.Integration.Core
                 return null;
             GetPull(ammunition, modifier, out var pullRadius, out var pullAcceleration);
 
-            var damageMultiplier = modifier.DamageMultiplier.Value;
-            DamageAmount[] extraDamage = null;
-            if (effects.Damage.Count > 1)
-            {
-                extraDamage = new DamageAmount[effects.Damage.Count - 1];
-                for (var i = 0; i < extraDamage.Length; ++i)
-                {
-                    var item = effects.Damage[i + 1];
-                    extraDamage[i] = new DamageAmount(item.DamageType, item.Amount * damageMultiplier, item.Falloff);
-                }
-            }
-
-            // A bullet with triggers or drains may have no damage effect (a carrier).
-            var first = effects.FirstDamage;
             var bullet = new BulletDefinition(
                 radius,
                 speed,
                 range,
-                first.Amount * damageMultiplier,
+                0f,
                 inertia: inertia * modifier.WeightMultiplier.Value,
                 parentVelocityEffect: body.ParentVelocityEffect,
                 hitPoints: body.HitPoints * context.ArmorMultiplier * modifier.HitPointsMultiplier.Value,
                 homing: homing,
                 startingVelocityMultiplier: startingVelocity,
-                damageType: first.DamageType,
                 recoil: body.AttachedToParent || nested ? 0f : body.Recoil * modifier.WeightMultiplier.Value,
-                push: effects.Push * modifier.EffectPowerMultiplier.Value,
-                extraDamage: extraDamage,
                 triggers: triggers,
                 detonateWhenDestroyed: body.DetonateWhenDestroyed,
                 canBeDisarmed: body.CanBeDisarmed,
                 impact: impact,
-                damageFalloff: first.Falloff,
-                radialPush: effects.RadialPush * modifier.EffectPowerMultiplier.Value,
-                radialPushWithFalloff: effects.RadialPushWithFalloff * modifier.EffectPowerMultiplier.Value,
                 lifetime: lifetime,
                 scale: scale,
                 attachedToParent: body.AttachedToParent,
@@ -420,14 +376,11 @@ namespace Combat.Integration.Core
                 beamLength: beamLength,
                 piercing: shape == BulletShape.PiercingLaser,
                 aura: aura,
-                effects: effects.ToCore(modifier), friendlyFire: FriendlyFire(body, modifier),
+                friendlyFire: FriendlyFire(body, modifier),
                 circleCenter: shape == BulletShape.CircularSaw ? new Vec2(0.4f * scale, 0f) : Vec2.Zero, wave: wave, harpoon: harpoon,
                 addSizeToAimRange: body.AiBulletBehavior != AiBulletBehavior.Beam && body.AiBulletBehavior != AiBulletBehavior.AreaOfEffect,
                 pullRadius: pullRadius, pullAcceleration: pullAcceleration,
-                momentum: effects.Momentum * modifier.WeightMultiplier.Value,
-                momentumDamageFactor: effects.MomentumDamageFactor * damageMultiplier,
-                momentumDamageType: effects.MomentumDamageType,
-                path: parametric);
+                path: parametric, payload: effects.ToPayload(modifier));
 
             inertReason = null;
             return bullet;
@@ -688,321 +641,196 @@ namespace Combat.Integration.Core
             return BulletEffectType.None;
         }
 
-        // Damage effects summed per damage type and falloff in first-seen order, the summed push and drain powers, and
-        // the siphon factor of the only damage effect, the restore, the Impulse effect. Powers are raw; ToCore and
-        // MapBullet apply the modifiers.
+        // The ammunition's effects in database order with their raw powers; ToPayload applies a modifier. Legacy
+        // BulletFactory: damage, drain shield, repair and recharge shield x DamageMultiplier; push, pull, drain energy,
+        // slow-down and roll x EffectPowerMultiplier; recharge energy x EffectPowerMultiplier x EnergyCostMultiplier;
+        // the Impulse effect's power x WeightMultiplier and its Factor x DamageMultiplier; teleport and restore raw. A
+        // repair or recharge Factor of 0 means 1: the hostile branch takes Power x Factor.
         private readonly struct Effects
         {
-            public readonly List<DamageAmount> Damage;
-            public readonly float Push;
-            public readonly float Momentum;
-            public readonly float MomentumDamageFactor;
-            public readonly int MomentumDamageType;
-            public readonly float RadialPush;
-            public readonly float RadialPushWithFalloff;
-            public readonly float EnergyDrain;
-            public readonly float ShieldDrain;
-            public readonly float Siphon;
-            public readonly float SlowDown;
-            public readonly float Roll;
-            public readonly float Ramp;
-            public readonly float RampTime;
-            public readonly int RampType;
-            public readonly float Restore;
-            public readonly float LifetimeLoss;
-            private readonly ImpactEffects _support;
+            public Effects(List<ImpactEffect> items) => Items = items;
 
-            public Effects(List<DamageAmount> damage, float push, float radialPush, float radialPushWithFalloff,
-                float energyDrain, float shieldDrain, float siphon, float slowDown, float roll, float ramp, float rampTime,
-                int rampType, float restore, float lifetimeLoss, ImpactEffects support, float momentum,
-                float momentumDamageFactor, int momentumDamageType)
+            public readonly List<ImpactEffect> Items;
+
+            public bool Has(ImpactEffectType type)
             {
-                Damage = damage;
-                Push = push;
-                Momentum = momentum;
-                MomentumDamageFactor = momentumDamageFactor;
-                MomentumDamageType = momentumDamageType;
-                RadialPush = radialPush;
-                RadialPushWithFalloff = radialPushWithFalloff;
-                EnergyDrain = energyDrain;
-                ShieldDrain = shieldDrain;
-                Siphon = siphon;
-                SlowDown = slowDown;
-                Roll = roll;
-                Ramp = ramp;
-                RampTime = rampTime;
-                RampType = rampType;
-                Restore = restore;
-                LifetimeLoss = lifetimeLoss;
-                _support = support;
+                foreach (var item in Items)
+                    if (item.Type == type) return true;
+                return false;
             }
 
-            public DamageAmount FirstDamage => Damage.Count > 0 ? Damage[0] :
-                new DamageAmount(_support.RepairDamageType, 0f, false);
-
-            // A beam with the ramp only deals no fixed damage, in the ramp's type.
-            public DamageAmount BeamDamage => Damage.Count > 0 ? Damage[0] :
-                new DamageAmount(Ramp > 0f ? RampType : _support.RepairDamageType, 0f, false);
-
-            // Legacy BulletFactory: DrainEnergy x EffectPowerMultiplier, DrainShield x DamageMultiplier; the siphon damage
-            // is a damage effect; ProgressiveDamage x DamageMultiplier, its Factor is the ramp time; RestoreLifetime raw,
-            // its Factor is the lifetime loss. Teleport reads raw power, without modifiers.
-            public ImpactEffects ToCore(WeaponStatModifier modifier) => new ImpactEffects(
-                EnergyDrain * modifier.EffectPowerMultiplier.Value, ShieldDrain * modifier.DamageMultiplier.Value, Siphon,
-                SlowDown * modifier.EffectPowerMultiplier.Value, Roll * modifier.EffectPowerMultiplier.Value,
-                Ramp * modifier.DamageMultiplier.Value, RampTime, Restore, LifetimeLoss,
-                _support.Repair * modifier.DamageMultiplier.Value,
-                _support.RepairDamage * modifier.DamageMultiplier.Value, _support.RepairDamageType,
-                _support.EnergyRecharge * modifier.EffectPowerMultiplier.Value * modifier.EnergyCostMultiplier.Value,
-                _support.ShieldRecharge * modifier.DamageMultiplier.Value,
-                _support.EnemyEnergyDrain * modifier.EffectPowerMultiplier.Value * modifier.EnergyCostMultiplier.Value,
-                _support.EnemyShieldDrain * modifier.DamageMultiplier.Value, _support.IgnoreShield, _support.Teleport,
-                _support.CaptureDrones, _support.DriveDronesCrazy, _support.Devour);
-
-            public bool Devour => _support.Devour;
-
-            public bool HasFalloff
+            public ImpactPayload ToPayload(WeaponStatModifier modifier)
             {
-                get
+                var damage = modifier.DamageMultiplier.Value;
+                var power = modifier.EffectPowerMultiplier.Value;
+                var energy = power * modifier.EnergyCostMultiplier.Value;
+                var entries = new List<ImpactEntry>(Items.Count);
+                foreach (var item in Items)
                 {
-                    if (RadialPushWithFalloff != 0f) return true;
-                    foreach (var item in Damage)
-                        if (item.Falloff) return true;
-                    return false;
+                    var type = (int)item.DamageType;
+                    var factor = Math.Max(0f, item.Factor);
+                    var hostile = item.Factor > 0f ? item.Factor : 1f;
+                    switch (item.Type)
+                    {
+                        case ImpactEffectType.Damage:
+                            entries.Add(ImpactEntry.Damage(type, item.Power * damage));
+                            break;
+                        case ImpactEffectType.DamageWithFalloff:
+                            entries.Add(ImpactEntry.Damage(type, item.Power * damage, true));
+                            break;
+                        case ImpactEffectType.SiphonHitPoints:
+                            entries.Add(new ImpactEntry(ImpactKind.Siphon, item.Power * damage, type, factor));
+                            break;
+                        case ImpactEffectType.Devour:
+                            entries.Add(new ImpactEntry(ImpactKind.Devour, item.Power * damage, type));
+                            break;
+                        case ImpactEffectType.ProgressiveDamage:
+                            entries.Add(new ImpactEntry(ImpactKind.ProgressiveDamage, item.Power * damage, type, factor));
+                            break;
+                        case ImpactEffectType.Impulse:
+                            entries.Add(new ImpactEntry(ImpactKind.Impulse, item.Power * modifier.WeightMultiplier.Value, type,
+                                factor * damage));
+                            break;
+                        case ImpactEffectType.Push:
+                            entries.Add(new ImpactEntry(ImpactKind.Push, item.Power * power));
+                            break;
+                        case ImpactEffectType.Pull:
+                            entries.Add(new ImpactEntry(ImpactKind.Push, -item.Power * power));
+                            break;
+                        case ImpactEffectType.PushFromCenter:
+                            entries.Add(new ImpactEntry(ImpactKind.RadialPush, item.Power * power));
+                            break;
+                        case ImpactEffectType.PullToCenter:
+                            entries.Add(new ImpactEntry(ImpactKind.RadialPush, -item.Power * power));
+                            break;
+                        case ImpactEffectType.PushFromCenterWithFalloff:
+                            entries.Add(new ImpactEntry(ImpactKind.RadialPush, item.Power * power, falloff: true));
+                            break;
+                        case ImpactEffectType.DrainEnergy:
+                            entries.Add(new ImpactEntry(ImpactKind.EnergyDrain, item.Power * power));
+                            break;
+                        case ImpactEffectType.DrainShield:
+                            entries.Add(new ImpactEntry(ImpactKind.ShieldDrain, item.Power * damage));
+                            break;
+                        case ImpactEffectType.SlowDown:
+                            entries.Add(new ImpactEntry(ImpactKind.SlowDown, item.Power * power));
+                            break;
+                        case ImpactEffectType.Roll:
+                            entries.Add(new ImpactEntry(ImpactKind.Roll, item.Power * power));
+                            break;
+                        case ImpactEffectType.Teleport:
+                            entries.Add(new ImpactEntry(ImpactKind.Teleport, item.Power));
+                            break;
+                        case ImpactEffectType.Repair:
+                            entries.Add(new ImpactEntry(ImpactKind.Repair, item.Power * damage, type, item.Power * hostile * damage));
+                            break;
+                        case ImpactEffectType.RechargeEnergy:
+                            entries.Add(new ImpactEntry(ImpactKind.RechargeEnergy, item.Power * energy, 0,
+                                item.Power * hostile * energy));
+                            break;
+                        case ImpactEffectType.RechargeShield:
+                            entries.Add(new ImpactEntry(ImpactKind.RechargeShield, item.Power * damage, 0,
+                                item.Power * hostile * damage));
+                            break;
+                        case ImpactEffectType.RestoreLifetime:
+                            entries.Add(new ImpactEntry(ImpactKind.RestoreLifetime, item.Power, 0, factor));
+                            break;
+                        case ImpactEffectType.CaptureDrones:
+                            entries.Add(new ImpactEntry(ImpactKind.CaptureDrones, 0f));
+                            break;
+                        case ImpactEffectType.DriveDronesCrazy:
+                            entries.Add(new ImpactEntry(ImpactKind.DriveDronesCrazy, 0f));
+                            break;
+                        case ImpactEffectType.IgnoreShield:
+                            entries.Add(new ImpactEntry(ImpactKind.IgnoreShield, 0f));
+                            break;
+                    }
                 }
+                return new ImpactPayload(entries);
             }
         }
 
-        // Damage and push effects (falloff and radial push, legacy BulletFactory), drains and siphon, slow-down and
-        // roll, the progressive ramp, the restore. At least one damage, ship or restore effect, unless there is a
-        // gameplay trigger. The core heals from the first damage effect, so a siphon must be the only one. Legacy
-        // ProgressiveDamageAction acts over time only; any other impact ignores it. Devour is the bullet's damage, x
-        // DamageMultiplier (legacy BulletFactory); the core applies it once per new contact, so it needs HitAllTargets,
-        // and it must be the only damage effect: legacy deals no Devour damage to drones and bullets. Impulse
-        // (BulletDefinition.Momentum): one per ammunition; with DamageOverTime both simulators drop it with a warning
-        // (legacy BulletFactory.AddImpulseAction), and the weapon keeps its other effects.
+        // The effects the core runs, in database order. Legacy ProgressiveDamageAction acts over time only, so other
+        // impacts drop it, as an entry without power. Legacy BulletFactory drops the Impulse effect over time with a
+        // warning (AddImpulseAction); the weapon keeps its other effects. At least one effect besides IgnoreShield,
+        // unless there is a gameplay trigger.
         private static bool TryGetEffects(Ammunition ammunition, bool hasGameplayTriggers, out Effects effects,
             out InertReason inertReason)
         {
             effects = default;
-            var damage = new List<DamageAmount>(1);
-            var push = 0f;
-            var radialPush = 0f;
-            var radialPushWithFalloff = 0f;
-            var energyDrain = 0f;
-            var shieldDrain = 0f;
-            var siphon = 0f;
-            var siphons = 0;
-            var slowDown = 0f;
-            var roll = 0f;
-            var slowDownCount = 0;
-            var ramp = 0f;
-            var rampTime = 0f;
-            var rampType = 0;
-            var restore = 0f;
-            var lifetimeLoss = 0f;
-            var repair = 0f;
-            var repairDamage = 0f;
-            var repairType = 0;
-            var energyRecharge = 0f;
-            var shieldRecharge = 0f;
-            var enemyEnergyDrain = 0f;
-            var enemyShieldDrain = 0f;
-            var ignoreShield = false;
-            var teleport = 0f;
-            var captureDrones = false;
-            var driveDronesCrazy = false;
-            var devour = false;
-            var momentum = 0f;
-            var momentumFactor = 0f;
-            var momentumType = 0;
-            var impulses = 0;
+            var items = new List<ImpactEffect>(ammunition.Effects.Count);
+            var acting = false;
             foreach (var effect in ammunition.Effects)
             {
                 switch (effect.Type)
                 {
-                    case ImpactEffectType.CaptureDrones:
-                        captureDrones = true;
-                        break;
-                    case ImpactEffectType.DriveDronesCrazy:
-                        driveDronesCrazy = true;
-                        break;
-                    case ImpactEffectType.Teleport:
-                        teleport += effect.Power;
-                        break;
-                    case ImpactEffectType.IgnoreShield:
-                        ignoreShield = true;
-                        break;
-                    case ImpactEffectType.Repair:
-                        if (repair > 0f && repairType != (int)effect.DamageType)
-                        {
-                            inertReason = InertReason.Gap("repair of several damage types");
-                            return false;
-                        }
-                        repair += effect.Power;
-                        repairDamage += effect.Power * (effect.Factor > 0f ? effect.Factor : 1f);
-                        repairType = (int)effect.DamageType;
-                        break;
-                    case ImpactEffectType.RechargeEnergy:
-                        energyRecharge += effect.Power;
-                        enemyEnergyDrain += effect.Power * (effect.Factor > 0f ? effect.Factor : 1f);
-                        break;
-                    case ImpactEffectType.RechargeShield:
-                        shieldRecharge += effect.Power;
-                        enemyShieldDrain += effect.Power * (effect.Factor > 0f ? effect.Factor : 1f);
-                        break;
-                    case ImpactEffectType.Damage:
-                        AddDamage(damage, (int)effect.DamageType, effect.Power, false);
-                        break;
-                    case ImpactEffectType.DamageWithFalloff:
-                        AddDamage(damage, (int)effect.DamageType, effect.Power, true);
-                        break;
                     case ImpactEffectType.Push:
-                        push += effect.Power;
-                        break;
+                    case ImpactEffectType.Pull:
                     case ImpactEffectType.PushFromCenter:
-                        radialPush += effect.Power;
-                        break;
                     case ImpactEffectType.PullToCenter:
-                        radialPush -= effect.Power;
-                        break;
                     case ImpactEffectType.PushFromCenterWithFalloff:
-                        radialPushWithFalloff += effect.Power;
-                        break;
-                    case ImpactEffectType.DrainEnergy:
-                        energyDrain += effect.Power;
-                        break;
-                    case ImpactEffectType.DrainShield:
-                        shieldDrain += effect.Power;
-                        break;
-                    case ImpactEffectType.SlowDown:
-                        // Legacy multiplies each slow-down separately, in action order. A single power cannot
-                        // represent several entries or a slow-down after Roll. No built-in ammunition has either.
-                        if (++slowDownCount > 1 || roll > 0f)
-                        {
-                            inertReason = InertReason.Gap(slowDownCount > 1 ? "several slow-down effects" : "slow-down after roll");
-                            return false;
-                        }
-                        slowDown = effect.Power;
-                        break;
-                    case ImpactEffectType.Roll:
-                        roll += effect.Power;
-                        break;
-                    case ImpactEffectType.ProgressiveDamage:
-                        if (ammunition.ImpactType != BulletImpactType.DamageOverTime || !(effect.Power > 0f))
-                            break;
-                        // Each legacy action keeps its own ramp; one ramp in the core. No built-in ammunition has two.
-                        if (ramp > 0f)
-                        {
-                            inertReason = InertReason.Gap("several progressive damage effects");
-                            return false;
-                        }
-                        ramp = effect.Power;
-                        rampTime = Math.Max(0f, effect.Factor);
-                        rampType = (int)effect.DamageType;
-                        break;
-                    case ImpactEffectType.RestoreLifetime:
-                        // Each legacy entry takes its own loss at creation; one restore in the core. Legacy
-                        // Lifetime.Restore gives back the full lifetime at power 0. No built-in ammunition has either.
-                        if (restore > 0f || !(effect.Power > 0f))
-                        {
-                            inertReason = restore > 0f
-                                ? InertReason.Gap("several restore lifetime effects")
-                                : InertReason.Data("restore lifetime without power");
-                            return false;
-                        }
-                        restore = effect.Power;
-                        lifetimeLoss = effect.Factor;
-                        break;
-                    case ImpactEffectType.SiphonHitPoints:
-                        AddDamage(damage, (int)effect.DamageType, effect.Power, false);
-                        siphon = effect.Factor;
-                        ++siphons;
-                        break;
-                    case ImpactEffectType.Devour:
-                        if (ammunition.ImpactType != BulletImpactType.HitAllTargets)
-                        {
-                            inertReason = InertReason.Gap($"devour with impact {ammunition.ImpactType}");
-                            return false;
-                        }
-                        AddDamage(damage, (int)effect.DamageType, effect.Power, false);
-                        devour = true;
                         break;
                     case ImpactEffectType.Impulse:
-                        if (ammunition.ImpactType == BulletImpactType.DamageOverTime)
+                        if (ammunition.ImpactType != BulletImpactType.DamageOverTime) break;
+                        if (ImpulseOverTimeWarnings.Add(ammunition.Id.Value))
+                            UnityEngine.Debug.LogWarning($"CoreWeaponMapper: ammunition {ammunition.Id.Value}: Impulse with " +
+                                "DamageOverTime is not supported, effect ignored");
+                        continue;
+                    case ImpactEffectType.ProgressiveDamage:
+                        if (ammunition.ImpactType != BulletImpactType.DamageOverTime || !(effect.Power > 0f)) continue;
+                        break;
+                    // Legacy Lifetime.Restore gives back the full lifetime at power 0.
+                    case ImpactEffectType.RestoreLifetime when !(effect.Power > 0f):
+                        inertReason = InertReason.Data("restore lifetime without power");
+                        return false;
+                    case ImpactEffectType.Damage:
+                    case ImpactEffectType.DamageWithFalloff:
+                    case ImpactEffectType.SiphonHitPoints:
+                    case ImpactEffectType.Devour:
+                    case ImpactEffectType.DrainEnergy:
+                    case ImpactEffectType.DrainShield:
+                    case ImpactEffectType.SlowDown:
+                    case ImpactEffectType.Roll:
+                    case ImpactEffectType.Teleport:
+                    case ImpactEffectType.Repair:
+                    case ImpactEffectType.RechargeEnergy:
+                    case ImpactEffectType.RechargeShield:
+                    case ImpactEffectType.RestoreLifetime:
+                    case ImpactEffectType.CaptureDrones:
+                    case ImpactEffectType.DriveDronesCrazy:
+                    case ImpactEffectType.IgnoreShield:
+                        if (effect.Power < 0f)
                         {
-                            if (ImpulseOverTimeWarnings.Add(ammunition.Id.Value))
-                                UnityEngine.Debug.LogWarning($"CoreWeaponMapper: ammunition {ammunition.Id.Value}: Impulse with " +
-                                    "DamageOverTime is not supported, effect ignored");
-                            break;
-                        }
-                        // One momentum per bullet; no built-in ammunition has two.
-                        if (++impulses > 1)
-                        {
-                            inertReason = InertReason.Gap("several impulse effects");
+                            inertReason = InertReason.Data($"{effect.Type} with negative power");
                             return false;
                         }
-                        momentum = effect.Power;
-                        momentumFactor = Math.Max(0f, effect.Factor);
-                        momentumType = (int)effect.DamageType;
                         break;
                     default:
                         inertReason = InertReason.Gap($"effect {effect.Type}");
                         return false;
                 }
+                items.Add(effect);
+                acting |= effect.Type != ImpactEffectType.IgnoreShield;
             }
 
-            if (siphons > 1 || siphons > 0 && (HasDamageEffect(ammunition) || repair > 0f))
+            if (items.Count > byte.MaxValue + 1)
             {
-                inertReason = InertReason.Gap("siphon with another damage effect");
+                inertReason = InertReason.Data("too many impact effects");
                 return false;
             }
-            if (devour && (damage.Count > 1 || siphons > 0 || repair > 0f || HasDamageEffect(ammunition)))
-            {
-                inertReason = InertReason.Gap("devour with another damage effect");
-                return false;
-            }
-            if (damage.Count == 0 && energyDrain == 0f && shieldDrain == 0f && slowDown == 0f && roll == 0f && ramp == 0f &&
-                restore == 0f && repair == 0f && energyRecharge == 0f && shieldRecharge == 0f && teleport == 0f &&
-                momentum == 0f && !captureDrones && !driveDronesCrazy && !devour && !hasGameplayTriggers)
+            if (!acting && !hasGameplayTriggers)
             {
                 inertReason = InertReason.Data("no damage effect");
                 return false;
             }
 
-            effects = new Effects(damage, push, radialPush, radialPushWithFalloff, energyDrain, shieldDrain, siphon, slowDown, roll,
-                ramp, rampTime, rampType, restore, lifetimeLoss,
-                new ImpactEffects(repair: repair, repairDamage: repairDamage, repairDamageType: repairType,
-                    energyRecharge: energyRecharge, shieldRecharge: shieldRecharge,
-                    enemyEnergyDrain: enemyEnergyDrain, enemyShieldDrain: enemyShieldDrain, ignoreShield: ignoreShield,
-                    teleport: teleport, captureDrones: captureDrones, driveDronesCrazy: driveDronesCrazy, devour: devour),
-                momentum, momentumFactor, momentumType);
+            effects = new Effects(items);
             inertReason = null;
             return true;
         }
 
         // One warning per ammunition and session, as legacy BulletFactory.
         private static readonly HashSet<int> ImpulseOverTimeWarnings = new HashSet<int>();
-
-        private static bool HasDamageEffect(Ammunition ammunition)
-        {
-            foreach (var effect in ammunition.Effects)
-                if (effect.Type == ImpactEffectType.Damage || effect.Type == ImpactEffectType.DamageWithFalloff ||
-                    effect.Type == ImpactEffectType.ProgressiveDamage && ammunition.ImpactType == BulletImpactType.DamageOverTime)
-                    return true;
-            return false;
-        }
-
-        private static void AddDamage(List<DamageAmount> damage, int damageType, float amount, bool falloff)
-        {
-            for (var i = 0; i < damage.Count; ++i)
-            {
-                if (damage[i].DamageType != damageType || damage[i].Falloff != falloff) continue;
-                damage[i] = new DamageAmount(damageType, damage[i].Amount + amount, falloff);
-                return;
-            }
-            damage.Add(new DamageAmount(damageType, amount, falloff));
-        }
 
         private static BulletImpact ToImpact(BulletImpactType impact)
         {

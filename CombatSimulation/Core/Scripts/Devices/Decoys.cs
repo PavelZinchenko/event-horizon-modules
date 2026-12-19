@@ -160,12 +160,10 @@ namespace CombatSimulation.Core
             // A gravity wave's push comes with its contact.
             var impulse = hit.Impulse;
             var spin = 0f;
-            if (bulletHit && !_world.Bullets[index].IsBeam)
+            if (bulletHit)
             {
-                ref readonly var projectile = ref _world.Bullets[index];
                 var origin = Physics.GetPosition(decoy.Body);
-                impulse = _battle.PushImpulse(projectile, origin, projectile.Definition.HasFalloff ? hit.Falloff : 1f) +
-                    hit.Momentum;
+                impulse = _battle.ContactImpulse(hit, _world.Bullets[index], origin);
                 spin = _battle.MomentumSpin(hit, origin);
             }
 

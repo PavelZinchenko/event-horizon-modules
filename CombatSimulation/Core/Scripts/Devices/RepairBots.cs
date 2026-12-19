@@ -152,22 +152,17 @@ namespace CombatSimulation.Core
                 : _world.Bullets[index].Definition.Impact == BulletImpact.OverTime);
             // A gravity wave's push comes with its contact.
             var impulse = hit.Impulse;
-            if (bulletHit && !_world.Bullets[index].IsBeam)
-            {
-                ref readonly var projectile = ref _world.Bullets[index];
-                // A bot takes the Impulse effect at its centre.
-                impulse = _battle.PushImpulse(projectile, _world.Physics.GetPosition(bot.Body),
-                    projectile.Definition.HasFalloff ? hit.Falloff : 1f) + hit.Momentum;
-            }
+            // A bot takes the Impulse effect at its centre.
+            if (bulletHit) impulse = _battle.ContactImpulse(hit, _world.Bullets[index], _world.Physics.GetPosition(bot.Body));
             if (_world.Setup.IsLocalOwner(bot.Owner))
             {
                 if (!_world.Setup.IsLocalOwner(owner) && !_battle.RecordBulletContact(hit.Attacker, bot.Id, perTick ? _world.Tick : -1)) return;
                 bot.Damage += hit.Damage;
-                if (bulletHit && !_world.Bullets[index].IsBeam)
+                if (bulletHit)
                 {
                     ref readonly var bullet = ref _world.Bullets[index];
                     _world.Physics.ApplyImpulseToCenter(bot.Body, impulse);
-                    if (!hit.AttackerPassThrough && !_world.Setup.IsLocalOwner(owner))
+                    if (!bullet.IsBeam && !hit.AttackerPassThrough && !_world.Setup.IsLocalOwner(owner))
                         _battle.ClaimBulletContact(bot.Id, bot.Owner, -1, bullet, HitImpactKind.Stop, 0f);
                 }
                 else if (hit.GravityWave != null) _world.Physics.ApplyImpulseToCenter(bot.Body, impulse);
