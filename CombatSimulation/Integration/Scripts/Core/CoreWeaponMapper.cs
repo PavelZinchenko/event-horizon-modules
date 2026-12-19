@@ -12,8 +12,8 @@ namespace Combat.Integration.Core
 {
     // Maps one weapon with new-format ammunition to a core cannon or beam. A weapon with any part the core cannot run
     // is inert as a whole; the reason names that part and its kind (InertReason). The mapper covers:
-    // - every impact effect in database order, on bullets and beams alike (ImpactPayload), except a restore of a
-    //   beam's lifetime; recoil;
+    // - every impact effect in database order, on bullets and beams alike (ImpactPayload); a beam ignores
+    //   RestoreLifetime with a warning; recoil;
     // - SpawnBullet and Detonate triggers, with child bullets mapped as cannon bullets. A child the core cannot run
     //   makes the weapon inert with the child's own reason;
     // - HitAllTargets and DamageOverTime impacts, falloff and radial push effects, bullets without a prefab (the legacy
@@ -63,7 +63,7 @@ namespace Combat.Integration.Core
             switch (stats.WeaponClass)
             {
                 case WeaponClass.Common when ammunition.Controller is BulletController_Beam:
-                    if (!TryCheckBeam(ammunition, hasGameplayTriggers, effects, range, out inertReason, shot: true))
+                    if (!TryCheckBeam(ammunition, hasGameplayTriggers, range, out inertReason, shot: true))
                         return null;
                     // Legacy BulletStats.GetBulletLifetime: a beam controller has no speed.
                     if (!(body.Lifetime > 0f))
@@ -102,7 +102,7 @@ namespace Combat.Integration.Core
                 case WeaponClass.RequiredCharging when !(cooldown > 0f):
                     return Inert(InertReason.Data("charging weapon without fire rate"), out inertReason);
                 case WeaponClass.RequiredCharging when ammunition.Controller is BulletController_Beam:
-                    if (!TryCheckBeam(ammunition, hasGameplayTriggers, effects, range, out inertReason))
+                    if (!TryCheckBeam(ammunition, hasGameplayTriggers, range, out inertReason))
                         return null;
                     if (!(body.Lifetime > 0f))
                         return Inert(InertReason.Data("shot beam without lifetime"), out inertReason);
@@ -128,7 +128,7 @@ namespace Combat.Integration.Core
                 case WeaponClass.Continuous:
                     if (ammunition.Controller.Type != BulletControllerType.Beam)
                         return Inert(InertReason.Gap($"continuous weapon with controller {ammunition.Controller.Type}"), out inertReason);
-                    if (!TryCheckBeam(ammunition, hasGameplayTriggers, effects, range, out inertReason))
+                    if (!TryCheckBeam(ammunition, hasGameplayTriggers, range, out inertReason))
                         return null;
 
                     return new BeamDefinition(barrelIndex, cooldown, energyCost * body.Lifetime, energyCost, range, 0f,
@@ -160,15 +160,12 @@ namespace Combat.Integration.Core
             return bullet;
         }
 
-        // Common shot beams also take Hit spawn triggers and one hit per target. Only the owner could tell when a beam
-        // that restores its lifetime expires, and the core beam has no such expiry.
-        private static bool TryCheckBeam(Ammunition ammunition, bool hasGameplayTriggers, in Effects effects, float range,
+        // Common shot beams also take Hit spawn triggers and one hit per target.
+        private static bool TryCheckBeam(Ammunition ammunition, bool hasGameplayTriggers, float range,
             out InertReason inertReason, bool shot = false)
         {
             if (hasGameplayTriggers && (!shot || !HasOnlyBeamHitSpawns(ammunition)))
                 inertReason = InertReason.Gap($"beam with trigger {FirstGameplayTrigger(ammunition)}");
-            else if (effects.Has(ImpactEffectType.RestoreLifetime))
-                inertReason = InertReason.Gap("beam with restore lifetime");
             else if (ammunition.ImpactType != BulletImpactType.DamageOverTime &&
                 (!shot || ammunition.ImpactType != BulletImpactType.HitAllTargets))
                 inertReason = InertReason.Gap($"beam with impact {ammunition.ImpactType}");
@@ -752,8 +749,8 @@ namespace Combat.Integration.Core
 
         // The effects the core runs, in database order. Legacy ProgressiveDamageAction acts over time only, so other
         // impacts drop it, as an entry without power. Legacy BulletFactory drops the Impulse effect over time with a
-        // warning (AddImpulseAction); the weapon keeps its other effects. At least one effect besides IgnoreShield,
-        // unless there is a gameplay trigger.
+        // warning (AddImpulseAction); the core also drops RestoreLifetime on a beam with a warning. The weapon keeps
+        // its other effects. At least one effect besides IgnoreShield, unless there is a gameplay trigger.
         private static bool TryGetEffects(Ammunition ammunition, bool hasGameplayTriggers, out Effects effects,
             out InertReason inertReason)
         {
@@ -772,13 +769,15 @@ namespace Combat.Integration.Core
                         break;
                     case ImpactEffectType.Impulse:
                         if (ammunition.ImpactType != BulletImpactType.DamageOverTime) break;
-                        if (ImpulseOverTimeWarnings.Add(ammunition.Id.Value))
-                            UnityEngine.Debug.LogWarning($"CoreWeaponMapper: ammunition {ammunition.Id.Value}: Impulse with " +
-                                "DamageOverTime is not supported, effect ignored");
+                        WarnIgnored(ammunition, effect.Type, "Impulse with DamageOverTime is not supported");
                         continue;
                     case ImpactEffectType.ProgressiveDamage:
                         if (ammunition.ImpactType != BulletImpactType.DamageOverTime || !(effect.Power > 0f)) continue;
                         break;
+                    // Only the owner could tell when a beam that restores its lifetime expires.
+                    case ImpactEffectType.RestoreLifetime when ammunition.Controller is BulletController_Beam:
+                        WarnIgnored(ammunition, effect.Type, "RestoreLifetime on a beam is not supported");
+                        continue;
                     // Legacy Lifetime.Restore gives back the full lifetime at power 0.
                     case ImpactEffectType.RestoreLifetime when !(effect.Power > 0f):
                         inertReason = InertReason.Data("restore lifetime without power");
@@ -829,8 +828,15 @@ namespace Combat.Integration.Core
             return true;
         }
 
-        // One warning per ammunition and session, as legacy BulletFactory.
-        private static readonly HashSet<int> ImpulseOverTimeWarnings = new HashSet<int>();
+        // One warning per ammunition, effect type and session, as legacy BulletFactory.
+        private static void WarnIgnored(Ammunition ammunition, ImpactEffectType type, string reason)
+        {
+            if (IgnoredEffectWarnings.Add((ammunition.Id.Value, type)))
+                UnityEngine.Debug.LogWarning($"CoreWeaponMapper: ammunition {ammunition.Id.Value}: {reason}, effect ignored");
+        }
+
+        private static readonly HashSet<(int, ImpactEffectType)> IgnoredEffectWarnings =
+            new HashSet<(int, ImpactEffectType)>();
 
         private static BulletImpact ToImpact(BulletImpactType impact)
         {

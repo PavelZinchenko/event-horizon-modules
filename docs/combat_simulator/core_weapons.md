@@ -105,9 +105,9 @@ Tests: `Core/Tests/ImpactPayloadTests.cs`; every other effect section tests its 
    the correction replay; a falloff interval replays at the predicting device's present falloff. `SessionCodec` stays
    at version 13 before the first release.
 7. **Mapper.** `CoreWeaponMapper` keeps database order and drops only what legacy drops: `ProgressiveDamage` on an
-   impact that is not over time, and the Impulse effect over time (with a warning). Inert: `beam with restore lifetime`
-   (only the owner could tell when such a beam expires), `restore lifetime without power`, an effect with a negative
-   power where legacy has no sign (`… with negative power`), and an unknown effect.
+   impact that is not over time, and the Impulse effect over time (with a warning). It also drops `RestoreLifetime` on
+   a beam, with a warning (only the owner could tell when such a beam expires). Inert: `restore lifetime without
+   power`, an effect with a negative power where legacy has no sign (`… with negative power`), and an unknown effect.
 
 ## Drains and siphon
 
@@ -187,10 +187,8 @@ Tests: `Core/Tests/ProgressiveDamageTests.cs` and `Runtime/Tests/SessionCodecTes
    Each entry has its own ramp.
 2. **Contact.** A beam's contact is the first body on the ray. `BulletEntity.RampTargetId` and `RampTick` hold it. A
    tick without an accepted contact, another first body or a new beam starts again at k = 0. Another hull part of the
-   same ship keeps the contact. A bullet over time keeps one contact per target (`BulletEntity.Ramps`). Legacy shares
-   one ramp among every target of the bullet, and each new contact restarts it. This difference waits for the owner's
-   approval; until then it is not in [behaviour changes](behaviour_changes.md). No built-in ammunition has a ramp on a
-   bullet.
+   same ship keeps the contact. A bullet over time keeps one contact per target (`BulletEntity.Ramps`), unlike legacy
+   ([behaviour changes](behaviour_changes.md)). No built-in ammunition has a ramp on a bullet.
 3. **Any target.** Stage 6 adds the ramp to the ray candidate's damage. A ship, a drone, a missile and a tail segment
    take it, as legacy adds it to the target's impact. The resolver walk counts it, so the ramp can stop a missile.
 4. **Network.** A remote ship target gets a `ProgressiveDamage` interval beside the damage interval: the full ramp per
@@ -227,10 +225,11 @@ Tests: `Core/Tests/RestoreLifetimeTests.cs`.
    `BulletDefinition.HasOwnerLifetime`, as an aura: it never expires by itself and leaves with the owner's removal
    record. A late spawn record of such a bullet, or of such a child, is never skipped as expired. No record is new.
 5. **Charge.** Legacy reads the raw power, so a charge scales neither `Restore` nor `LifetimeLoss`.
-6. **Mapper.** Several restore entries sum, as legacy takes each loss and each restore. Inert, mods only: `restore
-   lifetime without power` (legacy `Lifetime.Restore` gives back the full lifetime at power 0), `beam with restore
-   lifetime`, `aura with restore lifetime` (the aura's size follows its renewed lifetime). The core definitions reject
-   the last two.
+6. **Mapper.** Several restore entries sum, as legacy takes each loss and each restore. A beam drops the effect
+   with a warning, neither losing nor restoring lifetime ([behaviour changes](behaviour_changes.md)). Inert, mods
+   only: `restore lifetime without power` (legacy `Lifetime.Restore` gives back the full lifetime at power 0), `aura
+   with restore lifetime` (the aura's size follows its renewed lifetime). The core definitions reject a beam or an aura
+   with the effect.
 
 **Examples.** `Parasite`: magnetic homing missile, speed 15, hit points 25, lifetime 12 s; over time 15 corrosive and `SlowDown` 2.5 per second; `RestoreLifetime` 3, `Factor` 0.75. `ParasiteBig`: lifetime 16 s, `RestoreLifetime` 5, `Factor` 0.8.
 

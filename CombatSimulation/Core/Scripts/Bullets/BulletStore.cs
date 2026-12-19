@@ -412,8 +412,8 @@ namespace CombatSimulation.Core
 
         // The ramp ticks of a bullet's contact over time: the ticks since its first tick; 0 for a new contact
         // (legacy ProgressiveDamageAction restarts at IsNew). Stage 8 reads the previous tick's state; stage 9 after
-        // TouchRamp. Per target: legacy shares one ramp among every target of the bullet, and the owner has not yet
-        // approved this difference (docs/combat_simulator/core_weapons.md, "Progressive damage").
+        // TouchRamp. Per target: legacy shares one ramp among every target of the bullet
+        // (docs/combat_simulator/behaviour_changes.md).
         internal static long RampTicks(in BulletEntity bullet, EntityId target, long tick) =>
             bullet.Ramps != null && bullet.Ramps.TryGetValue(target, out var contact) && contact.Last >= tick - 1
                 ? tick - contact.Start : 0L;
