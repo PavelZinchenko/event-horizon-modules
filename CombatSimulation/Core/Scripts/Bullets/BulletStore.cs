@@ -38,6 +38,8 @@ namespace CombatSimulation.Core
         // The tick each trigger with a cooldown is ready again (legacy ActionWithCooldown); 0 is ready. The store keeps
         // the array with the slot, so it can be longer than Triggers.
         public long[] TriggerReadyTicks;
+        // Owner only: the Hit runs of each field trigger (PullFields). The store keeps the array with the slot.
+        public int[] FieldHits;
         // An AllTargets beam: the bodies this shot has hit. The store keeps the set with the slot.
         public HashSet<EntityId> BeamHitTargets;
         public IReadOnlyList<BulletTriggerDefinition> Triggers => IsBeam ? BeamDefinition.Triggers : Definition.Triggers;
@@ -195,18 +197,21 @@ namespace CombatSimulation.Core
             --AliveCount;
         }
 
-        // Clears the slot but keeps its trigger timers and hit set, so a reused slot allocates nothing.
+        // Clears the slot but keeps its trigger timers, field hits and hit set, so a reused slot allocates nothing.
         private static void Reset(ref BulletEntity bullet, int generation)
         {
             var readyTicks = bullet.TriggerReadyTicks;
+            var fieldHits = bullet.FieldHits;
             var hitTargets = bullet.BeamHitTargets;
             var ramps = bullet.Ramps;
             if (readyTicks != null) Array.Clear(readyTicks, 0, readyTicks.Length);
+            if (fieldHits != null) Array.Clear(fieldHits, 0, fieldHits.Length);
             hitTargets?.Clear();
             ramps?.Clear();
             bullet = default;
             bullet.Generation = generation;
             bullet.TriggerReadyTicks = readyTicks;
+            bullet.FieldHits = fieldHits;
             bullet.BeamHitTargets = hitTargets;
             bullet.Ramps = ramps;
         }

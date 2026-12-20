@@ -140,6 +140,13 @@ namespace CombatSimulation.Core
             {
                 var trigger = triggers[t];
                 if ((trigger.Conditions & condition) == 0) continue;
+                // A field acts on every peer: PullFields counts its Created and Cooldown runs from the ticks. The Hit
+                // runs are owner state (legacy OnCollide has no cooldown).
+                if (trigger.IsField)
+                {
+                    if (condition == BulletTriggerConditions.Hit) AddFieldHit(index, t, triggers.Count);
+                    continue;
+                }
                 if (trigger.CooldownTicks > 0)
                 {
                     ref var bullet = ref _world.Bullets[index];
@@ -152,6 +159,18 @@ namespace CombatSimulation.Core
                 else SpawnChildren(index, t, trigger, spawnTick);
             }
             return detonate;
+        }
+
+        private void AddFieldHit(int index, int triggerIndex, int triggerCount)
+        {
+            ref var bullet = ref _world.Bullets[index];
+            if (bullet.FieldHits == null || bullet.FieldHits.Length < triggerCount)
+            {
+                var hits = new int[triggerCount];
+                bullet.FieldHits?.CopyTo(hits, 0);
+                bullet.FieldHits = hits;
+            }
+            ++bullet.FieldHits[triggerIndex];
         }
 
         // Legacy SpawnBulletsAction and BulletFactory.ConfigureBody: each child turns from the parent's heading by its
@@ -179,7 +198,8 @@ namespace CombatSimulation.Core
 
                 var id = SpawnIdentity.CreateChild(parent.Id, spawnTick, (uint)triggerIndex, 0, sequence);
                 var draw = DrawChild(id, spawnTick, trigger);
-                var slot = pattern[i];
+                var slot = pattern.Expressions == null ? pattern[i]
+                    : pattern.Evaluate(i, CounterRandom.Create(Setup.MatchSeed, id, spawnTick, RandomPurpose.ChildSpawnExpression));
                 var angle = parentAngle + slot.Rotation + slot.RotationSpan * draw.Rotation;
                 var rotation = Rot.FromAngle(angle);
                 var offset = new Vec2(slot.Offset.X + slot.OffsetSpan.X * draw.OffsetX,
@@ -301,7 +321,7 @@ namespace CombatSimulation.Core
 
             var triggers = parent.Bullet.Triggers;
             if (parent.Bullet.Owner != operation.Owner || operation.DeviceIndex >= triggers.Count ||
-                triggers[operation.DeviceIndex].IsDetonate || _world.Entities.TryGet(operation.EntityId, out _)) return false;
+                !triggers[operation.DeviceIndex].IsSpawn || _world.Entities.TryGet(operation.EntityId, out _)) return false;
 
             var trigger = triggers[operation.DeviceIndex];
             var draw = DrawChild(operation.EntityId, operation.Tick, trigger);
@@ -406,6 +426,7 @@ namespace CombatSimulation.Core
                 Bullet = bullet;
                 // The store reuses these with the slot.
                 Bullet.TriggerReadyTicks = null;
+                Bullet.FieldHits = null;
                 Bullet.BeamHitTargets = null;
                 Bullet.Ramps = null;
                 Velocity = velocity;

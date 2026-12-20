@@ -4,6 +4,7 @@ using System.Linq;
 using CombatSimulation.Modes;
 using CombatSimulation.Physics;
 using NUnit.Framework;
+using Utilites;
 
 namespace CombatSimulation.Core.Tests
 {
@@ -276,6 +277,54 @@ namespace CombatSimulation.Core.Tests
             Assert.Greater(first.Select(b => b.ExpiryTick).Distinct().Count(), 1);
             CollectionAssert.AreEqual(first.Select(b => b.LinearVelocity.X), second.Select(b => b.LinearVelocity.X));
             CollectionAssert.AreEqual(first.Select(b => b.ExpiryTick), second.Select(b => b.ExpiryTick));
+        }
+
+        // Expressions the mapper cannot sample run for each child, with draws from the child's identity. A value that
+        // is not finite counts as 0.
+        private sealed class TurnByDraw : ISpawnExpressions
+        {
+            public readonly List<int> Indices = new List<int>();
+
+            public SpawnSlot Evaluate(int index, RandomState random)
+            {
+                Indices.Add(index);
+                var turn = random.NextFloat() + random.NextFloat();
+                return new SpawnSlot(index == 3 ? float.NaN : turn, 5f, new Vec2(index == 3 ? float.PositiveInfinity : 0f, 0f),
+                    new Vec2(5f, 5f));
+            }
+        }
+
+        [Test]
+        public void AnExpressionPatternRunsForEachChildWithItsOwnDraws()
+        {
+            float[] Run(TurnByDraw expressions)
+            {
+                var bolt = Bolt(Spawn(BulletTriggerConditions.Expired, pattern: new BulletSpawnPattern(4, expressions)));
+                var driver = Fire(bolt);
+                var events = driver.StepCollecting(27);
+                var parent = Spawns(events).First();
+                var children = ChildrenOf(events, parent.EntityId);
+                Assert.AreEqual(4, children.Count);
+                var spawn = CannonTests.BulletRemovals(events).Single(e => e.EntityId == parent.EntityId).Tick + 1;
+                var angles = new float[4];
+                for (var i = 0; i < 4; ++i)
+                {
+                    var random = CounterRandom.Create(driver.Battle.Setup.MatchSeed, children[i].EntityId, spawn,
+                        RandomPurpose.ChildSpawnExpression);
+                    var expected = i == 3 ? 0f : random.NextFloat() + random.NextFloat();
+                    angles[i] = State(driver, children[i].EntityId).Angle;
+                    Assert.AreEqual(expected, angles[i], Tolerance);
+                }
+                return angles;
+            }
+
+            var first = new TurnByDraw();
+            var angles = Run(first);
+            CollectionAssert.AreEqual(new[] { 0, 1, 2, 3 }, first.Indices);
+            Assert.AreEqual(3, angles.Take(3).Distinct().Count());
+            CollectionAssert.AreEqual(angles, Run(new TurnByDraw()));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new BulletSpawnPattern(0, new TurnByDraw()));
+            Assert.Throws<ArgumentNullException>(() => new BulletSpawnPattern(1, null));
         }
 
         [Test]

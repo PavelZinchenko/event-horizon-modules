@@ -1,0 +1,27 @@
+{
+    "name": "CombatSimulation.Integration.Tests",
+    "rootNamespace": "Combat.Integration.Tests",
+    "references": [
+        "CombatSimulation.Integration",
+        "CombatSimulation.Core",
+        "CombatSimulation.Modes",
+        "CombatSimulation.Physics",
+        "CommonComponents",
+        "Database",
+        "Database.Unity",
+        "ShipConstructor"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": []
+}

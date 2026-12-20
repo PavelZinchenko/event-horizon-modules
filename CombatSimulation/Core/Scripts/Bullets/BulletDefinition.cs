@@ -180,6 +180,7 @@ namespace CombatSimulation.Core
             var triggerList = Array.Empty<BulletTriggerDefinition>();
             var conditions = BulletTriggerConditions.None;
             var spawns = false;
+            var fields = false;
             if (triggers != null && triggers.Count > 0)
             {
                 triggerList = new BulletTriggerDefinition[triggers.Count];
@@ -187,7 +188,8 @@ namespace CombatSimulation.Core
                 {
                     triggerList[i] = triggers[i] ?? throw new ArgumentNullException(nameof(triggers));
                     conditions |= triggerList[i].Conditions;
-                    spawns |= !triggerList[i].IsDetonate;
+                    spawns |= triggerList[i].IsSpawn;
+                    fields |= triggerList[i].IsField;
                 }
             }
 
@@ -231,6 +233,7 @@ namespace CombatSimulation.Core
             Triggers = triggerList;
             TriggerConditions = conditions;
             HasSpawnTriggers = spawns;
+            HasFieldTriggers = fields;
             DetonateWhenDestroyed = detonateWhenDestroyed;
             CanBeDisarmed = canBeDisarmed;
             StickyLifetime = stickyLifetime;
@@ -457,7 +460,7 @@ namespace CombatSimulation.Core
             for (var i = 0; i < result.Length; ++i)
             {
                 var trigger = triggers[i];
-                result[i] = trigger.IsDetonate ? trigger
+                result[i] = !trigger.IsSpawn ? trigger
                     : BulletTriggerDefinition.Spawn(trigger.Conditions, trigger.Bullet.Charged(charge, scaled), trigger.Pattern,
                         trigger.RandomFactor, trigger.Cooldown);
             }
@@ -466,10 +469,12 @@ namespace CombatSimulation.Core
 
         // Black hole (docs/combat_simulator/core_weapons.md, "Black hole pull"): a field of PullRadius around the
         // bullet centre gives each target an acceleration toward the centre of PullAcceleration x (1 - d / PullRadius),
-        // d the distance between the centres (PullFields). It does not depend on mass. A charge leaves both.
+        // d the distance between the centres (PullFields). It does not depend on mass. A charge leaves both. Field
+        // triggers add more fields of the same kind.
         public float PullRadius { get; }
         public float PullAcceleration { get; }
-        public bool HasPull => PullRadius > 0f && PullAcceleration > 0f;
+        public bool HasPull => PullRadius > 0f && PullAcceleration > 0f || HasFieldTriggers;
+        public bool HasFieldTriggers { get; }
 
         // Legacy Body.Lifetime: 0 when the lifetime is range / speed.
         private float BodyLifetime { get; }

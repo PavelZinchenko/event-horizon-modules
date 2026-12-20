@@ -5,11 +5,14 @@ using CombatSimulation.Physics;
 namespace CombatSimulation.Core
 {
     // Black hole pull (docs/combat_simulator/core_weapons.md, "Black hole pull"), at the start of stage 4: each bullet
-    // with a pull field finds the units its contact filter accepts within PullRadius, as the gravity wave query does,
-    // and changes their velocity by PullAcceleration x (1 - d / PullRadius) x dt toward its centre. Ships, drones,
-    // decoys, asteroids and free bullets; not beams, beam bolts, zones, attached bullets, tail segments, repair bots or
-    // satellites. A pulled bullet that does not home turns toward its new velocity. No network records: each peer pulls
-    // every unit it simulates.
+    // or beam with a pull field finds the units its contact filter accepts within the field radius, as the gravity
+    // wave query does, and changes their velocity by acceleration x (1 - d / radius) x dt toward its centre. A beam's
+    // field sits at its ray end. Ships, drones, decoys, asteroids and free bullets; not beams, beam bolts, zones,
+    // attached bullets, tail segments, repair bots or satellites. A pulled bullet that does not home turns toward its
+    // new velocity. No network records: each peer pulls every unit it simulates.
+    //
+    // A bullet has its definition's field and its field triggers. A trigger counts once for Created, once per Cooldown
+    // run and once per Hit run (owner only); n fields of one trigger pull as one field with n times the acceleration.
     internal sealed class PullFields
     {
         // Unity's Vector2.normalized returns zero below this length.
@@ -24,7 +27,8 @@ namespace CombatSimulation.Core
             {
                 if (!bullets.IsAlive(i)) continue;
                 ref readonly var bullet = ref bullets[i];
-                if (!bullet.IsBeam && bullet.Definition.HasPull && bullet.PendingRemoval == RemovalReason.None)
+                if (bullet.PendingRemoval == RemovalReason.None &&
+                    (bullet.IsBeam ? bullet.BeamDefinition.HasFieldTriggers : bullet.Definition.HasPull))
                     _fields.Add(i);
             }
             if (_fields.Count == 0) return;
@@ -33,7 +37,19 @@ namespace CombatSimulation.Core
 
             _turned.Clear();
             for (var f = 0; f < _fields.Count; ++f)
-                Pull(battle, _fields[f]);
+            {
+                var index = _fields[f];
+                ref readonly var field = ref bullets[index];
+                if (!field.IsBeam && field.Definition.PullRadius > 0f && field.Definition.PullAcceleration > 0f)
+                    Pull(battle, index, field.Definition.PullRadius, field.Definition.PullAcceleration);
+                var triggers = field.Triggers;
+                for (var t = 0; t < triggers.Count; ++t)
+                {
+                    var count = Count(bullets[index], triggers[t], t, battle.Tick);
+                    if (count > 0 && triggers[t].FieldAcceleration > 0f)
+                        Pull(battle, index, triggers[t].FieldRadius, count * triggers[t].FieldAcceleration);
+                }
+            }
 
             // A turn moves a bullet pose, which rebuilds the query grid, so the turns follow every query.
             var world = battle.World;
@@ -46,15 +62,26 @@ namespace CombatSimulation.Core
             }
         }
 
-        private void Pull(Battle battle, int index)
+        // The fields of one trigger at stage 4 of this tick.
+        internal static int Count(in BulletEntity bullet, BulletTriggerDefinition trigger, int triggerIndex, long tick)
+        {
+            if (!trigger.IsField) return 0;
+            var count = 0L;
+            if ((trigger.Conditions & BulletTriggerConditions.Created) != 0) ++count;
+            if ((trigger.Conditions & BulletTriggerConditions.Cooldown) != 0) count += trigger.CooldownRuns(bullet.SpawnTick, tick);
+            if ((trigger.Conditions & BulletTriggerConditions.Hit) != 0 && bullet.FieldHits != null &&
+                triggerIndex < bullet.FieldHits.Length) count += bullet.FieldHits[triggerIndex];
+            return (int)Math.Min(count, int.MaxValue);
+        }
+
+        private void Pull(Battle battle, int index, float radius, float acceleration)
         {
             var world = battle.World;
             var bullets = battle.Bullets;
             ref readonly var field = ref bullets[index];
-            var definition = field.Definition;
-            var center = world.GetBulletPosition(field.Body);
-            var radius = definition.PullRadius;
-            var filter = world.GetBulletFilter(field.Body);
+            var friendlyFire = field.IsBeam ? field.BeamDefinition.FriendlyFire : field.Definition.FriendlyFire;
+            var center = field.IsBeam ? field.BeamEndPoint : world.GetBulletPosition(field.Body);
+            var filter = field.IsBeam ? CollisionFilters.Energy(field.Allegiance, friendlyFire) : world.GetBulletFilter(field.Body);
             var source = field.SourceShipId;
             int count;
             while (true)
@@ -75,10 +102,10 @@ namespace CombatSimulation.Core
                     // The contact rules of BulletStore.CollectHits: friendly fire spares the bullets of the own ship.
                     if (bullet.IsBeam || bullet.Definition.IsBeamBolt || bullet.Definition.IsZone ||
                         bullet.PendingRemoval != RemovalReason.None || !world.GetBulletParent(bullet.Body).IsNull ||
-                        definition.FriendlyFire && !source.IsNull && bullet.SourceShipId == source) continue;
+                        friendlyFire && !source.IsNull && bullet.SourceShipId == source) continue;
                     var velocity = world.GetBulletVelocity(bullet.Body);
-                    if (Change(world.Torus, world.GetBulletPosition(bullet.Body), center, radius,
-                            definition.PullAcceleration, ref velocity))
+                    if (Change(world.Torus, world.GetBulletPosition(bullet.Body), center, radius, acceleration,
+                            ref velocity))
                     {
                         world.SetBulletVelocity(bullet.Body, velocity);
                         if (!bullet.Definition.IsHoming && !_turned.Contains(targetIndex)) _turned.Add(targetIndex);
@@ -93,7 +120,7 @@ namespace CombatSimulation.Core
                 {
                     case EntityKind.Ship:
                         var ship = battle.FindShip(shape.OwnerId);
-                        if (ship == null || definition.FriendlyFire && CollisionFilters.IsSource(source, ship)) continue;
+                        if (ship == null || friendlyFire && CollisionFilters.IsSource(source, ship)) continue;
                         body = ship.Body;
                         break;
                     case EntityKind.Asteroid:
@@ -106,7 +133,7 @@ namespace CombatSimulation.Core
                 }
 
                 var linear = world.GetLinearVelocity(body);
-                if (Change(world.Torus, world.GetPosition(body), center, radius, definition.PullAcceleration, ref linear))
+                if (Change(world.Torus, world.GetPosition(body), center, radius, acceleration, ref linear))
                     world.SetLinearVelocity(body, linear);
             }
         }

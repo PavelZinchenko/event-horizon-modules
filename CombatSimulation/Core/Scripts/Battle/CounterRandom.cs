@@ -34,6 +34,10 @@ namespace CombatSimulation.Core
         // A Parametric bullet: the seed of its RANDOM_ONCE values (tick 0), and the RANDOM draws of one tick's path.
         ParametricOnce = 11,
         ParametricRandom = 12,
+
+        // A child bullet whose spawn trigger evaluates its expressions (ISpawnExpressions): the RANDOM draws, in call
+        // order.
+        ChildSpawnExpression = 13,
     }
 
     // Counter-based random: a draw is a function of match seed, entity, tick and purpose.

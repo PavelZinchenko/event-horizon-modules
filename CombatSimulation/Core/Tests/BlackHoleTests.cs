@@ -194,6 +194,79 @@ namespace CombatSimulation.Core.Tests
             AreNear(new Vec2(-Change(10f), 0f), Velocity(driver, 101));
         }
 
+        // Field triggers (legacy GravityField on any condition): a Created field pulls as the definition's field.
+        [Test]
+        public void ACreatedFieldTriggerPullsAsTheDefinitionsField()
+        {
+            var driver = Duel(enemyAt: new Vec2(60f, 50f));
+            AddBullet(driver, 20001, Center, 0, new BulletDefinition(2f, 0f, 0f, 0f, lifetime: 10f,
+                impact: BulletImpact.AllTargets, triggers: new[]
+                {
+                    BulletTriggerDefinition.Field(BulletTriggerConditions.Created, 30f, 60f),
+                    BulletTriggerDefinition.Field(BulletTriggerConditions.Created, 30f, 40f),
+                }));
+            Pull(driver);
+
+            AreNear(new Vec2(-Change(10f), 0f), Velocity(driver, 101));
+        }
+
+        // A Cooldown field adds one field at stage 12 of the spawn tick, then one every period; each acts from the next
+        // tick. Without a cooldown it adds one every tick.
+        [TestCase(0.1f, 5, 0, 0)]
+        [TestCase(0.1f, 6, 1, 0)]
+        [TestCase(0.1f, 10, 1, 0)]
+        [TestCase(0.1f, 11, 2, 0)]
+        [TestCase(0f, 8, 3, 0)]
+        [TestCase(0.1f, 11, 5, 3)]
+        public void ACooldownFieldCountsItsRuns(float cooldown, long tick, int count, int hits)
+        {
+            var trigger = BulletTriggerDefinition.Field(BulletTriggerConditions.Cooldown | BulletTriggerConditions.Hit,
+                30f, 1f, cooldown);
+            var bullet = new BulletEntity { SpawnTick = 5, FieldHits = hits > 0 ? new[] { hits } : null };
+            Assert.AreEqual(count, PullFields.Count(bullet, trigger, 0, tick));
+        }
+
+        // Each Hit run adds one field on the owner; the field does not stop the bullet.
+        [Test]
+        public void AHitFieldAddsAFieldPerHit()
+        {
+            var driver = Duel(enemyAt: new Vec2(53f, 50f));
+            var hole = AddBullet(driver, 20001, Center, 0, new BulletDefinition(2f, 0f, 0f, 1f, lifetime: 10f,
+                impact: BulletImpact.AllTargets, triggers: new[]
+                {
+                    BulletTriggerDefinition.Field(BulletTriggerConditions.Hit, 30f, 100f),
+                }));
+            Assert.AreEqual(0, PullFields.Count(Bullet(driver, hole), Bullet(driver, hole).Triggers[0], 0, driver.Tick));
+            driver.Step();
+
+            Assert.IsTrue(IsAlive(driver, hole));
+            Assert.AreEqual(1, PullFields.Count(Bullet(driver, hole), Bullet(driver, hole).Triggers[0], 0, driver.Tick));
+            var world = driver.Battle.World;
+            world.SetLinearVelocity(driver.Ship(101).Body, Vec2.Zero);
+            var distance = world.Torus.Delta(world.GetPosition(driver.Ship(101).Body), Center).Length;
+            Pull(driver);
+            Assert.AreEqual(-Change(distance), Velocity(driver, 101).X, Tolerance);
+        }
+
+        [Test]
+        public void AFieldTriggerValidatesItsValues()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                BulletTriggerDefinition.Field(BulletTriggerConditions.Expired, 1f, 1f));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                BulletTriggerDefinition.Field(BulletTriggerConditions.Created, 0f, 1f));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                BulletTriggerDefinition.Field(BulletTriggerConditions.Created, 1f, float.NaN));
+            var field = BulletTriggerDefinition.Field(BulletTriggerConditions.Created, 1f, 1f);
+            Assert.IsTrue(field.IsField);
+            Assert.IsFalse(field.IsDetonate);
+            Assert.IsFalse(field.IsSpawn);
+            var bullet = new BulletDefinition(1f, 0f, 0f, 0f, lifetime: 1f, triggers: new[] { field });
+            Assert.IsTrue(bullet.HasPull);
+            Assert.IsFalse(bullet.HasSpawnTriggers);
+            Assert.AreSame(field, bullet.WithCharge(0.5f).Triggers[0]);
+        }
+
         // The built-in black hole's contact (ammunition 146): Devour 50 and Teleport 100, once per new contact.
         private static BulletDefinition Devourer(float radius = 2f) => new BulletDefinition(radius, 0f, 0f, 50f,
             lifetime: 10f, impact: BulletImpact.AllTargets, effects: new ImpactEffects(teleport: 100f, devour: true));

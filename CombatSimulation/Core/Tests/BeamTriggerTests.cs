@@ -120,6 +120,22 @@ namespace CombatSimulation.Core.Tests
             CollectionAssert.AreEqual(detonateWhenDestroyed ? new[] { Child, Other } : new[] { Child }, children);
         }
 
+        // A beam's field sits at its ray end, so it pulls the target the ray touches toward the shooter.
+        [Test]
+        public void ABeamsFieldPullsAtTheRayEnd()
+        {
+            float TargetVelocity(params BulletTriggerDefinition[] triggers)
+            {
+                var driver = Duel(Beam(true, triggers));
+                driver.StepCollecting(6);
+                Assert.Greater(Ray(driver).BeamEndPoint.X, 55f);
+                return driver.Battle.World.GetLinearVelocity(driver.Ship(101).Body).X;
+            }
+
+            var field = TargetVelocity(BulletTriggerDefinition.Field(BulletTriggerConditions.Created, 20f, 100f));
+            Assert.Less(field, TargetVelocity() - 0.1f);
+        }
+
         [Test]
         public void AChargedBeamsChildrenTakeItsCharge()
         {

@@ -25,7 +25,8 @@ namespace Combat.Integration.Core
     // - RequiredCharging weapons, as a charging cannon or a charged beam; the cooldown of the fire rate is the time of
     //   a full charge;
     // - a Continuous weapon with the AuraEmitter controller, as a continuous cannon;
-    // - the black hole's GravityField trigger (docs/combat_simulator/core_weapons.md, "Black hole pull").
+    // - GravityField triggers on every condition, on bullets and beams (docs/combat_simulator/core_weapons.md, "Black
+    //   hole pull").
     public static class CoreWeaponMapper
     {
         // A child bullet the mapper made, with its modifiers (the trigger colour among them): the ship mapper records its
@@ -166,14 +167,11 @@ namespace Combat.Integration.Core
             return bullet;
         }
 
-        // Common shot beams also take one hit per target. Every beam takes spawn and detonate triggers; the pull field
-        // stays with bullets.
+        // Common shot beams also take one hit per target. Every beam takes spawn, detonate and field triggers.
         private static bool TryCheckBeam(Ammunition ammunition, float range, out InertReason inertReason,
             bool shot = false)
         {
-            if (HasGravityField(ammunition))
-                inertReason = InertReason.Gap("beam with trigger GravityField");
-            else if (ammunition.ImpactType != BulletImpactType.DamageOverTime &&
+            if (ammunition.ImpactType != BulletImpactType.DamageOverTime &&
                 (!shot || ammunition.ImpactType != BulletImpactType.HitAllTargets))
                 inertReason = InertReason.Gap($"beam with impact {ammunition.ImpactType}");
             else if (!(range > 0f))
@@ -355,7 +353,6 @@ namespace Combat.Integration.Core
             var triggers = MapTriggers(ammunition, modifier, level, context, out inertReason);
             if (triggers == null)
                 return null;
-            GetPull(ammunition, modifier, out var pullRadius, out var pullAcceleration);
 
             var bullet = new BulletDefinition(
                 radius,
@@ -385,27 +382,10 @@ namespace Combat.Integration.Core
                 friendlyFire: FriendlyFire(body, modifier),
                 circleCenter: shape == BulletShape.CircularSaw ? new Vec2(0.4f * scale, 0f) : Vec2.Zero, wave: wave, harpoon: harpoon,
                 addSizeToAimRange: body.AiBulletBehavior != AiBulletBehavior.Beam && body.AiBulletBehavior != AiBulletBehavior.AreaOfEffect,
-                pullRadius: pullRadius, pullAcceleration: pullAcceleration,
                 path: parametric, payload: effects.ToPayload(modifier));
 
             inertReason = null;
             return bullet;
-        }
-
-        // Black hole rule 3: the radius is Size x AoeRadiusMultiplier, as legacy; the acceleration is PowerMultiplier
-        // without the multiplier (legacy quirk dropped). TryCheckTriggers allows one field, on Created.
-        private static void GetPull(Ammunition ammunition, WeaponStatModifier modifier, out float radius,
-            out float acceleration)
-        {
-            radius = 0f;
-            acceleration = 0f;
-            foreach (var trigger in ammunition.Triggers)
-            {
-                if (!(trigger is BulletTrigger_GravityField field) || field.Condition != BulletTriggerCondition.Created)
-                    continue;
-                radius = field.Size * modifier.AoeRadiusMultiplier.Value;
-                acceleration = field.PowerMultiplier;
-            }
         }
 
         // Legacy BulletFactory.BulletTriggerBuilder.Build: triggers in order, then the OutOfAmmo triggers with the
@@ -451,6 +431,9 @@ namespace Combat.Integration.Core
                         if ((condition & (BulletTriggerConditions.Hit | BulletTriggerConditions.Expired)) != 0)
                             result.Add(BulletTriggerDefinition.Detonate(condition));
                         break;
+                    case BulletTrigger_GravityField field:
+                        AddField(result, field, condition, modifier);
+                        break;
                 }
             }
 
@@ -466,6 +449,13 @@ namespace Combat.Integration.Core
                             result.Add(BulletTriggerDefinition.Detonate(outOfAmmo));
                         continue;
                     }
+                    // Legacy Create(BulletTrigger_GravityField) takes the trigger's own condition: OutOfAmmo maps to
+                    // none, which is Created.
+                    if (trigger is BulletTrigger_GravityField field)
+                    {
+                        AddField(result, field, BulletTriggerConditions.Created, modifier);
+                        continue;
+                    }
                     if (!(trigger is BulletTrigger_SpawnBullet spawn) || spawn.Ammunition == null)
                         continue;
                     // Legacy builds it without a nesting check.
@@ -479,6 +469,21 @@ namespace Combat.Integration.Core
 
             inertReason = null;
             return result;
+        }
+
+        // Legacy CreateGravitationAction (black hole rule 3): the radius is Size x AoeRadiusMultiplier, as legacy; the
+        // acceleration is PowerMultiplier without the multiplier (legacy quirk dropped). Legacy wraps it in its cooldown
+        // on OnCooldown only. A field on a removal condition dies with its bullet, so it is dropped.
+        private static void AddField(List<BulletTriggerDefinition> result, BulletTrigger_GravityField field,
+            BulletTriggerConditions condition, WeaponStatModifier modifier)
+        {
+            condition &= BulletTriggerDefinition.FieldConditions;
+            var radius = field.Size * modifier.AoeRadiusMultiplier.Value;
+            if (condition == BulletTriggerConditions.None || !(radius > 0f) || float.IsInfinity(radius) ||
+                !(field.PowerMultiplier > 0f) || float.IsInfinity(field.PowerMultiplier))
+                return;
+            var cooldown = condition == BulletTriggerConditions.Cooldown ? Math.Max(field.Cooldown, 0f) : 0f;
+            result.Add(BulletTriggerDefinition.Field(condition, radius, field.PowerMultiplier, cooldown));
         }
 
         // Legacy BulletTriggerBuilder.CreateFactory: the child's modifiers, colour and random factor.
@@ -505,8 +510,7 @@ namespace Combat.Integration.Core
                 stats.RangeMultiplier *= trigger.Size;
             }
 
-            if (!TrySample(trigger, out var pattern, out inertReason))
-                return null;
+            var pattern = Sample(trigger);
 
             // Legacy builds children lazily, per spawned bullet; the mapper builds each child once.
             var key = (ammunition, level + 1, stats);
@@ -531,9 +535,9 @@ namespace Combat.Integration.Core
 
         // Legacy SpawnBulletsAction: Quantity children (at least one); child i turns by Rotation(i) degrees and starts at
         // (OffsetX(i), OffsetY(i)). A RANDOM call becomes a span: the expression is sampled with the call returning its
-        // minimum, its maximum and the midpoint. More than one call, RANDOM_INT, or a result that is not linear in the
-        // draw cannot be expressed.
-        private static bool TrySample(BulletTrigger_SpawnBullet trigger, out BulletSpawnPattern pattern, out InertReason inertReason)
+        // minimum, its maximum and the midpoint. With more than one call, RANDOM_INT, or a result that is not linear in
+        // the draw, the core runs the expressions for each child (CoreSpawnExpressions).
+        private static BulletSpawnPattern Sample(BulletTrigger_SpawnBullet trigger)
         {
             var count = Math.Max(trigger.Quantity, 1);
             var slots = new SpawnSlot[count];
@@ -543,18 +547,12 @@ namespace Combat.Integration.Core
                 if (!TrySample(() => trigger.Rotation(index), out var rotation, out var rotationSpan) ||
                     !TrySample(() => trigger.OffsetX(index), out var x, out var xSpan) ||
                     !TrySample(() => trigger.OffsetY(index), out var y, out var ySpan))
-                {
-                    pattern = null;
-                    inertReason = InertReason.Gap("spawn expression with RANDOM");
-                    return false;
-                }
+                    return new BulletSpawnPattern(count, new CoreSpawnExpressions(trigger));
                 slots[i] = new SpawnSlot(rotation * DegreesToRadians, rotationSpan * DegreesToRadians, new Vec2(x, y),
                     new Vec2(xSpan, ySpan));
             }
 
-            pattern = new BulletSpawnPattern(slots);
-            inertReason = null;
-            return true;
+            return new BulletSpawnPattern(slots);
         }
 
         private static bool TrySample(Func<float> expression, out float value, out float span)
@@ -587,12 +585,10 @@ namespace Combat.Integration.Core
             }
         }
 
-        // Sound and static visual triggers are ignored. SpawnBullet and Detonate run in the core. GravityField is the pull field: one, on Created only, as the built-in black hole; legacy
-        // creates the field on other conditions too.
+        // Sound and static visual triggers are ignored. SpawnBullet, Detonate and GravityField run in the core.
         private static bool TryCheckTriggers(Ammunition ammunition, out bool hasGameplayTriggers, out InertReason inertReason)
         {
             hasGameplayTriggers = false;
-            var fields = 0;
             foreach (var trigger in ammunition.Triggers)
             {
                 switch (trigger.EffectType)
@@ -603,16 +599,7 @@ namespace Combat.Integration.Core
                         continue;
                     case BulletEffectType.SpawnBullet:
                     case BulletEffectType.Detonate:
-                        hasGameplayTriggers = true;
-                        continue;
                     case BulletEffectType.GravityField:
-                        if (trigger.Condition == BulletTriggerCondition.Undefined)
-                            continue;
-                        if (trigger.Condition != BulletTriggerCondition.Created || ++fields > 1)
-                        {
-                            inertReason = InertReason.Gap(fields > 1 ? "several gravity fields" : $"GravityField on {trigger.Condition}");
-                            return false;
-                        }
                         hasGameplayTriggers = true;
                         continue;
                     default:
@@ -623,14 +610,6 @@ namespace Combat.Integration.Core
 
             inertReason = null;
             return true;
-        }
-
-        private static bool HasGravityField(Ammunition ammunition)
-        {
-            foreach (var trigger in ammunition.Triggers)
-                if (trigger is BulletTrigger_GravityField && trigger.Condition != BulletTriggerCondition.Undefined)
-                    return true;
-            return false;
         }
 
         // The ammunition's effects in database order with their raw powers; ToPayload applies a modifier. Legacy

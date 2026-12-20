@@ -42,22 +42,6 @@ namespace Combat.Integration.Core
         }
 
         private readonly BulletController_Parametric _controller;
-        private readonly Draws _draws = new Draws();
-
-        // The core's draws in call order, with the ranges of RandomStateSource.
-        private sealed class Draws : IRandomSource
-        {
-            public RandomState State;
-
-            public float Range(float minInclusive, float maxInclusive) =>
-                minInclusive + (maxInclusive - minInclusive) * State.NextFloat();
-
-            public int Range(int minInclusive, int maxExclusive)
-            {
-                if (minInclusive == maxExclusive) return minInclusive;
-                if (minInclusive < maxExclusive) return minInclusive + (int)(State.NextUint() % (uint)(maxExclusive - minInclusive));
-                return minInclusive - (int)(State.NextUint() % (uint)(minInclusive - maxExclusive));
-            }
-        }
+        private readonly CoreExpressionDraws _draws = new CoreExpressionDraws();
     }
 }

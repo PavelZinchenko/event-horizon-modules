@@ -57,6 +57,7 @@ namespace CombatSimulation.Core
                 {
                     copied.Add(trigger ?? throw new ArgumentNullException(nameof(triggers)));
                     conditions |= trigger.Conditions;
+                    HasFieldTriggers |= trigger.IsField;
                 }
             Triggers = copied.AsReadOnly();
             TriggerConditions = conditions;
@@ -158,6 +159,8 @@ namespace CombatSimulation.Core
         // "Triggers").
         public IReadOnlyList<BulletTriggerDefinition> Triggers { get; }
         public BulletTriggerConditions TriggerConditions { get; }
+        // Pull fields at the ray end (PullFields).
+        public bool HasFieldTriggers { get; }
 
         // Legacy Body.DetonateWhenDestroyed: a beam that a Detonate trigger on Hit stops runs its Detonated triggers.
         public bool DetonateWhenDestroyed { get; }
