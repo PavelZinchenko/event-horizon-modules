@@ -16,7 +16,10 @@ namespace Combat.Integration.Core
             _resourceLocator = resourceLocator;
         }
 
-        public void Play(AudioClip clip, int soundId, bool loop) => _soundPlayer.Play(clip, soundId, loop);
+        public void Play(AudioClip clip, int soundId, bool loop, float volume, float pan) =>
+            _soundPlayer.Play(clip, soundId, loop, volume, pan);
+
+        public void SetMix(int soundId, float volume, float pan) => _soundPlayer.SetMix(soundId, volume, pan);
         public void Stop(int soundId) => _soundPlayer.Stop(soundId);
 
         // Empty for no name or a missing clip. Legacy AudioClipId: a '*' in the name loops the sound.

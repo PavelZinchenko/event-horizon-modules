@@ -102,7 +102,7 @@ namespace CombatView
         private void StartRetreat()
         {
             _retreatTime = 0f;
-            _retreatSound = _assets.Sounds.Start(_assets.RetreatSound);
+            _retreatSound = _assets.Sounds.Start(_assets.RetreatSound, (Vector2)_view.position, _view);
             _retreat = _assets.Effects.Create(_assets.Load(WavePrefab), _view);
             if (_retreat == null)
                 return;

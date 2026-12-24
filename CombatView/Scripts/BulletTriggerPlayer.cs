@@ -11,13 +11,16 @@ namespace CombatView
     // SpawnBulletsAction, each with its own cooldown. Collision actions on the bullet's own hits: PlayHitSoundAction,
     // ShowHitEffectAction, ShowMultipleHitEffectsAction and SpawnHitEffectAction. Times are battle seconds (tick x tick
     // duration), as legacy used Time.fixedTime. Legacy skipped short effects off screen; the view does not.
+    // Sounds play at the bullet; a loop follows its root.
     internal sealed class BulletTriggerPlayer
     {
-        public BulletTriggerPlayer(IReadOnlyList<BulletSfx> triggers, EffectPool effects, CombatSounds sounds)
+        public BulletTriggerPlayer(IReadOnlyList<BulletSfx> triggers, EffectPool effects, CombatSounds sounds,
+            Transform root)
         {
             _triggers = triggers;
             _effects = effects;
             _sounds = sounds;
+            _root = root;
             _soundTimes = new float[triggers.Count];
             _effectTimes = new float[triggers.Count];
             _bulletEffects = new IEffect[triggers.Count];
@@ -26,11 +29,13 @@ namespace CombatView
         }
 
         // The spawn event: the Created sounds. Legacy plays a plain one at once and a loop until the bullet goes.
-        public void Start()
+        // point: where the bullet starts (its parent), null when unknown.
+        public void Start(Vector2? point)
         {
+            _point = point;
             for (var i = 0; i < _triggers.Count; ++i)
                 if (_triggers[i].Condition == BulletSfxCondition.Created)
-                    PlaySound(i, float.NegativeInfinity);
+                    PlaySound(i, float.NegativeInfinity, point);
         }
 
         // The first pose: the Created effects. lifetime: the seconds the bullet has left.
@@ -44,11 +49,12 @@ namespace CombatView
         // Each tick with a pose: the Cooldown triggers, the first at once, then the effects synced with the bullet.
         public void Tick(float time, in BulletPose pose, float lifetime)
         {
+            _point = At(pose.Point);
             for (var i = 0; i < _triggers.Count; ++i)
             {
                 if (_triggers[i].Condition != BulletSfxCondition.Cooldown)
                     continue;
-                PlaySound(i, time);
+                PlaySound(i, time, At(pose.Point));
                 RunEffect(i, pose, lifetime, time);
             }
 
@@ -69,7 +75,7 @@ namespace CombatView
                 if (trigger.Condition != BulletSfxCondition.Hit)
                     continue;
                 if (trigger.IsSpawnSound)
-                    PlaySound(i, time);
+                    PlaySound(i, time, At(pose.Point));
                 else if (!trigger.IsStatic && trigger.UseBulletPosition)
                     RunEffect(i, pose, lifetime, time);
             }
@@ -80,6 +86,7 @@ namespace CombatView
         // Size (OncePerCollision: Size x the bullet's world scale), static ones as Size x BodySize.
         public void Hit(long tick, EntityId target, Vec2 point, Vector2 targetVelocity, in BulletPose pose)
         {
+            _point = At(point);
             var isNew = !_targetTicks.TryGetValue(target, out var last) || last < tick - 1;
             _targetTicks[target] = tick;
             var time = tick * Battle.TickDuration;
@@ -93,7 +100,7 @@ namespace CombatView
                 if (!trigger.Sound.IsEmpty && (isNew || !trigger.OncePerCollision) &&
                     time - _soundTimes[i] >= trigger.Cooldown)
                 {
-                    _sounds.Play(trigger.Sound);
+                    _sounds.Play(trigger.Sound, At(point));
                     _soundTimes[i] = time;
                 }
 
@@ -108,9 +115,11 @@ namespace CombatView
 
         // The removal: the bullet actions of its conditions at its last pose, then legacy Bullet.Dispose. An effect on
         // the bullet stays in the world at its own size (PlayEffectAction) or goes with it (AttachEffectAction); a
-        // looped sound stops. Without a pose only the sounds play.
+        // looped sound stops. Without a pose only the sounds play, at the last known point: a bullet fired point-blank
+        // can hit in its spawn tick.
         public void Remove(BulletTriggerConditions conditions, in BulletPose pose, bool hasPose)
         {
+            var point = hasPose ? At(pose.Point) : _point;
             if (conditions != BulletTriggerConditions.None)
             {
                 // Legacy runs these on the bullet and detaches them at once: they start in the world.
@@ -119,7 +128,7 @@ namespace CombatView
                 {
                     if (!Fired(_triggers[i].Condition, conditions))
                         continue;
-                    PlaySound(i, float.NegativeInfinity);
+                    PlaySound(i, float.NegativeInfinity, point);
                     if (hasPose)
                         RunEffect(i, world, 0f, float.NegativeInfinity);
                 }
@@ -142,6 +151,8 @@ namespace CombatView
         }
 
         // A ShowHitEffectAction effect is in the world from the start; the bullet's removal leaves it.
+        private static Vector2 At(Vec2 point) => new Vector2(point.X, point.Y);
+
         private static bool IsHitEffect(BulletSfx trigger) =>
             trigger.Condition == BulletSfxCondition.Hit && !trigger.IsStatic && !trigger.UseBulletPosition;
 
@@ -158,7 +169,7 @@ namespace CombatView
         }
 
         // PlaySoundAction or the sound of SpawnBulletsAction. A loop of a bullet action stops with the bullet.
-        private void PlaySound(int index, float time)
+        private void PlaySound(int index, float time, Vector2? point)
         {
             var trigger = _triggers[index];
             if (trigger.Sound.IsEmpty || !Ready(_soundTimes, index, time, trigger.Cooldown))
@@ -166,11 +177,11 @@ namespace CombatView
 
             if (!trigger.Sound.Loop || trigger.IsSpawnSound)
             {
-                _sounds.Play(trigger.Sound);
+                _sounds.Play(trigger.Sound, point);
                 return;
             }
 
-            var id = _sounds.Start(trigger.Sound);
+            var id = _sounds.Start(trigger.Sound, point, _root);
             if (id != 0)
                 (_loops ??= new List<int>()).Add(id);
         }
@@ -307,6 +318,7 @@ namespace CombatView
         private readonly IReadOnlyList<BulletSfx> _triggers;
         private readonly EffectPool _effects;
         private readonly CombatSounds _sounds;
+        private readonly Transform _root;
         private readonly float[] _soundTimes;
         private readonly float[] _effectTimes;
 
@@ -318,6 +330,9 @@ namespace CombatView
         private Dictionary<EntityId, IEffect>[] _targetEffects;
         private readonly Dictionary<EntityId, long> _targetTicks = new Dictionary<EntityId, long>();
         private List<int> _loops;
+
+        // Where the bullet was last seen: its parent at the spawn, then its pose or its latest hit. Null when unknown.
+        private Vector2? _point;
     }
 
     // Where a bullet is for its triggers: its root (null when it has none to carry effects), its drawn point and angle,

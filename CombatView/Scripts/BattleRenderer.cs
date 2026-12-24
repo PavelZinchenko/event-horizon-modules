@@ -35,7 +35,7 @@ namespace CombatView
             _prefabs = new PrefabPool(_root.transform);
             _shake = new CameraShake();
             _effects = new EffectPool(_prefabs, torus, _root.transform, _shake);
-            _sounds = new CombatSounds(soundOutput);
+            _sounds = new CombatSounds(soundOutput, torus);
             _devour = new DevourEffects(torus, _root.transform, TryGetHoleCentre);
 
             // A new sprite renderer carries the built-in sprite material; lines and trails share it.
@@ -384,8 +384,8 @@ namespace CombatView
 
             if (visual.Triggers.Count > 0)
             {
-                view.Triggers = new BulletTriggerPlayer(visual.Triggers, _effects, _sounds);
-                view.Triggers.Start();
+                view.Triggers = new BulletTriggerPlayer(visual.Triggers, _effects, _sounds, instance.transform);
+                view.Triggers.Start(SoundPoint(spawn.ParentId));
             }
 
             _bullets.Add(spawn.EntityId, view);
@@ -536,7 +536,7 @@ namespace CombatView
             RunEffect(SmokePrefab, point, Color.gray, diameter * 2f, 2f, Vector2.zero, EffectMath.Random.Next(360), EffectMath.Random.Next(-10, 10));
             RunEffect(SmokeAdditivePrefab, point, Color.gray, diameter * 1.5f, 2f, Vector2.zero, EffectMath.Random.Next(360),
                 EffectMath.Random.Next(-10, 10));
-            _sounds.Play(AsteroidExplosionSound);
+            _sounds.Play(AsteroidExplosionSound, new Vector2(point.X, point.Y));
         }
 
         // Legacy RadioTransmitter and the MessageText effect (ShowMessage): the text starts at the ship and drifts for
@@ -558,6 +558,20 @@ namespace CombatView
 
         // The effects and sounds for the view groups and the effect preview.
         public CombatSounds Sounds => _sounds;
+
+        // Where an entity's sound plays: a ship's drawn position or a bullet's last pose; null without a pose.
+        private Vector2? SoundPoint(EntityId id)
+        {
+            if (_ships.TryGetValue(id, out var ship) && ship.HasPose)
+                return ship.Position;
+            if (_bullets.TryGetValue(id, out var bullet) && bullet.HasPose)
+            {
+                var point = LastPose(bullet).Point;
+                return new Vector2(point.X, point.Y);
+            }
+
+            return null;
+        }
 
         // The camera centre: a shake is weaker far from it. The adapter moves the camera rect by CameraOffset.
         public Vector2 ViewPoint { get => _shake.ViewPoint; set => _shake.ViewPoint = value; }
@@ -862,10 +876,11 @@ namespace CombatView
         {
             if (view.Sound.IsEmpty)
                 return;
+            var root = view.Root.transform;
             if (view.Sound.Loop)
-                view.SoundId = _sounds.Start(view.Sound);
+                view.SoundId = _sounds.Start(view.Sound, (Vector2)root.position, root);
             else
-                _sounds.Play(view.Sound);
+                _sounds.Play(view.Sound, (Vector2)root.position);
         }
 
         private void StopRepairSound(RepairBotView view)
@@ -1059,7 +1074,7 @@ namespace CombatView
             else
                 AddObsoleteExplosion(look, point, drift);
 
-            _sounds.Play(look.ExplosionSound);
+            _sounds.Play(look.ExplosionSound, view.Position);
 
             if (!look.LeavesWreck)
                 return;
@@ -1100,7 +1115,7 @@ namespace CombatView
         private void AddDroneExplosion(Vector2 position, float scale, Vector2 velocity)
         {
             AddDroneExplosionEffects(new Vec2(position.x, position.y), scale, velocity * 0.05f);
-            _sounds.Play(DroneExplosionSound);
+            _sounds.Play(DroneExplosionSound, position);
         }
 
         // Legacy DroneExplosionActionObsolete: a flash at 4 x the body scale for 0.3 s and black smoke at 2 x for 1 s.
@@ -1141,7 +1156,7 @@ namespace CombatView
             RunEffect(WavePrefab, point, ShipEffects.WarpColor, scale * 6f, 1f, drift);
             RunEffect(FlashAdditivePrefab, point, ShipEffects.WarpColor, scale * 5f, 1f, drift);
             RunEffect(FlashAdditivePrefab, point, Color.white, scale * 4f, 1f, drift);
-            _sounds.Play(WarpSound);
+            _sounds.Play(WarpSound, view.Position);
         }
 
         private void RunEffect(string prefab, Vec2 point, Color color, float size, float lifetime, Vector2 velocity,

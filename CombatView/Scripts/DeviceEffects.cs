@@ -311,6 +311,7 @@ namespace CombatView
         }
 
         // Legacy SoundEffect: a plain clip plays on every call; a loop plays until its stop condition or the disposal.
+        // Both sound at the ship; a loop follows it.
         private void PlaySound(Device device) => device.SoundId = Play(device.Look.Sound, device.SoundId);
 
         private int Play(SoundClip sound, int running)
@@ -319,11 +320,11 @@ namespace CombatView
                 return running;
             if (!sound.Loop)
             {
-                _assets.Sounds.Play(sound);
+                _assets.Sounds.Play(sound, (Vector2)_anchor.position);
                 return running;
             }
 
-            return running != 0 ? running : _assets.Sounds.Start(sound);
+            return running != 0 ? running : _assets.Sounds.Start(sound, (Vector2)_anchor.position, _anchor);
         }
 
         private Device Get(int index, DeviceViewKind kind) =>

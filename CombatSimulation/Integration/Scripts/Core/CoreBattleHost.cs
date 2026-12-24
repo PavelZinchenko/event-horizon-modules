@@ -343,6 +343,9 @@ namespace Combat.Integration.Core
                     pair.Value.SetVisualPose(position, degrees);
 
             _framing.Update(player, ActiveView(CameraTarget), CameraCentersPlayer);
+
+            // The pan is centred on the player ship: the camera looks ahead of it.
+            Renderer.Sounds.Listen(_framing.Rect, player != null ? player.VisualPosition : _framing.Center);
         }
 
         private CoreShipView ActiveView(EntityId id) => _views.TryGetValue(id, out var view) && view.IsActive ? view : null;
