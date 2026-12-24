@@ -8,6 +8,7 @@ namespace CombatSimulation.Core
         public float Max;
         public float RechargeRate;
         public float RechargeDelay;
+        public float RechargeRateOnDelay;
 
         // Seconds left before the recharge resumes.
         public float DelayRemaining;
@@ -19,22 +20,26 @@ namespace CombatSimulation.Core
             Max = definition.Max,
             RechargeRate = definition.RechargeRate,
             RechargeDelay = definition.RechargeDelay,
+            RechargeRateOnDelay = definition.RechargeRateOnDelay,
         };
 
         public static ResourcePool CreateArmor(float max) => new ResourcePool { Value = max, Max = max };
 
         public float Deficit => Max - Value;
 
-        // Only the part of the step after the delay ends recharges.
+        // The part of the step inside the delay recharges at RechargeRateOnDelay, the rest at RechargeRate.
         public void Update(float dt)
         {
             if (DelayRemaining > dt)
             {
                 DelayRemaining -= dt;
+                if (Max > 0f && RechargeRateOnDelay > 0f) Value = Clamp(Value + dt * RechargeRateOnDelay);
                 return;
             }
 
-            if (Max > 0f) Value = Clamp(Value + (dt - DelayRemaining) * RechargeRate);
+            var gain = (dt - DelayRemaining) * RechargeRate;
+            if (DelayRemaining > 0f) gain += DelayRemaining * RechargeRateOnDelay;
+            if (Max > 0f) Value = Clamp(Value + gain);
             DelayRemaining = 0f;
         }
 

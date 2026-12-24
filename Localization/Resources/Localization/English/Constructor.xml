@@ -23,12 +23,15 @@
     <string name="ShieldPoints">Shield Points</string>
     <string name="ShieldRechargeRate">Shield recharge rate</string>
     <string name="ShieldRechargeCooldown">Shield Recharge cooldown</string>
+    <string name="ShieldRechargeOnCooldown">Shield recharge on cooldown</string>
     <string name="RepairRate">Repair rate</string>
     <string name="RepairCooldown">Repair cooldown</string>
     <string name="EnergyRechargeRate">Energy recharge rate</string>
     <string name="EnergyRechargeCooldown">Energy Recharge cooldown</string>
+    <string name="EnergyRechargeOnCooldown">Energy recharge on cooldown</string>
     <string name="RechargeRate">Recharge rate</string>
     <string name="RechargeCooldown">Recharge cooldown</string>
+    <string name="RechargeOnCooldown">Recharge on cooldown</string>
     <string name="Weight">Mass</string>
     <string name="EquipmentWeight">Equipment Mass</string>
     <string name="RamDamage">Ramming damage</string>

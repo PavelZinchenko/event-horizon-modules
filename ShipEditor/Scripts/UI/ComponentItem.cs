@@ -140,6 +140,10 @@ namespace ShipEditor.UI
 				yield return new KeyValuePair<string, string>("$EnergyRechargeRate", FormatFloat(stats.EnergyRecharge));
 			if (stats.EnergyRechargeCooldownMultiplier.Bonus != 0)
 				yield return new KeyValuePair<string, string>("$EnergyRechargeCooldown", FormatPercent(stats.EnergyRechargeCooldownMultiplier.Bonus));
+#if EH_FRONTIER
+			if (stats.EnergyRecharge > 0 && stats.EnergyRechargeShareOnCooldown > 0)
+				yield return new KeyValuePair<string, string>("$EnergyRechargeOnCooldown", FormatShare(stats.EnergyRechargeShareOnCooldown));
+#endif
 
 			if (!Mathf.Approximately(stats.ShieldPoints, 0))
 				yield return new KeyValuePair<string, string>("$ShieldPoints", FormatFloat(stats.ShieldPoints));
@@ -147,6 +151,10 @@ namespace ShipEditor.UI
 				yield return new KeyValuePair<string, string>("$ShieldRechargeRate", FormatFloat(stats.ShieldRechargeRate));
 			if (stats.ShieldRechargeCooldownMultiplier.Bonus != 0)
 				yield return new KeyValuePair<string, string>("$ShieldRechargeCooldown", FormatPercent(stats.ShieldRechargeCooldownMultiplier.Bonus));
+#if EH_FRONTIER
+			if (stats.ShieldRechargeRate > 0 && stats.ShieldRechargeShareOnCooldown > 0)
+				yield return new KeyValuePair<string, string>("$ShieldRechargeOnCooldown", FormatShare(stats.ShieldRechargeShareOnCooldown));
+#endif
 
 			if (stats.EnginePower != 0)
 				yield return new KeyValuePair<string, string>("$Velocity", FormatFloat(stats.EnginePower));
@@ -374,6 +382,8 @@ namespace ShipEditor.UI
 		{
 			return (value >= 0 ? "+" : "") + Mathf.RoundToInt(100*value) + "%";
 		}
+
+		private static string FormatShare(float value) => Mathf.RoundToInt(100*value) + "%";
 
 		private const string _floatFormat = "0.##";
 

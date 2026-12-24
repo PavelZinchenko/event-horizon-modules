@@ -26,10 +26,12 @@ namespace ShipEditor.UI
 		[SerializeField] private NameValueItem _energy;
 		[SerializeField] private NameValueItem _rechargeRate;
 		[SerializeField] private NameValueItem _rechargeCooldown;
-		[SerializeField] private NameValueItem _shield;
+        [SerializeField] private NameValueItem _rechargeOnCooldown;
+        [SerializeField] private NameValueItem _shield;
 		[SerializeField] private NameValueItem _shieldRechargeRate;
 		[SerializeField] private NameValueItem _shieldRechargeCooldown;
-		[SerializeField] private NameValueItem _weight;
+        [SerializeField] private NameValueItem _shieldRechargeOnCooldown;
+        [SerializeField] private NameValueItem _weight;
 		[SerializeField] private NameValueItem _ramDamage;
 		[SerializeField] private NameValueItem _damageAbsorption;
         [SerializeField] private NameValueItem _velocity;
@@ -167,6 +169,8 @@ namespace ShipEditor.UI
             _shieldRechargeRate.Value.text = stats.ShieldRechargeRate.AsDecimal();
 			_shieldRechargeCooldown.gameObject.SetActive(stats.ShieldPoints > 0 && stats.ShieldRechargeRate > 0);
 			_shieldRechargeCooldown.Value.text = stats.ShieldRechargeCooldown.AsDecimal();
+			_shieldRechargeOnCooldown.gameObject.SetActive(stats.ShieldPoints > 0 && stats.ShieldRechargeRateOnCooldown > 0);
+			_shieldRechargeOnCooldown.Value.text = stats.ShieldRechargeRateOnCooldown.AsDecimal();
 
 			_weight.Value.text = Mathf.RoundToInt(stats.Weight * 1000).ToString();
 			_energy.Value.text = stats.EnergyPoints.AsInteger();
@@ -174,6 +178,8 @@ namespace ShipEditor.UI
 			_rechargeRate.Color = stats.EnergyRechargeRate > 0 ? NormalColor : ErrorColor;
 			_rechargeCooldown.gameObject.SetActive(stats.EnergyRechargeRate > 0);
 			_rechargeCooldown.Value.text = stats.EnergyRechargeCooldown.AsDecimal();
+			_rechargeOnCooldown.gameObject.SetActive(stats.EnergyRechargeRateOnCooldown > 0);
+			_rechargeOnCooldown.Value.text = stats.EnergyRechargeRateOnCooldown.AsDecimal();
 
             var engine = new EngineStats(stats.EnginePower, stats.TurnRate, stats.Weight, stats.Layout.CellCount, _database.ShipSettings);
             _velocity.Color = stats.EnginePower > 0 ? NormalColor : ErrorColor;
