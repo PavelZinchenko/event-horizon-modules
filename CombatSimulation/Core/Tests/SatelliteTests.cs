@@ -43,6 +43,13 @@ namespace CombatSimulation.Core.Tests
         }
 
         [Test]
+        public void SatelliteStartsAtItsRestHeading()
+        {
+            var driver = Duel(new SatelliteDefinition(IronBallSlot, 90f * Degree, 0.74f), IronBallTurret);
+            Assert.AreEqual(90f, (Satellite(driver).Angle - Ship(driver).Angle) / Degree, 0.1f);
+        }
+
+        [Test]
         public void SatelliteSwingsAfterATurnWithInertia()
         {
             var driver = Converged(IronBall, IronBallTurret);
