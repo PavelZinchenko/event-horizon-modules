@@ -106,6 +106,7 @@
   <string name="StarbaseR">Rotten Starbase</string>
   <string name="ResearchStation">Research Station</string>
   <string name="StarbaseRed">Polyarnaya Zvezda</string>
+  <string name="StarbaseNecro">Vesper</string>
   <string name="SmugglerShip">Smuggler ship</string>
   <string name="MerchantShip">Merchant ship</string>
   <string name="SpaceInvader">Space Invader</string>
@@ -401,4 +402,12 @@
   <string name="StickyBomb">Sticky Bomb</string>
   <string name="GravityShield">Repulsion Field Generator</string>
   <string name="GravityBomb">Gravity Bomb</string>
+  <string name="Sentinel">Sentinel</string>
+  <string name="TitaniumArmor_T">Capital Titanium Armor</string>
+  <string name="ReactiveArmor_T">Capital Reactive Armor</string>
+  <string name="ArmoredFuelCell_T">Capital Armored Fuel Cells</string>
+  <string name="SingularityReactor">Singularity Reactor</string>
+  <string name="ShieldCapacitor_T">Capital Shield Capacitor</string>
+  <string name="ShieldGenerator_T">Capital Shield Generator</string>
+  <string name="LightningBall_T">Ball-Lightning Emitter</string>
 </resources>
