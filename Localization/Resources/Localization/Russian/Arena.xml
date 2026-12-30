@@ -6,12 +6,9 @@
     <string name="ArenaRatingDescription">Отражает эффективность вашего флота в защите от атак других игроков</string>
     <string name="ConnectionError">Не удалось подключиться к серверу.</string>
     <string name="ArenaTraining">Тренировочный бой со своими кораблями.</string>
-    <string name="ArenaOpponent">Противник:</string>
-    <string name="ArenaFight">Сразиться с противником.</string>
     <string name="ArenaShop">Обменять заработанные жетоны на награду.</string>
     <string name="ArenaFindOpponent">Поиск противника для битвы.</string>
-    <string name="ArenaEmptyFleet">У вас нет ни одного корабля в ангаре.</string>
-    <string name="ArenaShipNotAllowed">Корабль $1 не допускается к бою.</string>
+    <string name="ArenaShipNotAllowed">Некоторые корабли не допускаются к бою.</string>
     <string name="ArenaBattlesAvailable">$1 ${1|бой|боя|боев} осталось</string>
     <string name="ArenaMoreBattles">Купить еще 10 боев</string>
     <string name="ArenaShipReady">Готов к бою</string>

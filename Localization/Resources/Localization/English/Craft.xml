@@ -1,18 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
     <string name="CraftLevel">Required level:</string>
-    <string name="CraftPrice">Price:</string>
     <string name="CraftCommonItem">Create common quality item</string>
     <string name="CraftImprovedItem">Create improved quality item</string>
     <string name="CraftSuperiorItem">Create superior quality item</string>
     <string name="CraftNotAvailable">Not available for this item</string>
-    <string name="CraftItem">Create common item</string>
-    <string name="RareResourceLabel">Rare resources</string>
-    <string name="RareResource">Crafting ingredient</string>
-    <string name="CraftQueue">Production</string>
-    <string name="CraftCompleted">Completed</string>
-    <string name="CraftInQueue">Waiting</string>
-    <string name="EmptyBuildQueue">The build queue is empty</string>
     <string name="Blueprint">Blueprint: $1</string>
     <string name="Shipyard">Shipyard</string>
     <string name="UpgradeShipDescription">WARNING: If you upgrade this ship, its level will decrease by $1.</string>

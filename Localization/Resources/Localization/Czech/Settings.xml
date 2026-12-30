@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-    <string name="Language">Čeština</string>
     <string name="LanguageLabel">Jazyk:</string>
-    <string name="CombatLabel">Souboj</string>
-    <string name="AudioLabel">Zvuk</string>
-    <string name="OtherLabel">Ostatní</string>
-    <string name="SavedGameLabel">Uložená hra</string>
     <string name="MenuNewGame">Nová hra</string>
     <string name="MenuContinueGame">Pokračovat ve hře</string>
     <string name="MenuCombat">Rychlá bitva</string>
@@ -15,8 +10,6 @@
     <string name="DeleteConfirmationText">Opravdu chcete smazat uloženou hru? (Nákupy budou uloženy)</string>
     <string name="RefreshGames">Obnovit</string>
     <string name="Configure">Konfigurovat</string>
-    <string name="PowerSavingMode">Úsporný režim</string>
-    <string name="QuickTravel">Animace rychlého cestování</string>
     <string name="CenterOnPlayer">Zaměřeno na hráče</string>
     <string name="CameraZoom">Přiblížení</string>
     <string name="ShowDamageNumbers">Ukazatel uděleného poškození</string>
@@ -34,7 +27,6 @@
     <string name="EnableAutoSave">Automatické uložení na cloud</string>
     <string name="GameLoadingText">Načítání...</string>
     <string name="GameSavingText">Ukládání hry...</string>
-    <string name="AutoSave">Automatické uložení</string>
     <string name="ControlsJoystick">Joystick</string>
     <string name="ControlsThrust">Vpřed</string>
     <string name="ControlsLeft">Doleva</string>
@@ -51,10 +43,8 @@
     <string name="SlideToMove">Pohyb lodi přejížděním prstu po obrazovce</string>
     <string name="UseJoystickForThrust">Ovládání motoru joystickem</string>
     <string name="StopWhenShooting">Při střílení vypnout motor</string>
-    <string name="AutoLaunchDrones">Automaticky vypouštět drony</string>
     <string name="SignIn">Přihlásit se</string>
     <string name="SignOut">Odhlásit se</string>
-    <string name="Achievements">Úspěchy</string>
     <string name="Difficulty">Obtížnost</string>
     <string name="GameDifficultyInfo">Čím vyšší obtížnost, tím silnější nepřátelé, ale také více odměn. Nelze změnit obtížnost bez vytvoření nové hry.</string>
     <string name="CombatDifficultyInfo">Větší obtížnost znamená silnější nepřátele</string>

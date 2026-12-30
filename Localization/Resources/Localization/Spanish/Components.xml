@@ -366,8 +366,6 @@
   <string name="ClusterTorpedo">Torpedo de racimo</string>
   <string name="HeavyLightningCannon">Cañón de rayos pesado</string>
   <string name="GreenLightning">Cañón Oblivion</string>
-  <string name="HeavyLightningCannon">Cañón de rayos pesado</string>
-  <string name="HeavyLightningCannon">Cañón de rayos pesado</string>
   <string name="BionicArmor_S">Armadura biónica ligera</string>
   <string name="BionicArmor_M">Armadura biónica</string>
   <string name="BionicArmor_L">Armadura biónica pesada</string>
@@ -398,5 +396,4 @@
   <string name="WraithMissile">Misil espectral</string>
   <string name="WraithMissile_L">Misil espectral pesado</string>
   <string name="StickyBomb">Bomba pegajosa</string>
-  <string name="GravityShield">Generador de campo repulsivo</string>
 </resources>

@@ -9,10 +9,6 @@
 <string name="CapturedStarInfo">$1\nNível: $2</string>
 <string name="ExtractionLabel">Coleta...</string>
 <string name="AddNote">Adicionar nota</string>
-<string name="PlanetTemperature">Temperatura</string>
-<string name="PlanetToxicity">Toxicidade</string>
-<string name="PlanetHostility">Hostilidade</string>
 <string name="ExplorationProgress">Explorado: $1%</string>
-<string name="ExploredItems">Objectos explorados:</string>
 
 </resources>

@@ -1,18 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
     <string name="CraftLevel">Szükséges szint:</string>
-    <string name="CraftPrice">Ár:</string>
     <string name="CraftCommonItem">Általános minőségű modul készítése</string>
     <string name="CraftImprovedItem">Javított minőségű modul készítése</string>
     <string name="CraftSuperiorItem">Kiváló minőségű modul készítése</string>
     <string name="CraftNotAvailable">Nem elérhető ehhez a tárgyhoz</string>
-    <string name="CraftItem">Általános tárgy készítése</string>
-    <string name="RareResourceLabel">Ritka erőforrások</string>
-    <string name="RareResource">Gyártási hozzávaló</string>
-    <string name="CraftQueue">Gyártás</string>
-    <string name="CraftCompleted">Kész</string>
-    <string name="CraftInQueue">Várakozás</string>
-    <string name="EmptyBuildQueue">A gyártósor üres</string>
     <string name="Blueprint">Tervrajz: $1</string>
     <string name="Shipyard">Hajódokk</string>
     <string name="UpgradeShipDescription">FIGYELEM: Ha fejleszted a hajót, a szintje csökken $1 szinttel.</string>

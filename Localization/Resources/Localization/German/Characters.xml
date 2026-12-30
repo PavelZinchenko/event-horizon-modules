@@ -9,16 +9,13 @@
     <string name="Gender_Alien">Alien</string>
     <string name="PerkName_Attack">Kanonier</string>
     <string name="PerkName_Defense">Rüstungsschmied</string>
-    <string name="PerkName_CommandPoint">Konteradmiral</string>
     <string name="PerkName_FavoriteShip">Spezialist</string>
     <string name="PerkName_QuickRecovery">Techniker</string>
     <string name="PerkName_Scavenger">Plünderer</string>
     <string name="PerkInfo_Attack">$1% Angriffsbonus</string>
     <string name="PerkInfo_Defense">$1% Abwehrbonus</string>
-    <string name="PerkInfo_CommandPoint">Gibt einen zusätzlichen Kommandopunkt</string>
     <string name="PerkInfo_FavoriteShip">Sehr erfahren mit dem $1 Schiff</string>
     <string name="PerkInfo_Scavenger">hinterlässt wertvolle Beute wenn zerstört</string>
-    <string name="ShipLevelText">Schiffslevel:</string>
     <string name="AttackBonusText">Angriffsbonus:</string>
     <string name="DefenseBonusText">Abwehrbonus:</string>
     <string name="Speciality">Spezialität:</string>

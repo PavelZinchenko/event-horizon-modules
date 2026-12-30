@@ -14,7 +14,6 @@
     <string name="DuelLevelRequirements">Корабль должен быть класса $1 или меньше.</string>
     <string name="ExplorationLevelName">Неизвестно</string>
     <string name="ExplorationLevelDescription">Наши дальние сканеры обнаружили подозрительную активность в этом районе. Нам стоит исследовать его.</string>
-    <string name="ExplorationLevelWarning">Вы уверены, что хотите прервать миссию? Вы не сможете вернуться.</string>
     <string name="EmptyLevelName">Звездная система</string>
     <string name="EmptyLevelDescription">Здесь ничего нет.</string>
     <string name="DifficultyLevel">Уровень сложности - $1</string>
@@ -42,7 +41,6 @@
     <string name="PvpDuelTrainingName">Тренировочный бой</string>
     <string name="PvpDuelSeriesDescription">Сразитесь с кораблями других игроков в одиночных поединках.</string>
     <string name="PvpDuelSeriesName">Дуэль $1</string>
-    <string name="ComingSoon">Скоро...</string>
     <string name="PvpMerchantDescription">Тайный рынок для редких и запрещенных предметов из разных уголков космоса.</string>
     <string name="PvpMerchantName">Чёрный рынок $1</string>
     <string name="EnterInviteCode">Код приглашения</string>

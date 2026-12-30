@@ -9,9 +9,6 @@
     <string name="CapturedStarInfo">$1\nУровень: $2</string>
     <string name="ExtractionLabel">Сканирование...</string>
     <string name="AddNote">Добавить заметку</string>
-    <string name="PlanetTemperature">Температура</string>
-    <string name="PlanetToxicity">Токсичность</string>
-    <string name="PlanetHostility">Враждебность</string>
     <string name="ExplorationProgress">исследовано на $1%</string>
     <string name="NotExplored">Не исследована</string>
     <string name="ObjectStarBase">Космическая станция</string>

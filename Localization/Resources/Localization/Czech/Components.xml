@@ -307,10 +307,7 @@
     <string name="AcidMissile_L_1">Těžká Acid Missile</string>
     <string name="HolyCannon">Holy Kanón</string>
     <string name="Autopilot">Autopilot</string>
-    <string name="WormTailDevice">Wormtail System</string>
     <string name="MineThrower">Vrhač min</string>
     <string name="ClusterTorpedo">Cluster Torpédo</string>
     <string name="HeavyLightningCannon">Velký Lightning Cannon</string>
-    <string name="f15_Ship">Rattletrap</string>
-    <string name="Wormship">Wormship</string>
 </resources>

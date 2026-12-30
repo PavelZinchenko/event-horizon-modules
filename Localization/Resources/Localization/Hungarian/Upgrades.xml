@@ -47,5 +47,5 @@
     <string name="ShieldRechargeNode">Túlhajtott Pajzsgenerátorok</string>
     <string name="ShieldRechargeDesc">Az energiapajzsok $1%-al gyorsabban regenerálódnak</string>
     <string name="ExceedTheLimitsNode">Határ a csillagos ég</string>
-    <string name="ExceedTheLimitsDesc">A hajóid szintje többé nincs 100-ra korlátozva</string>
+    <string name="ExceedTheLimitsDesc">A hajóid szintje többé nincs $1-ra korlátozva</string>
 </resources>

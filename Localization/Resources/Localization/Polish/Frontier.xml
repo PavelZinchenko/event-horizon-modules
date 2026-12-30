@@ -1,30 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-    <string name="StoreButton">Sklep</string>
-    <string name="MenuButton">Menu</string>
     <string name="TryAgain">Spróbuj ponownie</string>
     <string name="GiveUp">Poddaj się</string>
-    <string name="ReturnToBase">Powrót do bazy</string>
     <string name="Continue">Kontynuuj</string>
-    <string name="SellAll">Sprzedaj wszystko</string>
-    <string name="Sell10Pieces">Sprzedaj 10</string>
-    <string name="Buy10Pieces">Kup 10</string>
-    <string name="Pawn">Zastaw</string>
-    <string name="Redeem">Odbierz</string>
     <string name="AllEnemies">Przyzwij wszystkich</string>
     <string name="Never">Nie, dziękuję</string>
-    <string name="CreateItem">Stwórz</string>
     <string name="Ok">Ok</string>
     <string name="Cancel">Anuluj</string>
     <string name="AbortMission">Przerwij misję</string>
-    <string name="StartGame">Rozpocznij grę</string>
     <string name="GameLevel">Poziom $1</string>
     <string name="TutorialLevel">Samouczek $1</string>
     <string name="GalaxyMap">Mapa galaktyki</string>
     <string name="EnemyShips">Przeciwnicy: $1</string>
     <string name="FloatingJoystick">Pływający Joystick</string>
     <string name="FixedZoom">Niezmienne przybliżenie na gracza</string>
-    <string name="LowQualityMode">Niska jakość grafiki</string>
     <string name="NewGame">Nowa Gra</string>
     <string name="OverwriteSavedGameConfirmation">Czy na pewno nadpisać zapis w chmurze?</string>
     <string name="LoadSavedGameConfirmation">Czy na pewno wczytać zapis w chmurze?</string>
@@ -33,8 +22,6 @@ Wczytać?</string>
     <string name="AutosaveFailed">Nie można zapisać automatycznie. Możesz zapisać w chmurze ręcznie w ustawieniach.</string>
     <string name="WatchAd">Zobacz reklamę</string>
     <string name="WatchAdCombat">Zobacz reklamę</string>
-    <string name="WatchAdSkills">Zobacz reklamę</string>
-    <string name="MoreGames">Więcej gier</string>
     <string name="AdNotAvailable">Wideo jest niedostępne. Spróbuj połączyć się ponownie z serwerem.</string>
     <string name="NotCompatibleWithShip">Niekompatybilne z twoim statkiem</string>
     <string name="NotCompatibleWithBase">Niekompatybilne z bazą</string>
@@ -53,28 +40,16 @@ Mogę tworzyć moduły wysokiej jakości.</string>
     <string name="SantaShipInfo">Hoł hoł hoł!
 Wesołych Świąt!</string>
     <string name="ScavengerShipInfo">Oferujemy najlepszą opiekę nad twoimi statkami.</string>
-    <string name="ExperienceTitle">Doświadczenie statku</string>
-    <string name="SkillPoints">Dostępne punkty umiejętności -</string>
-    <string name="SkillLevel">(poziom $1)</string>
     <string name="SkillNotAvaialble">Dotrzyj do poziomu $1 aby odblokować to ulepszenie</string>
     <string name="CurrentLevel">Obecny poziom -</string>
     <string name="NextLevel">Następny poziom -</string>
     <string name="MaxLevel">MAX</string>
-    <string name="MaxLevelReached">Maksymalny poziom uzyskany!</string>
     <string name="ResetSkillsConfirmation">Czy na pewno chcesz zresetować umiejętności?</string>
     <string name="ExpPoints">$1 ${1|punkt|punkty|punktów} doświadczenia</string>
     <string name="LevelUp">Osiągnięto poziom $1</string>
     <string name="MerchantDeclineMessage">Nie będę kupował śmieci</string>
     <string name="SmugglerDeclineMessage">Kupuję tylko przedmioty wysokiej jakości</string>
-    <string name="LocationCargoHold">Trzymane w ładowni</string>
-    <string name="LocationShip">Zainstalowane na statku</string>
-    <string name="LocationStarbase">Zainstalowane w bazie</string>
-    <string name="UpgradeLevel">Poziom ulepszenia: $1</string>
-    <string name="AttackBonus">+$1% do ataku</string>
-    <string name="DefenseBonus">+$1% do obrony</string>
-    <string name="LowQualityWarning">Nie można ulepszać przedmiotów niskiej jakości</string>
     <string name="MaxUpgradeLevel">Osiągnięto najwyższy poziom</string>
-    <string name="UpgradeText">Ulepsz do poziomu $1</string>
     <string name="ShipAttackSkill">Atak statku</string>
     <string name="ShipAttackDescription">Statek który kontrolujesz zadaje $1% więcej obrażeń</string>
     <string name="ShipDefenseSkill">Obrona statku</string>
@@ -90,7 +65,7 @@ Wesołych Świąt!</string>
     <string name="BetterPricesSkill">Lepsze ceny</string>
     <string name="BetterPricesDescription">Wszyscy kupcy dają ci $1% zniżki</string>
     <string name="SalvageDronesSkill">Drony odzyskowe</string>
-    <string name="SalvageDronesDescription">+$1 ${1|dron|drony} ${1|odzyskowy|odzyskowe}</string>
+    <string name="SalvageDronesDescription">+$1 ${1|dron|drony|dronów} ${1|odzyskowy|odzyskowe|odzyskowych}</string>
     <string name="CommandPointsSkill">Punkty dowództwa</string>
     <string name="CommandPointsDescription">+$1 ${1|punkt|punkty|punktów} dowództwa</string>
     <string name="EngineerSkill">Inżynier</string>
@@ -135,7 +110,6 @@ Użyj tych modułów by ulepszyć bazę:</string>
     <string name="Difficulty3">Szalony</string>
     <string name="ExplorationLevelName">Nieznany</string>
     <string name="ExplorationLevelDescription">Nasze skanery dalekiego zasięgu wykryły tu podejrzaną aktywność. Powinniśmy to sprawdzić.</string>
-    <string name="ExplorationLevelWarning">Czy na pewno chcesz przerwać misję? Nie będzie możliwości powrotu.</string>
     <string name="EmptyLevelName">System gwiezdny</string>
     <string name="EmptyLevelDescription">To jest pusty układ.</string>
     <string name="CommonLevelDescription">Zniszcz wszystkich przeciwników i chroń bazę,</string>
@@ -146,11 +120,8 @@ Użyj tych modułów by ulepszyć bazę:</string>
     <string name="NotEnoughCP">Za mało punktów dowództwa.</string>
     <string name="Salary">Sprzedaż:</string>
     <string name="NoRecruitsAvailable">Nie ma żadnych rekrutów.\nWróć później.</string>
-    <string name="NoCaptainsText">Nie masz żadnych kapitanów.</string>
     <string name="RefreshRecruitListConfirmation">Na pewno chcesz odświeżyć listę?</string>
     <string name="TooManyCaptainsWarning">Nie możesz zatrudnić więcej najemników. Najpierw odpraw kilku ze swojej załogi.</string>
-    <string name="CraftTab">Stwórz</string>
-    <string name="UpgradeTab">Ulepsz</string>
     <string name="NoBlueprints">Nie posiadasz żadnych planów</string>
     <string name="CraftWithBp">Stwórz przedmiot i zużyj plan</string>
     <string name="CraftWithoutBp">Stwórz przedmiot i zachowaj plan</string>

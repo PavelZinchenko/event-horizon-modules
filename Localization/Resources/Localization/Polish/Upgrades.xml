@@ -47,5 +47,5 @@
     <string name="ShieldRechargeNode">Przyśpieszone tarcze</string>
     <string name="ShieldRechargeDesc">Tarcze regenerują się $1% szybciej</string>
     <string name="ExceedTheLimitsNode">Przekrocz limity</string>
-    <string name="ExceedTheLimitsDesc">Poziom twoich statków już nie jest ograniczony do 100</string>
+    <string name="ExceedTheLimitsDesc">Poziom twoich statków już nie jest ograniczony do $1</string>
 </resources>

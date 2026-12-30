@@ -74,7 +74,6 @@
     <string name="f13_Cruiser">Valkyrie</string>
     <string name="f13_Battleship">Yeti</string>
     <string name="f14_Battleship">Velez</string>
-    <string name="f15_Ship">կոլիմագա</string>
     <string name="fa_Flagship">Tartarus</string>
     <string name="f0_Flagship">Colossus</string>
     <string name="f1_Flagship">Leviathan</string>
@@ -93,7 +92,6 @@
     <string name="Mothership">Event Horizon</string>
     <string name="Starbase">Starbase</string>
     <string name="Starbase2">Starbase MK2</string>
-    <string name="Wormship">Wormship</string>
     <string name="SmugglerShip">Smuggler ship</string>
     <string name="MerchantShip">Merchant ship</string>
     <string name="Companion_1s">Զամբյուղ Մ1</string>
@@ -304,5 +302,4 @@
     <string name="AcidMissile_L_1">Ծանր Թթվային Հրթիռ</string>
     <string name="HolyCannon">Սուրբ Թնդանոթ</string>
     <string name="Autopilot">Ավտոպիլոտ</string>
-    <string name="WormTailDevice">Օձային համակարգ</string>
 </resources>

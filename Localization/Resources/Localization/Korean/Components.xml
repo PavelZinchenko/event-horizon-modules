@@ -69,16 +69,6 @@
 <string name="f7_Flagship">제우스</string>
 <string name="f8_Flagship">둠스타</string>
 <string name="Mothership">이벤트 호라이즌</string>
-<string name="HyperDrive">하이퍼드라이브</string>
-<string name="HyperDriveDescription">은하를 가로질러 여행할수 있도록 만듭니다.</string>
-<string name="Hangar">격납고</string>
-<string name="HangarDescription">격납고에 있는 함선들만이 싸울수 있습니다.</string>
-<string name="RepairBay">정비소</string>
-<string name="RepairBayDescription">전투가 끝난뒤 함선들을 수리합니다.</string>
-<string name="EvacuationSystem">탈출장치</string>
-<string name="EvacuationSystemDescription">함선들이 전장에서 후퇴할수 있도록 만듭니다.</string>
-<string name="FuelTank">연료 탱크</string>
-<string name="FuelTankDescription">하이퍼드라이브를 위한 연료를 최대 10칸까지 채웁니다.</string>
 <string name="Companion_1s">포트 M1</string>
 <string name="Companion_1m">포트 M2</string>
 <string name="Companion_1l">포트 M3</string>
@@ -168,10 +158,6 @@
 <string name="DroneBay_M_A1">드론 격납고 A1</string>
 <string name="DroneBay_S_81">소형 드론 격납고 M81</string>
 <string name="DroneBay_M_81">드론 격납고 M81</string>
-<string name="DroneControlUnit">드론 조종 장치</string>
-<string name="DroneDamageAmplifier">드론 데미지 증폭기</string>
-<string name="DroneNavigationComputer">드론 항법 장치</string>
-<string name="DroneFactory">드론 공장</string>
 <string name="Pulsar_M_1">펄서</string>
 <string name="Pulsar_M_2">펄서 M2</string>
 <string name="AntiMatterBomb_L_1">대형 반물질 폭탄</string>

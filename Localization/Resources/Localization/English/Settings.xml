@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-    <string name="Language">English</string>
     <string name="LanguageLabel">Language:</string>
-    <string name="CombatLabel">Combat</string>
-    <string name="AudioLabel">Audio</string>
-    <string name="OtherLabel">Other</string>
-    <string name="SavedGameLabel">Saved game</string>
     <string name="MenuNewGame">New game</string>
     <string name="MenuContinueGame">Resume game</string>
     <string name="MenuCombat">Quick battle</string>
@@ -16,9 +11,7 @@
     <string name="DeleteConfirmationText">Do you really want to delete the saved game? (Your purchases will be saved)</string>
     <string name="RefreshGames">Refresh</string>
     <string name="Configure">Configure</string>
-    <string name="PowerSavingMode">Power saving mode</string>
     <string name="RunInBackground">Run the game in the background</string>
-    <string name="QuickTravel">Fast travel animation</string>
     <string name="CenterOnPlayer">Center on player</string>
     <string name="CameraZoom">Zoom</string>
     <string name="ShowDamageNumbers">Show Damage Numbers</string>
@@ -37,7 +30,6 @@
     <string name="EnableAutoSave">Automatically save game to cloud</string>
     <string name="GameLoadingText">Loading...</string>
     <string name="GameSavingText">Saving Game...</string>
-    <string name="AutoSave">AutoSave</string>
     <string name="ControlsJoystick">Joystick</string>
     <string name="ControlsThrust">Forward</string>
     <string name="ControlsLeft">Turn Left</string>
@@ -54,15 +46,13 @@
     <string name="SlideToMove">Move the ship by sliding your finger across the screen</string>
     <string name="UseJoystickForThrust">Control the engine using a joystick</string>
     <string name="StopWhenShooting">Turn off the engine when firing</string>
-    <string name="AutoLaunchDrones">Launch drones automatically</string>
     <string name="FloatingJoystick">Floating joystick</string>
     <string name="FixedZoom">Fixed player zoom</string>
     <string name="GraphicsQuality">Graphics quality</string>
     <string name="SignIn">Sign In</string>
     <string name="SignOut">Sign Out</string>
-    <string name="Achievements">Achievements</string>
     <string name="Difficulty">Difficulty level</string>
-    <string name="GameDifficultyInfo">The Higher difficulty makes enemies stronger, but also provides more loot. You cannot change the difficulty without starting a new game.</string>
+    <string name="GameDifficultyInfo">Higher difficulty makes enemies stronger, but also provides more loot. You cannot change the difficulty without starting a new game.</string>
     <string name="CombatDifficultyInfo">Higher difficulty level will make enemies stronger.</string>
     <string name="Easy">Easy</string>
     <string name="Normal">Hard</string>

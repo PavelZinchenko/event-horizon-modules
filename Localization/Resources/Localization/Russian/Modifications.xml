@@ -24,7 +24,6 @@
     <string name="Ship_HeatDefense">Высокая тепловая защита</string>
     <string name="Ship_KineticDefense">Высокая ударная защита</string>
     <string name="Ship_EnergyDefense">Высокая энергетическая защита</string>
-    <string name="Ship_ExtraBlueCells">Дополнительные ячейки для модулей</string>
     <string name="Ship_Lightweight">Вес корабля снижен на $1%</string>
     <string name="Ship_Infected">На $1% меньше брони, регенерация $2% / сек</string>
     <string name="Ship_UnlimitedRespawn">Может возродиться до $1 ${1|раз|раза|раз} за бой</string>

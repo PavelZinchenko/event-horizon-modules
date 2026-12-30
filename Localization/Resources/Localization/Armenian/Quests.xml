@@ -15,8 +15,6 @@
     <string name="PIRATES_ACTION_Ignore">Անտեսել</string>
     <string name="MessageCombatReward">Մարտից հետո մենք ինչ-որ ապրանք ստացանք։</string>
     <string name="ACTION_Continue">Շարունակել</string>
-    <string name="TUTORIAL_NAME">Ուղեցույց</string>
-    <string name="TUTORIAL_DESCRIPTION">Եթե դուք խաղում առաջին անգամ, ապա խորհուրդ է տրվում սկզբից անցնել ուղեցույցը։</string>
     <string name="TUTORIAL_Start">Ողջունում Եմ, Հրամանատար։ Դուք հանձնարարվել եք գլխավորել արշավախումբը այս հսկա տիեզերքում։ Բայց նախ, ես կսովորեցնեմ ձեզ ձեր առաքելության հիմունքները։</string>
     <string name="TUTORIAL_Info1">Ձեր նավը, Event Horizon-ը, հագեցած է  հիպերշարժիչով, որը թույլ է տալիս Ձեզ ճամփորդել աստղերով մեկ։</string>
     <string name="TUTORIAL_Training">Այն կարող է նաեւ տեղաձոխել մի քանի ռազմանավեր, եթե դուք հանդիպեք հակառակորդի։ Ցանկանում եք փորձել դրանք գործողության մեջ?</string>
@@ -30,13 +28,6 @@
     <string name="WORM_Message">Մենք գտանք մի հսկա տիեզերական որդ։ Դա վտանգավոր է թվում։ Ինչ անենք։</string>
     <string name="WORM_ACTION_Attack">Հարձակվել</string>
     <string name="WORM_ACTION_Ignore">Անտեսել</string>
-    <string name="SOS_Message">Մենք հայտնաբերեցինք մի փարոսի ազդանշան:</string>
-    <string name="SOS_ACTION_Respond">Գնալ դեպի ազդանշանի գտնվելու վայրը\n(պահանջվում է $1 վառելիք)</string>
-    <string name="SOS_ACTION_Ignore">Անտեսել</string>
-    <string name="SOS_DEADSHIP_Message">Մենք գտանք մի խիստ վնասված նավ։. Նա կարծես լքված է։</string>
-    <string name="SOS_DEADSHIP_Salvaged">Մենք գթանք ինչ-որ օգտակար բան</string>
-    <string name="SOS_DEADSHIP_ACTION_Repair">Փորձել վերականգնել այն\n($1 ${1 / դրամ / դրամ} պահանջվում է)</string>
-    <string name="SOS_DEADSHIP_ACTION_Salvage">Օգտակար իրերի որոնում</string>
     <string name="SOS_OUTOFFUEL_Message">Ողջունում եմ! Մեզ մոտ վերջացել է վառելիքը, և մենք չենք կարող դուրս գալ այդ աստղային համակարգից։  Կարող եք օգնել մեզ:</string>
     <string name="SOS_OUTOFFUEL_Reward">Շնորհակալություն ! Ընդունիր սա որպես պարգև։</string>
     <string name="SOS_OUTOFFUEL_ACTION_Give">Տալ նրանց մի քիչ վառելիք</string>
@@ -91,7 +82,6 @@
     <string name="Beacon_Merchant_Loot">Ապրանքների մեծ մասը ոչնչացվել է մարտի ժամանակ ։  Սակայն դուք կարողացաք փրկել ինչ-որ մի օգտակար բան։</string>
     <string name="Quest_ComingSoon">Այս պատմությունը դեռ չի ավարտվել: Այն կշարունակվի շուտով:</string>
     <string name="Condition_GoToStar">Գնացեք դեպի  $1 աստղային համակարգը</string>
-    <string name="SOS_EMPTY_Message">Մենք հասանք նպատակակետին, բայց հետաքրքիր բան չգտանք։</string>
     <string name="HappyEaster_Message1">Էյ կապիտան! Վաղուց չեմ տեսել ձեզ! Ցանկանում եմ ձեզ հիանալի Զատիկ! Ահա ձեր ձուն.</string>
     <string name="HappyEaster_Message2">Էյ կապիտան! Մի անհանգստացեք, ոչինչ չի պատահել. Ես պարզապես ուզում եմ ձեզ մաղթել երջանիկ Զատիկ։ Ահա ձեր ձուն։</string>
     <string name="HappyEaster_Message3">Ողջունում Եմ, Հրամանատար։ Ես ձեզ համար նվեր ունեմ: Մախթում եմ ձեզ հիանալի Զատիկ!</string>

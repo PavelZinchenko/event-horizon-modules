@@ -14,7 +14,6 @@
     <string name="DuelLevelRequirements">Tu clase de nave debe ser $1 o inferior.</string>
     <string name="ExplorationLevelName">Desconocido</string>
     <string name="ExplorationLevelDescription">Nuestros escáneres de largo alcance detectaron alguna actividad sospechosa aquí. Debemos investigarlo.</string>
-    <string name="ExplorationLevelWarning">¿Quieres abortar la misión? No podrás volver.</string>
     <string name="InfectedLevelName">Colonia infectada</string>
     <string name="InfectedLevelDescription">Esta colonia fue infectada con un patógeno desconocido.</string>
     <string name="EmptyLevelName">Sistema estelar</string>
@@ -34,7 +33,6 @@
     <string name="EnterInviteCode">Ingresar código de invitación</string>
     <string name="PvpMerchantName">Bazar Negro $1</string>
     <string name="PvpMerchantDescription">Un mercado secreto de objetos raros y prohibidos de todas las estrellas.</string>
-    <string name="ComingSoon">Próximamente...</string>
     <string name="PvpDuelSeriesName">Serie de duelos $1</string>
     <string name="PvpDuelSeriesDescription">Enfréntate a las naves de otros jugadores en combates uno contra uno.</string>
     <string name="PvpDuelTrainingName">Partido de práctica de duelo</string>

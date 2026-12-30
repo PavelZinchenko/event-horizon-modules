@@ -9,16 +9,12 @@
     <string name="CapturedStarInfo">$1\nNivel: $2</string>
     <string name="ExtractionLabel">Recogiendo...</string>
     <string name="AddNote">Añadir nota</string>
-    <string name="PlanetTemperature">Temperatura</string>
-    <string name="PlanetToxicity">Toxicidad</string>
-    <string name="PlanetHostility">Hostilidad</string>
     <string name="ExplorationProgress">$1% explorado</string>
     <string name="NotExplored">Aún sin explorar</string>
     <string name="ObjectStarBase">Base estelar</string>
     <string name="ObjectSurvival">Supervivencia</string>
     <string name="ObjectBoss">Nave insignia</string>
     <string name="ObjectWormhole">Agujero de gusano</string>
-    <string name="ObjectMultiplayer">Multijugador</string>
     <string name="ObjectArena">Arena</string>
     <string name="ObjectChallenge">Desafío</string>
     <string name="ObjectBlackMarket">Base de contrabandistas</string>

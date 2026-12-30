@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-    <string name="CloudGameLoaded">Game loaded succesfully</string>
-    <string name="CloudGameSaved">Game saved succesfully</string>
+    <string name="CloudGameLoaded">Game loaded successfully</string>
+    <string name="CloudGameSaved">Game saved successfully</string>
     <string name="CloudOperationFailed">Operation failed:\n$1</string>
     <string name="BadSavegameError">Bad saved game format</string>
     <string name="GoogleSingInRequired">Google Play authentication is required</string>

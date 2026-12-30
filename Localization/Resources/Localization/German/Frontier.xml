@@ -1,24 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-    <string name="StoreButton">Händler</string>
     <string name="TryAgain">Erneut versuchen</string>
     <string name="GiveUp">Aufgeben</string>
     <string name="Continue">Fortfahren</string>
-    <string name="SellAll">alles verkaufen</string>
     <string name="AllEnemies">Kommt alle her!</string>
     <string name="Never">nein danke</string>
-    <string name="CreateItem">Herstellen</string>
     <string name="AbortMission">Auftrag abbrechen</string>
-    <string name="StartGame">Spiel starten</string>
     <string name="GameLevel">Level $1</string>
     <string name="TutorialLevel">Tutorial $1</string>
     <string name="GalaxyMap">Galaxiekarte</string>
     <string name="EnemyShips">Gegner: $1</string>
-    <string name="LowQualityMode">niedrige Grafikqualität</string>
     <string name="NewGame">neues Spiel</string>
     <string name="WatchAdCombat">Schaue Videowerbung</string>
-    <string name="WatchAdSkills">Schaue Videowerbung</string>
-    <string name="MoreGames">Mehr Spiele</string>
     <string name="DefeatedText">Du wurdest besiegt!</string>
     <string name="ShipUnlockedMessage">Neues Schiff verfügbar!</string>
     <string name="LevelCompletedMessage">Level abgeschlossen!</string>
@@ -32,9 +25,6 @@ Wir kämpfen für Geld.</string>
 Ich kann hochqualitative Schiffsmodule herstellen.</string>
     <string name="SantaShipInfo">Ho! Ho! Ho!
 Fröhliche Weihnachten!</string>
-    <string name="ExperienceTitle">Schiffserfahrung</string>
-    <string name="SkillPoints">Fertigkeitspunkte verfügbar -</string>
-    <string name="SkillLevel">(Level $1)</string>
     <string name="SkillNotAvaialble">Erreiche Level $1 um diese Verbesserung freizuschalten</string>
     <string name="CurrentLevel">derzeitiges Level -</string>
     <string name="NextLevel">Nächstes Level -</string>
@@ -44,11 +34,7 @@ Fröhliche Weihnachten!</string>
     <string name="LevelUp">Level $1 erreicht</string>
     <string name="MerchantDeclineMessage">Ich möchte diesen Müll nicht kaufen</string>
     <string name="SmugglerDeclineMessage">Ich kaufe nur hochqualitative Gegenstände</string>
-    <string name="LocationCargoHold">im Frachtraum gelagert</string>
-    <string name="LocationShip">auf dem Schiff installiert</string>
-    <string name="LocationStarbase">auf der Sternenbasis installiert</string>
     <string name="MaxUpgradeLevel">Höchstmögliches Level wurde erreicht</string>
-    <string name="UpgradeText">Auf Level $1 verbessern</string>
     <string name="ShipAttackDescription">Das Schiff das du kontrollierst teilt $1% mehr Schaden aus</string>
     <string name="ShipDefenseSkill">Schiffsabwehr</string>
     <string name="ShipDefenseDescription">Das Schiff das du kontrollierst hat $1% mehr Schilde und Rüstung</string>
@@ -86,7 +72,6 @@ Benutze diese Module um die Sternenbasis zu verbessern:</string>
     <string name="DailyMissionName">täglicher Auftrag</string>
     <string name="DailyMissionDescription">Dies ist ein Spezialauftrag. Er wird sehr schwer sein, allerdings wird er die Belohnung wert sein.</string>
     <string name="DailyMissionRequirements">Dieser Auftrag wurde heute schon einmal beendet. Komm morgen wieder.</string>
-    <string name="ExplorationLevelWarning">Möchtest du wirklich diesen Auftrag abbrechen? Du kannst nicht zurückkehren.</string>
     <string name="CommandPoints">Kommandopunkte:</string>
     <string name="NotEnoughCP">Nicht genug Kommandopunkte</string>
     <string name="UpgradeItemWithBp">Verbessere das Modul und verbrauche eine Blaupause</string>

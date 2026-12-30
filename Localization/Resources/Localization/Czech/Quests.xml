@@ -15,8 +15,6 @@
     <string name="PIRATES_ACTION_Ignore">Ignorovat</string>
     <string name="MessageCombatReward">Po bitvě jsme získali nějaké věci</string>
     <string name="ACTION_Continue">Pokračovat</string>
-    <string name="TUTORIAL_NAME">Úvod</string>
-    <string name="TUTORIAL_DESCRIPTION">Pokud hrajete poprvé, doporučujeme nejdříve vyzkoušet tutorial.</string>
     <string name="TUTORIAL_Start">Zdravím, Kapitáne. Máte za úkol vést expedici v hlubokém vesmíru. Ale nejprve vás naučím základy hry.</string>
     <string name="TUTORIAL_Info1">Vaše loď, Event Horizon, je vybavena hyperpohonem, díky kterému můžete cestovat mezi hvězdami.</string>
     <string name="TUTORIAL_Training">Může taky vézt několik bojových lodí, v případě, že potkáte nepřátele. Přejete si je vyzkoušet v akci?</string>
@@ -30,13 +28,6 @@
     <string name="WORM_Message">Narazili jsme na obrovského vesmírného červa. Vypadá nebezpečně. Co máme udělat?</string>
     <string name="WORM_ACTION_Attack">Zaútočit</string>
     <string name="WORM_ACTION_Ignore">Ignorovat</string>
-    <string name="SOS_Message">Detekovali jsme signál.</string>
-    <string name="SOS_ACTION_Respond">Letět ke zdroji signálu\n(Spotřeba paliva $1)</string>
-    <string name="SOS_ACTION_Ignore">Ignorovat</string>
-    <string name="SOS_DEADSHIP_Message">Objevili jsme velmi poškozenou loď. Vypadá opuštěně.</string>
-    <string name="SOS_DEADSHIP_Salvaged">Našli jsme něco užitečného.</string>
-    <string name="SOS_DEADSHIP_ACTION_Repair">Pokusit se o opravu.\n(1$ ${1|kredit|kreditů} potřeba)</string>
-    <string name="SOS_DEADSHIP_ACTION_Salvage">Hledat užitečné věci.</string>
     <string name="SOS_OUTOFFUEL_Message">Zdravím! Došlo nám palivo a nemůžeme se dostat z této hvězdné soustavy. Pomůžete nám?</string>
     <string name="SOS_OUTOFFUEL_Reward">Velmi děkuji! Vezměte si toto jako odměnu.</string>
     <string name="SOS_OUTOFFUEL_ACTION_Give">Dát jim trochu paliva</string>
@@ -91,7 +82,6 @@
     <string name="Beacon_Merchant_Loot">Většina zboží byla zničena během bitvy, ovšem, podařilo se vám něco zachránit.</string>
     <string name="Quest_ComingSoon">Tento příběh ještě neskončil. Bude brzy pokračovat.</string>
     <string name="Condition_GoToStar">Leť do $1 sluneční soustavy.</string>
-    <string name="SOS_EMPTY_Message">Dostali jsme se ke zdroji ale nenašli jsme nic zajímavého.</string>
     <string name="HappyEaster_Message1">Hej kapitáne! Dlouho jsme se neviděli! Mějte egg-celentní Velikonoce! Zde je vaše vajíčko.</string>
     <string name="HappyEaster_Message2">Hej kapitáne! Hlavu vzhůru, nic se nestalo. Jen vám chci popřát veselé Velikonoce. Zde je vaše vajíčko.</string>
     <string name="HappyEaster_Message3">Zdravím, Kapitáne. Mám pro vás zásilku. Přeju egg-celentní Velikonoce!</string>

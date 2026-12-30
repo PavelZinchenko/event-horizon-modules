@@ -7,14 +7,13 @@
     <string name="SurvivalLevelName">Survival - $1</string>
     <string name="SurvivalLevelDescription">In the survival mode you keep all loot and experience even if you lose the battle. Also there will be a special reward if you manage to win.</string>
     <string name="DailyMissionName">Daily Mission</string>
-    <string name="DailyMissionDescription">This is a special mission. It is pretty hard but the reward worth it.</string>
+    <string name="DailyMissionDescription">This is a special mission. It is pretty hard, but the reward is worth it.</string>
     <string name="DailyMissionRequirements">This mission has been completed for today. Come back tomorrow.</string>
     <string name="DuelLevelName">Duel - $1</string>
     <string name="DuelLevelDescription">Win a duel to unlock this ship. Attack and defense bonuses are not working here.</string>
     <string name="DuelLevelRequirements">Your ship class must be $1 or smaller.</string>
     <string name="ExplorationLevelName">Unknown</string>
     <string name="ExplorationLevelDescription">Our long-range scanners detected some suspicious activity here. We should investigate it.</string>
-    <string name="ExplorationLevelWarning">Are you sure you want to abort the mission? You won\'t be able to return.</string>
     <string name="InfectedLevelName">Infected colony</string>
     <string name="InfectedLevelDescription">This colony was infected with an unknown pathogen.</string>
     <string name="EmptyLevelName">Star system</string>
@@ -34,7 +33,6 @@
     <string name="EnterInviteCode">Enter Invite Code</string>
     <string name="PvpMerchantName">Black Bazaar $1</string>
     <string name="PvpMerchantDescription">A secret marketplace for rare and banned items from across the stars.</string>
-    <string name="ComingSoon">Coming Soon...</string>
     <string name="PvpDuelSeriesName">Duel series $1</string>
     <string name="PvpDuelSeriesDescription">Take on other players' ships in one-on-one fights.</string>
     <string name="PvpDuelTrainingName">Duel Practice Match</string>

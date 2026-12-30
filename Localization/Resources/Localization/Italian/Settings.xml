@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-    <string name="Language">Italiano</string>
     <string name="LanguageLabel">Lingua:</string>
-    <string name="CombatLabel">Combattimento</string>
-    <string name="AudioLabel">Audio</string>
-    <string name="OtherLabel">Altro</string>
-    <string name="SavedGameLabel">Partita salvata</string>
     <string name="MenuNewGame">Nuova partita</string>
     <string name="MenuContinueGame">Riprendi partita</string>
     <string name="MenuCombat">Sfida rapida</string>
@@ -15,8 +10,6 @@
     <string name="DeleteConfirmationText">Vuoi veramente cancellare la partita salvata? (I tuoi acquisti verranno mantenuti)</string>
     <string name="RefreshGames">Ricarica</string>
     <string name="Configure">Configura</string>
-    <string name="PowerSavingMode">Modalità risparmio energetico</string>
-    <string name="QuickTravel">Animazione di viaggio veloce</string>
     <string name="CenterOnPlayer">Centra sul giocatore</string>
     <string name="CameraZoom">Zoom</string>
     <string name="ShowDamageNumbers">Mostra danni inflitti</string>
@@ -34,7 +27,6 @@
     <string name="EnableAutoSave">Salva automaticamente la partita su GooglePlay</string>
     <string name="GameLoadingText">Caricamento...</string>
     <string name="GameSavingText">Salvataggio in corso...</string>
-    <string name="AutoSave">Auto Salvataggio</string>
     <string name="ControlsJoystick">Joystick</string>
     <string name="ControlsThrust">Avanti</string>
     <string name="ControlsLeft">Gira a sinistra</string>
@@ -51,10 +43,8 @@
     <string name="SlideToMove">Muovi la nave scorrendo il dito sullo schermo</string>
     <string name="UseJoystickForThrust">Controlla i motori usando il joystick</string>
     <string name="StopWhenShooting">Spegni i motori mentre stai sparando</string>
-    <string name="AutoLaunchDrones">Lancia i droni automaticamente</string>
     <string name="SignIn">Accedi</string>
     <string name="SignOut">Esci</string>
-    <string name="Achievements">Obiettivi</string>
     <string name="Difficulty">Livello di difficoltà</string>
     <string name="GameDifficultyInfo">Il livello di difficoltà più alto renderà i nemici più forti, ma ti fornirà ricompense maggiori. Non puoi cambiare il livello di difficoltà senza iniziare una nuova partita.</string>
     <string name="CombatDifficultyInfo">Il livello di difficoltà più alto renderà i nemici più forti.</string>

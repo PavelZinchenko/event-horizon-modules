@@ -9,16 +9,12 @@
     <string name="CapturedStarInfo">$1\n等级: $2</string>
     <string name="ExtractionLabel">采集中...</string>
     <string name="AddNote">添加标记</string>
-    <string name="PlanetTemperature">温度</string>
-    <string name="PlanetToxicity">毒性</string>
-    <string name="PlanetHostility">敌对状态</string>
     <string name="ExplorationProgress">探索进度$1%</string>
     <string name="NotExplored">未探索</string>
     <string name="ObjectStarBase">太空要塞</string>
     <string name="ObjectSurvival">生存</string>
     <string name="ObjectBoss">旗舰</string>
     <string name="ObjectWormhole">虫洞</string>
-    <string name="ObjectMultiplayer">多人游戏</string>
     <string name="ObjectArena">竞技场</string>
     <string name="ObjectChallenge">挑战</string>
     <string name="ObjectBlackMarket">黑市</string>

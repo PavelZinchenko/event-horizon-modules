@@ -1,18 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
     <string name="CraftLevel">Nivel requerido:</string>
-    <string name="CraftPrice">Precio:</string>
     <string name="CraftCommonItem">Crear objeto de calidad común</string>
     <string name="CraftImprovedItem">Crear objeto de calidad mejorada</string>
     <string name="CraftSuperiorItem">Crear objeto de calidad superior</string>
     <string name="CraftNotAvailable">No disponible para este objeto</string>
-    <string name="CraftItem">Crear objeto común</string>
-    <string name="RareResourceLabel">Recursos raros</string>
-    <string name="RareResource">Ingrediente de fabricación</string>
-    <string name="CraftQueue">Producción</string>
-    <string name="CraftCompleted">Completado</string>
-    <string name="CraftInQueue">Esperando</string>
-    <string name="EmptyBuildQueue">La cola de construcción está vacía</string>
     <string name="Blueprint">Plano: $1</string>
     <string name="Shipyard">Astillero</string>
     <string name="UpgradeShipDescription">ADVERTENCIA: Si mejoras esta nave, su nivel disminuirá en $1.</string>

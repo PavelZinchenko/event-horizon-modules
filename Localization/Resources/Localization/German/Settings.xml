@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-    <string name="Language">Deutsch</string>
     <string name="LanguageLabel">Sprache:</string>
-    <string name="CombatLabel">Kampf</string>
-    <string name="AudioLabel">Audio</string>
-    <string name="OtherLabel">Andere</string>
-    <string name="SavedGameLabel">Gespeichertes Spiel</string>
     <string name="MenuNewGame">Neues Spiel</string>
     <string name="MenuContinueGame">Fortsetzen</string>
     <string name="MenuCombat">Freies Spiel</string>
@@ -15,8 +10,6 @@
     <string name="DeleteConfirmationText">Bist du absolut sicher, dass du deine Daten löschen willst? (Einkäufe bleiben erhalten)</string>
     <string name="RefreshGames">Aktualisieren</string>
     <string name="Configure">Einstellen</string>
-    <string name="PowerSavingMode">Energiesparmodus</string>
-    <string name="QuickTravel">Schnellreise Animation</string>
     <string name="CenterOnPlayer">Auf Spieler zetrieren</string>
     <string name="CameraZoom">Zoom</string>
     <string name="ShowDamageNumbers">Zeige Schadensnummern</string>
@@ -31,7 +24,6 @@
     <string name="RestorePurchases">Einkäufe wiederherstellen</string>
     <string name="EnableAutoSave">Spielstand automatisch in der Cloud speichern</string>
     <string name="GameSavingText">Spiel wird gespeichert...</string>
-    <string name="AutoSave">AutoSpeichern</string>
     <string name="ControlsJoystick">Joystick</string>
     <string name="ControlsThrust">Vorwärts</string>
     <string name="ControlsLeft">Nach links drehen</string>
@@ -48,10 +40,8 @@
     <string name="SlideToMove">Zum Bewegen des Schiffs, ziehe den Finger über den Bildschirm:</string>
     <string name="UseJoystickForThrust">Antriebe durch bewegen des Joysticks kontrollieren</string>
     <string name="StopWhenShooting">Antriebe während dem Feuern ausschalten</string>
-    <string name="AutoLaunchDrones">Drohnen automatisch aussenden</string>
     <string name="SignIn">Anmelden</string>
     <string name="SignOut">Abmelden</string>
-    <string name="Achievements">Errungenschaften</string>
     <string name="Difficulty">Schwierigkeit</string>
     <string name="GameDifficultyInfo">Der höhere Schwierigkeitsgrad macht die Gegner stärker, aber du erhältst bessere Belohnung. Du kannst die Schwierigkeit nicht ändern ohne ein neues Spiel zu starten.</string>
     <string name="CombatDifficultyInfo">Der höhere Schwierigkeitsgrad macht die Gegner stärker.</string>

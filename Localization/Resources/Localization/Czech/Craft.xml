@@ -1,18 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
     <string name="CraftLevel">Požadovaný level:</string>
-    <string name="CraftPrice">Cena:</string>
     <string name="CraftCommonItem">Vytvořit item běžné kvality</string>
     <string name="CraftImprovedItem">Vytvořit item lepší kvality</string>
     <string name="CraftSuperiorItem">Vytvořit item nejlepší kvality</string>
     <string name="CraftNotAvailable">Nedostupné pro tento item</string>
-    <string name="CraftItem">Vytvořit běžný item</string>
-    <string name="RareResourceLabel">Vzácné suroviny</string>
-    <string name="RareResource">Crafting ingredience</string>
-    <string name="CraftQueue">Produkce</string>
-    <string name="CraftCompleted">Hotovo</string>
-    <string name="CraftInQueue">Čekání</string>
-    <string name="EmptyBuildQueue">Fronta stavění je prázdná</string>
     <string name="Blueprint">Blueprint: $1</string>
     <string name="Shipyard">Přístav</string>
     <string name="UpgradeShipDescription">VAROVÁNÍ: Pokud vylepšíte loď, její level se sníží o $1.</string>

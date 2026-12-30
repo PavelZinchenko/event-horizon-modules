@@ -4,10 +4,8 @@
     <string name="ArenaRating">对手舰队评分：</string>
     <string name="ConnectionError">无法连接到服务器，请稍后再试。</string>
     <string name="ArenaTraining">与你自己的船只进行练习战斗。</string>
-    <string name="ArenaFight">挑战这个对手。</string>
     <string name="ArenaShop">选择你的奖励。</string>
     <string name="ArenaFindOpponent">寻找对手。</string>
-    <string name="ArenaEmptyFleet">你的机库中没有任何船只。</string>
     <string name="ArenaShipNotAllowed">某些船被禁用。</string>
     <string name="ArenaBattlesAvailable">剩余 $1 ${1|次|次}可挑战</string>
     <string name="ArenaMoreBattles">买十次挑战次数</string>

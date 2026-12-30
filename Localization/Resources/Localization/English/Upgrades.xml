@@ -9,7 +9,7 @@
     <string name="DefenseBooster">Heavy Armor</string>
     <string name="DefenseBoosterDesc">Increases defense of all ships by $1%</string>
     <string name="FuelTankCapacity">Increased fuel tanks</string>
-    <string name="FuelTankCapacityDesc">Fuel tanks capcity +$1</string>
+    <string name="FuelTankCapacityDesc">Fuel tank capacity +$1</string>
     <string name="MainEnginePower">Improved Engine</string>
     <string name="MainEnginePowerDesc">Flight range +$1%, Speed +$2%</string>
     <string name="MainRescueUnit">Rescue Unit</string>
@@ -47,5 +47,5 @@
     <string name="ShieldRechargeNode">Accelerated Shields</string>
     <string name="ShieldRechargeDesc">Energy shields recharge $1% faster</string>
     <string name="ExceedTheLimitsNode">Exceed the limits</string>
-    <string name="ExceedTheLimitsDesc">The level of your ships is not limited to 100 anymore</string>
+    <string name="ExceedTheLimitsDesc">The level of your ships is not limited to $1 anymore</string>
 </resources>

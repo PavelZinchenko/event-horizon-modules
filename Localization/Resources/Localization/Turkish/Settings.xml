@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-    <string name="Language">Türkçe</string>
     <string name="LanguageLabel">Dil:</string>
-    <string name="CombatLabel">Çarpışma</string>
-    <string name="AudioLabel">Ses</string>
-    <string name="OtherLabel">Diğer</string>
-    <string name="SavedGameLabel">Kayıtlı oyun</string>
     <string name="MenuNewGame">Yeni oyun</string>
     <string name="MenuContinueGame">Oyuna devam et</string>
     <string name="MenuCombat">Hızlı savaş</string>
@@ -15,8 +10,6 @@
     <string name="DeleteConfirmationText">Gerçekten kayıtlı oyunu silmek istiyormusun? (Satın aldıkların duracak)</string>
     <string name="RefreshGames">Yenile</string>
     <string name="Configure">Yapılandır</string>
-    <string name="PowerSavingMode">Güç tasarrufu modu</string>
-    <string name="QuickTravel">Hızlı seyahat animasyonu</string>
     <string name="CenterOnPlayer">Oyuncuyu ortala</string>
     <string name="CameraZoom">Yakınlaştır</string>
     <string name="ShowDamageNumbers">Hasar Sayılarını Göster</string>
@@ -34,7 +27,6 @@
     <string name="EnableAutoSave">Buluta otomatik olarak oyunu kaydet</string>
     <string name="GameLoadingText">Yükleniyor...</string>
     <string name="GameSavingText">Kaydediliyor...</string>
-    <string name="AutoSave">Otomatik Kayıt</string>
     <string name="ControlsJoystick">Joystick</string>
     <string name="ControlsThrust">İleri</string>
     <string name="ControlsLeft">Sola Dön</string>
@@ -51,13 +43,11 @@
     <string name="SlideToMove">Gemiyi parmağını ekran boyunca kaydırarak hareket ettirin.</string>
     <string name="UseJoystickForThrust">Motoru joystick yardımıyla kontrol edin</string>
     <string name="StopWhenShooting">Ateş ederken motoru kapat</string>
-    <string name="AutoLaunchDrones">Drone\'ları otomatik başlat</string>
     <string name="FloatingJoystick">Gezici joystick</string>
     <string name="FixedZoom">Sabit oyuncu yakınlaştırması</string>
     <string name="GraphicsQuality">Grafik kalitesi</string>
     <string name="SignIn">Giriş Yap</string>
     <string name="SignOut">Çıkış Yap</string>
-    <string name="Achievements">Başarılar</string>
     <string name="Difficulty">Zorluk seviyesi</string>
     <string name="GameDifficultyInfo">Yüksek zorluk, düşmanları daha güçlü yapar, ancak daha çok ganimet sağlar. Yeni bir oyuna başlamadan zorluğu değiştiremezsiniz.</string>
     <string name="CombatDifficultyInfo">Yüksek zorluk seviyesi düşmanları daha güçlü yapacaktır.</string>

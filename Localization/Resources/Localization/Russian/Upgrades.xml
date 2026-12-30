@@ -47,5 +47,5 @@
     <string name="ShieldRechargeNode">Быстрое восстановление</string>
     <string name="ShieldRechargeDesc">Энергетические щиты восстанавливаются на $1% быстрее</string>
     <string name="ExceedTheLimitsNode">Превзойди свои пределы</string>
-    <string name="ExceedTheLimitsDesc">Уровень ваших кораблей больше не ограничен 100</string>
+    <string name="ExceedTheLimitsDesc">Уровень ваших кораблей больше не ограничен $1</string>
 </resources>

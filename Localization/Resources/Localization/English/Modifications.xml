@@ -23,7 +23,6 @@
     <string name="Ship_HeatDefense">Increased heat resistance</string>
     <string name="Ship_KineticDefense">Increased kinetic resistance</string>
     <string name="Ship_EnergyDefense">Increased energy resistance</string>
-    <string name="Ship_ExtraBlueCells">Extra equipment slots</string>
     <string name="Ship_Lightweight">Ship weight reduced by $1%</string>
     <string name="Ship_Infected">$1% less armor, regenerates $2% / sec</string>
     <string name="Ship_UnlimitedRespawn">Can respawn up to $1 ${1|time|times} per battle</string>

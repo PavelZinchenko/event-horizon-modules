@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-    <string name="Language">Magyar</string>
     <string name="LanguageLabel">Nyelv:</string>
-    <string name="CombatLabel">Harc</string>
-    <string name="AudioLabel">Hang</string>
-    <string name="OtherLabel">Egyéb</string>
-    <string name="SavedGameLabel">Játékmentés</string>
     <string name="MenuNewGame">Új játék</string>
     <string name="MenuContinueGame">Folytatás</string>
     <string name="MenuCombat">Gyors ütközet</string>
@@ -15,9 +10,7 @@
     <string name="DeleteConfirmationText">Biztosan törölni akarod a mentésed? (A vásárlásaid megmaradnak)</string>
     <string name="RefreshGames">Frissítés</string>
     <string name="Configure">Konfigurálás</string>
-    <string name="PowerSavingMode">Energiatakarékos mód</string>
     <string name="RunInBackground">Játék futtatása a háttérben</string>
-    <string name="QuickTravel">Gyors utazás animáció</string>
     <string name="CenterOnPlayer">Játékos mindig középen</string>
     <string name="CameraZoom">Nagyítás</string>
     <string name="ShowDamageNumbers">Sebzésértékek mutatása</string>
@@ -35,7 +28,6 @@
     <string name="EnableAutoSave">Játék automatikus mentése a felhőbe</string>
     <string name="GameLoadingText">Töltés...</string>
     <string name="GameSavingText">Mentés...</string>
-    <string name="AutoSave">Automata Mentés</string>
     <string name="ControlsJoystick">Botkormány</string>
     <string name="ControlsThrust">Előre</string>
     <string name="ControlsLeft">Balra Fordul</string>
@@ -51,11 +43,9 @@
     <string name="SlideToMove">Hajó irányítása az ujj képernyőn való végighúzásával</string>
     <string name="UseJoystickForThrust">Hajtómű irányítása botkormánnyal</string>
     <string name="StopWhenShooting">Hajtómű leállítása tüzeléskor</string>
-    <string name="AutoLaunchDrones">Drónok automatikus indítása</string>
     <string name="GraphicsQuality">Grafikus minőség</string>
     <string name="SignIn">Bejelentkezés</string>
     <string name="SignOut">Kijelentkezés</string>
-    <string name="Achievements">Teljesítmények</string>
     <string name="Difficulty">Nehézségi szint</string>
     <string name="GameDifficultyInfo">Magasabb nehézségen az ellenségek erősebbek, de több zsákmányt is adnak. A nehézségi szint nem változtatható új játék indítása nélkül.</string>
     <string name="CombatDifficultyInfo">Magasabb nehézségen az ellenségek erősebbek.</string>

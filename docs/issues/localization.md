@@ -6,7 +6,7 @@ This file records problems in `Assets/ModulesShared/Localization/`, in its catal
 | --- | --- |
 | [DB5](../../../../docs/issues/database.md#db5-error-handling-differs-by-storage) | Two catalogs for one language in a mod make the mod fail (`Dictionary.Add`). |
 
-The analysis was done by reading the code and by parsing all catalogs with a script on 2026-10-12. No issue was reproduced in Play Mode. Each issue has a severity (High, Medium, or Low) and a status:
+The analysis was done by reading the code and by parsing all catalogs with a script on 2026-10-12, and the catalogs were checked again on 2026-12-30. Fixed issues are removed, and the others keep their numbers. No issue was reproduced in Play Mode. Each issue has a severity (High, Medium, or Low) and a status:
 
 - **Confirmed** – the code path is certain. The failure follows directly from the code and the data.
 - **Confirmed (latent)** – the code path is certain, but built-in data or current scenes do not trigger it. Mod data or a future change can.
@@ -17,23 +17,6 @@ Defects use Where / Failure / Fix. Structural issues use Problem / Evidence / Di
 All catalog paths below are relative to [`Resources/Localization/`](../../Localization/Resources/Localization).
 
 ## Defects
-
-### L1. Polish plural strings have too few forms
-
-**Severity:** Medium. **Status:** Confirmed.
-
-**Where.** The Polish plural rule returns form 1, 2, or 3. These Polish values give only two forms:
-
-| Key | File |
-| --- | --- |
-| `PlayerExperience` | [Polish/Common.xml:7](../../Localization/Resources/Localization/Polish/Common.xml#L7) |
-| `OutOfSpaceWarning` | [Polish/Constructor.xml:71](../../Localization/Resources/Localization/Polish/Constructor.xml#L71) |
-| `SalvageDronesDescription` (two plural blocks) | [Polish/Frontier.xml:93](../../Localization/Resources/Localization/Polish/Frontier.xml#L93) |
-| `ExplorationCounter` | [Polish/Stars.xml:14](../../Localization/Resources/Localization/Polish/Stars.xml#L14) |
-
-**Failure.** For a count that selects form 3 (0, 5–20, 25–30, …), `AddPluralForm` reads `items[3]` and throws `IndexOutOfRangeException` ([Localization.cs:209](../../Localization/Scripts/Localization/Localization.cs#L209)). `GetString` catches it and shows the English text. A Polish player sees "The crew gained 5 experience points" in English. An exception is logged each time.
-
-**Fix.** Add the third form to each value. Add a catalog check that compares form counts with the rule (see [L18](#l18-there-is-no-validation-or-test)).
 
 ### L2. Polish and Czech plural rules are wrong
 
@@ -47,67 +30,17 @@ All catalog paths below are relative to [`Resources/Localization/`](../../Locali
 
 **Fix.** Polish: `1:1 12-14%100:3 2-4%10:2 *:3`. Czech: `1:1 2-4:2 *:3`, and add the 2–4 form to each Czech plural string. Check the other languages against the CLDR plural rules.
 
-### L3. Malformed placeholders in translations
-
-**Severity:** Medium. **Status:** Confirmed.
-
-**Where and failure.**
-
-| Entry | Text | What the player sees |
-| --- | --- | --- |
-| [Czech/Common.xml:7](../../Localization/Resources/Localization/Czech/Common.xml#L7) `PlayerExperience` | `%{1\|bod\|bodů}` | The literal `%{1\|bod\|bodů}`. |
-| [French/Upgrades.xml:18](../../Localization/Resources/Localization/French/Upgrades.xml#L18) `ShipLevelsRequirement` | `{1\|vaisseau\|vaisseaux}` without `$` | The literal braces. |
-| [Italian/Constructor.xml:66](../../Localization/Resources/Localization/Italian/Constructor.xml#L66) `OutOfSpaceWarning` | `${\|cella\|celle}` | No word. An exception is logged. |
-| [Armenian/Quests.xml:38](../../Localization/Resources/Localization/Armenian/Quests.xml#L38) `SOS_DEADSHIP_ACTION_Repair` | `${1 / դրամ / դրամ}` | No word. An exception is logged. |
-| [Armenian/Common.xml:136](../../Localization/Resources/Localization/Armenian/Common.xml#L136) `EnergyItem` | `+1$` | Always "+1", not the amount. |
-| [Armenian/Frontier.xml:74](../../Localization/Resources/Localization/Armenian/Frontier.xml#L74) `AttackBonus` | `+1$%` | Always "+1%". |
-| [Armenian/Frontier.xml:86](../../Localization/Resources/Localization/Armenian/Frontier.xml#L86), [line 112](../../Localization/Resources/Localization/Armenian/Frontier.xml#L112) | `$ 1%`, `1$` | Wrong or missing number. |
-| [Armenian/Modifications.xml:28](../../Localization/Resources/Localization/Armenian/Modifications.xml#L28) `Ship_Infected` | `$ 1%` | "1%", not the value. |
-| [Armenian/Upgrades.xml:14](../../Localization/Resources/Localization/Armenian/Upgrades.xml#L14), [line 45](../../Localization/Resources/Localization/Armenian/Upgrades.xml#L45) | `1$%`, `$ 1%` | Wrong number. |
-| [Czech/Quests.xml:38](../../Localization/Resources/Localization/Czech/Quests.xml#L38) `SOS_DEADSHIP_ACTION_Repair` | `(1$ ${1\|…})` | "1" instead of the cost. |
-| [Turkish/Common.xml:113](../../Localization/Resources/Localization/Turkish/Common.xml#L113) `InvitationReceived` | `$ 1` | "1" instead of the player name. |
-
-`ApplyParameters` drops a `$` that is not followed by a digit, letter, `{`, or `[` ([Localization.cs:162](../../Localization/Scripts/Localization/Localization.cs#L162)), so `$ 1` and `1$` lose the parameter silently.
-
-**Fix.** Correct the entries. Add the patterns `$ `, `N$`, `%{`, and `{N|` without `$` to a catalog check.
-
-### L4. Translations do not match the English parameters
-
-**Severity:** Medium. **Status:** Confirmed.
-
-**Where.** The script found 37 keys where a translation uses a different set of `$N` than English. Two groups:
-
-1. The translation drops `$1`. The number is not shown. Examples: Armenian `EnergyItem`, `HitPointsMod`, `WeightMod`, `ShieldStrengthDesc`; Czech `DefenseBonus`, `RangeMod`, `BulletVelocityMod`, `RepairRateMod`, `EnginePowerMod`; German `MainEnginePowerDesc`, `PlanetaryScannerDesc`; French `UpgradeShipDescription`; Spanish `BetterLootDescription`; Turkish `InvitationReceived`, `StarbaseAttackDescription`; Chinese, Hungarian, and Turkish `Ship_WeaponClassMod`.
-2. The translation adds `$1` where English has none. Examples: `SOS_OUTOFFUEL_ACTION_Give` in German ([Quests.xml:42](../../Localization/Resources/Localization/German/Quests.xml#L42)), Italian, Korean, Portuguese, and Turkish; `ArenaShipNotAllowed` in seven languages; Turkish `PlayerExperience` adds `$2`.
-
-**Failure.** For group 2, the caller passes no parameters. [QuestAction.cs:29](../../../Scripts/Legacy/GUI/ViewModel/Quests/QuestAction.cs#L29) calls `GetString(action.Text)` for the button `$SOS_OUTOFFUEL_ACTION_Give` ([ShipOutOfFuel.json:24](../../../Modules/Database/Resources/Database/Quests/QuestsBeacon/ShipOutOfFuel.json#L24)). With no parameters, `ApplyParameters` returns the value unchanged ([Localization.cs:100](../../Localization/Scripts/Localization/Localization.cs#L100)). A German player sees the button "$1 ${1|Einheit|Einheiten} Treibstoff geben.". `ArenaShipNotAllowed` has no caller, so it does no harm now.
-
-**Fix.** Make each translation use the English parameter set. Add the comparison to a catalog check.
-
 ### L5. Keys used by data and scenes are missing from every catalog
-
-**Severity:** Medium. **Status:** Confirmed.
-
-**Where.**
-- Component names in the built-in database: `$GravityBomb` ([GravityBomb.json](../../../Modules/Database/Resources/Database/Component/GravityBomb.json)), `$SuperStealth` ([SuperStealthField.json](../../../Modules/Database/Resources/Database/Component/SuperStealthField.json)), `$Teleporter_Boss` ([Teleporter_Boss1.json](../../../Modules/Database/Resources/Database/Component/Teleporter_Boss1.json) and two more), `$VampiricRay_L`, `$VampiricRay_M`, `$DroneBay_S_91`. English has `VampiricRay_L_1` and `VampiricRay_M_1`, not the names that the records use.
-- Ehopedia scene texts under a `CanvasLocalizer`: `$MenuShips`, `$MenuModules`, `$MenuWeapons`, `$MenuSatellites`, `$MenuFactions`, `$NoDescriptionText` ([EhopediaScene.unity](../../../Scenes/EhopediaScene.unity)). Ehopedia development is suspended and it does not ship, so this part is Low and needs action only when Ehopedia resumes.
-
-**Failure.** `GetString` returns the raw key. The player sees `$GravityBomb` wherever the component name shows. Whether these components are visible to the player was not checked.
-
-**Fix.** Add the keys to English, or correct the references. Add a check that every `$Key` in code, scenes, prefabs, and database JSON exists in English. The keys that code builds by concatenation (`$Class`, `$EmptySlot`, `$Object`, `$PlanetType`, `$ThreatLevel`) need an allow-list.
-
-### L6. Duplicate keys with different values
 
 **Severity:** Low. **Status:** Confirmed.
 
 **Where.**
-- English and Russian `Constructor.xml` define `EnergyDamage` and `HeatDamage` twice: "Energy damage" at [line 104–106](../../Localization/Resources/Localization/English/Constructor.xml#L104), "Energy" at [line 119–120](../../Localization/Resources/Localization/English/Constructor.xml#L119).
-- Korean defines `ChallengeDescription` twice in `Common.xml` with different texts, and `FuelTank` in both [Components.xml:80](../../Localization/Resources/Localization/Korean/Components.xml#L80) and [Constructor.xml:12](../../Localization/Resources/Localization/Korean/Constructor.xml#L12) with different texts.
-- Same-value duplicates exist in every language except Portuguese: `ChallengeDescription`, `MaxLevelReached` (`Common.xml` and `Frontier.xml`), `HeavyLightningCannon`.
+- Component names in the built-in database: `$SuperStealth` ([SuperStealthField.json](../../../Modules/Database/Resources/Database/Component/SuperStealthField.json)), `$Teleporter_Boss` ([Teleporter_Boss1.json](../../../Modules/Database/Resources/Database/Component/Teleporter_Boss1.json) and two more), `$VampiricRay_L`, `$VampiricRay_M`, `$DroneBay_S_91`. English has `VampiricRay_L_1` and `VampiricRay_M_1`, not the names that the records use.
+- Ehopedia scene texts under a `CanvasLocalizer`: `$MenuShips`, `$MenuModules`, `$MenuWeapons`, `$MenuSatellites`, `$MenuFactions`, `$NoDescriptionText` ([EhopediaScene.unity](../../../Scenes/EhopediaScene.unity)). Ehopedia development is suspended and it does not ship, so this part needs action only when Ehopedia resumes.
 
-**Failure.** The second value in a file is dead text. A translator who edits it sees no change. For the cross-file Korean `FuelTank`, the result depends on `Resources.LoadAll` order, which Unity does not specify. Each duplicate writes a log line on every load.
+**Failure.** `GetString` returns the raw key. The components have availability `None`, and only enemy builds use them. No normal way for a player to get one was found, so the owner decided to leave them as they are (2026-12-30).
 
-**Fix.** Remove the duplicates. If both meanings are needed, use two keys.
+**Fix.** If a component becomes available to players, add its key to English or correct the reference. Add a check that every `$Key` in code, scenes, prefabs, and database JSON exists in English. The keys that code builds by concatenation (`$Class`, `$EmptySlot`, `$Object`, `$PlanetType`, `$ThreatLevel`) need an allow-list.
 
 ### L7. Reload database does not reload localization
 
@@ -200,15 +133,15 @@ No built-in value hits these cases now. A translator or modder can.
 | L13.12 | [Languages.xml](../../Localization/Resources/Localization/Languages.xml) | Display names: "Française" should be "Français"; "Türk" should be "Türkçe". The `iso` attribute is never read. | Confirmed |
 | L13.13 | [Localization.cs:115](../../Localization/Scripts/Localization/Localization.cs#L115) | Format errors are logged with `UnityEngine.Debug`, while lookup errors use `GameDiagnostics.Trace`. They do not reach the same sink. | Confirmed |
 
-### L14. Enumerations skip the first item and are unused
+### L14. Enumerations skip the first item
 
-**Severity:** Low. **Status:** Confirmed (latent).
+**Severity:** Low. **Status:** Confirmed in Frontier.
 
-**Where.** [`AddEnumeration`](../../Localization/Scripts/Localization/Localization.cs#L223) picks `1 + p % (count − 1)`, so item 0 is never chosen. The `Characters.xml` keys `FirstNameHM`, `FirstNameHF`, `LastNameH`, `FirstNameA`, `LastNameA` start with a real name (for example "James"). No code, scene, or database record references these keys.
+**Where.** [`AddEnumeration`](../../Localization/Scripts/Localization/Localization.cs#L223) picks `1 + p % (count − 1)`, so item 0 is never chosen. The `Characters.xml` keys `FirstNameHM`, `FirstNameHF`, `LastNameH`, `FirstNameA`, `LastNameA` start with a real name (for example "James"). This game does not use these keys. The Frontier game shares the catalogs and uses them for random captain names.
 
-**Failure.** If code starts to use them, the first name never appears. A negative parameter gives a negative index and throws.
+**Failure.** The first name of each list never appears. A negative parameter gives a negative index and throws.
 
-**Fix.** Delete the keys and the `$[...]` syntax, or define the syntax with a selector in item 0 and a non-negative modulo.
+**Fix.** Choose from all items with a non-negative modulo, or define the syntax with a selector in item 0. Do not delete the keys: Frontier needs them.
 
 ## Structural issues
 
@@ -247,15 +180,15 @@ No built-in value hits these cases now. A translator or modder can.
 
 **Problem.** No tool reports missing or stale keys.
 
-**Evidence.** See [Catalog statistics](../localization.md#catalog-statistics). Portuguese lacks 903 of 1478 English keys, Korean 868, Italian 745. Korean has 57 and Portuguese 48 keys that English no longer has. These are probably renamed or deleted keys.
+**Evidence.** See [Catalog statistics](../localization.md#catalog-statistics). Portuguese lacks 911 of 1359 English keys, Korean 878, Italian 766. Stale keys were removed by hand on 2026-12-30, but nothing stops new ones.
 
-**Direction.** Add a report to the catalog check. Remove keys that English does not have. Decide whether low-coverage languages stay in the default list.
+**Direction.** Add a report to the catalog check. Decide whether low-coverage languages stay in the default list.
 
 ### L18. There is no validation or test
 
-**Problem.** The parser and formatter are hand-written and have many edge cases (L1, L3, L4, L11–L14). No test assembly covers them, and no tool checks the catalogs.
+**Problem.** The parser and formatter are hand-written and have many edge cases (L11–L14). No test assembly covers them, and no tool checks the catalogs.
 
-**Evidence.** No test references `Services.Localization`. The defects in L1–L6 were found by a one-off script.
+**Evidence.** No test references `Services.Localization`. Broken placeholders, missing plural forms, and duplicate keys in the catalogs were found by one-off scripts and fixed on 2026-12-30.
 
 **Direction.**
 1. Add an EditMode test assembly for `KeyParser`, `PluralForm`, and `Localization.ApplyParameters`. Internal types need `InternalsVisibleTo`.

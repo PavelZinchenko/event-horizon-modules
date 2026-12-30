@@ -47,5 +47,5 @@
     <string name="ShieldRechargeNode">Boucliers accélérés</string>
     <string name="ShieldRechargeDesc">Les boucliers énergétiques se rechargent $1% plus rapidement</string>
     <string name="ExceedTheLimitsNode">Dépasser les limites</string>
-    <string name="ExceedTheLimitsDesc">Le niveau de vos vaisseaux n\'est plus limité à 100</string>
+    <string name="ExceedTheLimitsDesc">Le niveau de vos vaisseaux n\'est plus limité à $1</string>
 </resources>

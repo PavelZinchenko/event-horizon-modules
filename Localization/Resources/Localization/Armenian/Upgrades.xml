@@ -11,7 +11,7 @@
     <string name="FuelTankCapacity">Ընդլայնված վառելիքի տանկեր</string>
     <string name="FuelTankCapacityDesc">Վառելիքի տանկերի տարողություն +$1</string>
     <string name="MainEnginePower">Կատարելագործված Շարժիչ</string>
-    <string name="MainEnginePowerDesc">Թռիչքի հեռավորությունը + 1$%, արագությունը + $2%</string>
+    <string name="MainEnginePowerDesc">Թռիչքի հեռավորությունը +$1%, արագությունը + $2%</string>
     <string name="MainRescueUnit">փրկարարական ստորաբաժանում</string>
     <string name="MainRescueUnitDesc">Թույլ է տալիս նավերին հեռանալ ռազմի դաշտից</string>
     <string name="ConditionNode">Դուք պետք է բավարարեք պայմանին</string>
@@ -42,7 +42,7 @@
     <string name="SpaceScannerNode">Տիեզերական սկաներ</string>
     <string name="SpaceScannerDesc">Հետազոտում է հարեւան աստղերը</string>
     <string name="ShieldStrengthNode">Ամուր Վահաններ</string>
-    <string name="ShieldStrengthDesc">Էներգետիկ վահանները $ 1% ավելի ուժեղ են</string>
+    <string name="ShieldStrengthDesc">Էներգետիկ վահանները $1% ավելի ուժեղ են</string>
     <string name="ShieldRechargeNode">Արագացված Վահանակներ</string>
     <string name="ShieldRechargeDesc">Էներգետիկ վահանները վերալիցքավորվում են $1% -ով ավելի արագ</string>
 </resources>

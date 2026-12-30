@@ -39,7 +39,6 @@
     <string name="PerkInfo_Veteran">+$1% атаки и защиты</string>
     <string name="PerkInfo_Hacker">Добавляет дрона в каждый отсек</string>
     <string name="PerkInfo_Berserker">+$1 атаки, но может навредить союзникам</string>
-    <string name="ShipLevelText">Уровень корабля:</string>
     <string name="AttackBonusText">Бонус к атаке:</string>
     <string name="DefenseBonusText">Бонус к защите:</string>
     <string name="Speciality">Специальность:</string>

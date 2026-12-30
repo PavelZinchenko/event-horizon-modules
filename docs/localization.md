@@ -243,7 +243,7 @@ Example: [ResearchItem.cs:21](../../Scripts/Domain/Economy/ItemType/ResearchItem
 
 After lookup, [`Localization.GetKey`](../Localization/Scripts/Localization/Localization.cs#L68) replaces `\n`, removes other backslashes, and calls [`ApplyParameters`](../Localization/Scripts/Localization/Localization.cs#L98).
 
-**If the call has no parameters, `ApplyParameters` returns the value unchanged.** Then `$1`, `$OtherKey`, `${...}`, and `$[...]` all stay as literal text. The built-in English catalog has no value that uses nested keys without also using parameters, so built-in text does not hit this. A translation that adds `$1` where English has none does hit it ([L4](issues/localization.md#l4-translations-do-not-match-the-english-parameters)).
+**If the call has no parameters, `ApplyParameters` returns the value unchanged.** Then `$1`, `$OtherKey`, `${...}`, and `$[...]` all stay as literal text. The built-in English catalog has no value that uses nested keys without also using parameters, so built-in text does not hit this. A translation that adds `$1` where English has none shows a literal `$1`.
 
 With at least one parameter, each `$` in the value is read as follows:
 
@@ -281,7 +281,7 @@ The `PluralFroms` key of each language holds space-separated rules. Each rule ha
 3. It checks the rules from left to right. The first match gives `id`.
 4. It inserts item number `id` (1-based form), after it expands `$` parameters inside that form. So `${1|once|$1 times}` works.
 5. If no rule matches, it inserts `[$0]`. A dictionary without `PluralFroms` always inserts `[$0]`.
-6. If `id` is larger than the number of forms, `IndexOutOfRangeException` is thrown. `GetString` then falls back to English ([L1](issues/localization.md#l1-polish-plural-strings-have-too-few-forms)).
+6. If `id` is larger than the number of forms, `IndexOutOfRangeException` is thrown. `GetString` then falls back to English.
 
 Current rules:
 
@@ -298,7 +298,7 @@ Every `${…}` in a language must have at least as many forms as the highest `id
 
 [`AddEnumeration`](../Localization/Scripts/Localization/Localization.cs#L214) handles `$[a|b|c|…]`. It splits the text on `|` and inserts item `1 + (parameter 1) mod (count − 1)`. Item 0 is never chosen, so it acts like the selector slot in a plural form, but the selector is always parameter 1.
 
-The catalogs use this syntax only in `Characters.xml` (`FirstNameHM`, `FirstNameHF`, `LastNameH`, `FirstNameA`, `LastNameA`). Their first item is a real name, which is never chosen. No code or data references these keys ([L14](issues/localization.md#l14-enumerations-skip-the-first-item-and-are-unused)).
+The catalogs use this syntax only in `Characters.xml` (`FirstNameHM`, `FirstNameHF`, `LastNameH`, `FirstNameA`, `LastNameA`). Their first item is a real name, which is never chosen. Only the Frontier game, which shares these catalogs, uses the keys ([L14](issues/localization.md#l14-enumerations-skip-the-first-item)).
 
 ## Error behavior
 
@@ -394,24 +394,24 @@ See [L19](issues/localization.md#l19-the-font-fallback-is-dead-code).
 
 ## Catalog statistics
 
-Counted on 2026-10-12 from the XML files. "Missing" is the number of English keys absent from the language. "Extra" is the number of keys absent from English.
+Counted on 2026-12-30 from the XML files. "Missing" is the number of English keys absent from the language. "Extra" is the number of keys absent from English.
 
 | Language | Files | Keys | Missing | Extra | Duplicate keys |
 | --- | --- | --- | --- | --- | --- |
-| English | 20 | 1478 | — | — | 6 |
-| Russian | 20 | 1298 | 181 | 1 | 4 |
-| Hungarian | 17 | 1226 | 253 | 1 | 6 |
-| Chinese | 17 | 1217 | 262 | 1 | 6 |
-| French | 16 | 1165 | 321 | 8 | 4 |
-| Czech | 16 | 1149 | 343 | 14 | 2 |
-| Armenian | 16 | 1136 | 356 | 14 | 2 |
-| Polish | 16 | 1135 | 357 | 14 | 2 |
-| Spanish | 16 | 1125 | 354 | 1 | 4 |
-| Turkish | 17 | 1012 | 469 | 3 | 4 |
-| German | 16 | 961 | 524 | 7 | 1 |
-| Italian | 15 | 738 | 745 | 5 | 2 |
-| Korean | 12 | 667 | 868 | 57 | 2 |
-| Portuguese | 11 | 623 | 903 | 48 | 0 |
+| English | 20 | 1359 | — | — | 0 |
+| Spanish | 20 | 1308 | 51 | 0 | 0 |
+| Russian | 20 | 1130 | 229 | 0 | 0 |
+| Hungarian | 17 | 1058 | 301 | 0 | 0 |
+| Chinese | 17 | 1049 | 310 | 0 | 0 |
+| French | 16 | 988 | 371 | 0 | 0 |
+| Czech | 16 | 966 | 393 | 0 | 0 |
+| Armenian | 16 | 953 | 406 | 0 | 0 |
+| Polish | 16 | 952 | 407 | 0 | 0 |
+| Turkish | 17 | 844 | 515 | 0 | 0 |
+| German | 16 | 801 | 558 | 0 | 0 |
+| Italian | 15 | 593 | 766 | 0 | 0 |
+| Korean | 12 | 481 | 878 | 0 | 0 |
+| Portuguese | 11 | 448 | 911 | 0 | 0 |
 
 Missing keys show in English. See [L17](issues/localization.md#l17-translation-coverage-is-not-tracked).
 
@@ -425,6 +425,12 @@ Change a string:
 4. Keep every `$N`, nested `$Key`, `\n`, and XML escape in translations. Do not add `$N` that English does not have: the caller may pass no parameters, and then `$N` shows as text.
 5. For `${N|…}`, give each language as many forms as its plural rule needs.
 6. Reference the key as `$Key` from code (`GetString`), from a `Text` component under a `CanvasLocalizer`, or from a database record.
+
+Remove a key:
+
+1. Search this game and the Frontier game. Both use these catalogs.
+2. Search for key prefixes too. Code can build a key from a constant or an enum, for example `"$Object" + type`.
+3. Delete the key from every language. A mod that uses the key then shows the raw key name.
 
 Pass parameters:
 

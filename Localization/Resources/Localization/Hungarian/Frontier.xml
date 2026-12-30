@@ -1,23 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-    <string name="StoreButton">Bolt</string>
-    <string name="MenuButton">Menü</string>
     <string name="TryAgain">Újra próbál</string>
     <string name="GiveUp">Feladás</string>
-    <string name="ReturnToBase">Vissza a bázisra</string>
     <string name="Continue">Folytatás</string>
-    <string name="SellAll">Összes eladása</string>
-    <string name="Sell10Pieces">10 darab eladása</string>
-    <string name="Buy10Pieces">10 darab vásárlása</string>
-    <string name="Pawn">Zálog</string>
-    <string name="Redeem">Kivált</string>
     <string name="AllEnemies">Összes ellenség!</string>
     <string name="Never">Köszönöm, nem</string>
-    <string name="CreateItem">Készít</string>
     <string name="Ok">Rendben</string>
     <string name="Cancel">Mégse</string>
     <string name="AbortMission">Küldetés megszakítása</string>
-    <string name="StartGame">Kezdés</string>
     <string name="GalaxyMap">Galaxis térkép</string>
     <string name="EnemyShips">Ellenségek: $1</string>
     <string name="NewGame">Új Játék</string>
@@ -28,7 +18,6 @@
     <string name="WatchAd">Videóhirdetés megnézése</string>
     <string name="WatchAdCombat">Hirdetés Nézése</string>
     <string name="WatchAdError">Sikertelen. Próbáld újra</string>
-    <string name="MoreGames">Több Játék</string>
     <string name="AdNotAvailable">Nincs elérhető videó. Próbálj újracsatlakozni a szerverre.</string>
     <string name="NotCompatibleWithShip">Nem kompatibilis a hajóddal</string>
     <string name="NotCompatibleWithBase">Nem kompatibilis a csillagbázissal</string>
@@ -47,28 +36,16 @@ Minőségi modulokat építek.</string>
     <string name="SantaShipInfo">Ho-Ho-Ho!
 Boldog Karácsonyt!</string>
     <string name="ScavengerShipInfo">A legjobb hajó-karbantartás. Csak nálunk.</string>
-    <string name="ExperienceTitle">Hajó Tapasztalat</string>
-    <string name="SkillPoints">Képességpontok elérhetők -</string>
-    <string name="SkillLevel">(szint $1)</string>
     <string name="SkillNotAvaialble">Érj el $1 szintet, hogy feloldd ezt a fejlesztést</string>
     <string name="CurrentLevel">Aktuális Szint -</string>
     <string name="NextLevel">Következő Szint -</string>
     <string name="MaxLevel">MAX</string>
-    <string name="MaxLevelReached">Maximális Szint Elérve!</string>
     <string name="ResetSkillsConfirmation">Biztosan vissza akarsz vonni minden képességet?</string>
     <string name="ExpPoints">$1 tapasztalat ${1|pont|pont}</string>
     <string name="LevelUp">Szint $1 elérve</string>
     <string name="MerchantDeclineMessage">Hulladékot nem vásárolok</string>
     <string name="SmugglerDeclineMessage">Csak minőségi tárgyakat veszek</string>
-    <string name="LocationCargoHold">A raktárban tárolva</string>
-    <string name="LocationShip">Telepítve a hajón</string>
-    <string name="LocationStarbase">Telepítve a csillagbázison</string>
-    <string name="UpgradeLevel">Fejlesztési szint: $1</string>
-    <string name="AttackBonus">Támadás +$1%</string>
-    <string name="DefenseBonus">Védekezés +$1%</string>
-    <string name="LowQualityWarning">Alacsony minőségű tárgyak nem fejleszthetőek</string>
     <string name="MaxUpgradeLevel">Maximális szint elérve</string>
-    <string name="UpgradeText">Fejlesztés $1 szintre</string>
     <string name="ShipAttackSkill">Offenzíva</string>
     <string name="ShipAttackDescription">Irányított hajód $1%-al többet sebez</string>
     <string name="ShipDefenseSkill">Ellenállás</string>
@@ -119,11 +96,8 @@ Szerelje fel a következő modulokat a bázisra:</string>
     <string name="NotEnoughCP">Nincs elég paracsnoki pont</string>
     <string name="Salary">Fizetés:</string>
     <string name="NoRecruitsAvailable">Jelenleg nincsenek újoncok.\nGyere vissza később.</string>
-    <string name="NoCaptainsText">Még nincsenek kapitányaid.</string>
     <string name="RefreshRecruitListConfirmation">Biztosan frissíted a listát?</string>
     <string name="TooManyCaptainsWarning">Nem tudsz több zsoldost felfogadni. Előbb bocsásd el a legénységed pár tagját.</string>
-    <string name="CraftTab">Készítés</string>
-    <string name="UpgradeTab">Fejlesztés</string>
     <string name="NoBlueprints">Még nincsenek tervrajzaid</string>
     <string name="CraftWithBp">Tárgy készítése és tervrajz felhasználása</string>
     <string name="CraftWithoutBp">Tárgy készítése és tervrajz megtartása</string>

@@ -23,9 +23,8 @@
     <string name="Ship_HeatDefense">Megnövelt hőellenállás</string>
     <string name="Ship_KineticDefense">Megnövelt kinetikus ellenállás</string>
     <string name="Ship_EnergyDefense">Megnövelt energiaellenállás</string>
-    <string name="Ship_ExtraBlueCells">Extra felszerelés cellák</string>
     <string name="Ship_Lightweight">Hajó súlya -$1%</string>
     <string name="Ship_Infected">$1% kevesebb életerő, $2% regenerálása másodpercenként</string>
     <string name="Ship_UnlimitedRespawn">$1 alkalommal újraéledhet ütközetenként</string>
-    <string name="Ship_WeaponClassMod">A hajó bármely típusú fegyverrel felszerelhető</string>
+    <string name="Ship_WeaponClassMod">A hajó bármely típusú fegyverrel felszerelhető, de $1%-kal kevesebbet sebez</string>
 </resources>

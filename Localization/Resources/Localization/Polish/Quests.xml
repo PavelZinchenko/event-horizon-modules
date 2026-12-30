@@ -15,8 +15,6 @@
     <string name="PIRATES_ACTION_Ignore">Ignoruj</string>
     <string name="MessageCombatReward">Otrzymaliśmy łupy po walce.</string>
     <string name="ACTION_Continue">Kontynuuj</string>
-    <string name="TUTORIAL_NAME">Samouczek</string>
-    <string name="TUTORIAL_DESCRIPTION">Zalecamy przejście samouczka jeżeli grasz po raz pierwszy.</string>
     <string name="TUTORIAL_Start">Witam, Dowódco. Zostałeś wyznaczony do przeprowadzenia misji w odległej przestrzeni kosmicznej. Wpierw nauczymy Cię podstaw.</string>
     <string name="TUTORIAL_Info1">Twój statek, Horyzont Zdarzeń, wyposażony jest w silnik nadprzestrzenny pozwalający na podróż między układami planetarnymi.</string>
     <string name="TUTORIAL_Training">Możesz transportować w hangarze kilka statków bojowych, na wypadek gdybyś spotkał wroga. Chcesz je przetestować?</string>
@@ -30,13 +28,6 @@
     <string name="WORM_Message">Znaleźliśmy wielkiego kosmicznego robaka. Zdaje się być niebezpieczny. Co powinniśmy zrobić?</string>
     <string name="WORM_ACTION_Attack">Zaatakuj</string>
     <string name="WORM_ACTION_Ignore">Zignoruj</string>
-    <string name="SOS_Message">Wykryliśmy sygnał nawigacyjny.</string>
-    <string name="SOS_ACTION_Respond">Odwiedź lokację nadajnika\n(wymaga $1 paliwa)</string>
-    <string name="SOS_ACTION_Ignore">Ignoruj</string>
-    <string name="SOS_DEADSHIP_Message">Znaleźliśmy mocno uszkodzony statek. Wydaje się opuszczony.</string>
-    <string name="SOS_DEADSHIP_Salvaged">Znaleźliśmy coś przydatnego.</string>
-    <string name="SOS_DEADSHIP_ACTION_Repair">Spróbuj go naprawić\n(wymaga $1 ${1|kredyt|kredyty|kredytów})</string>
-    <string name="SOS_DEADSHIP_ACTION_Salvage">Szukaj czegoś przydatnego</string>
     <string name="SOS_OUTOFFUEL_Message">Witam! Skończyło nam się paliwo i nie możemy opuścić tego systemu. Mógłbyś nam pomóc?</string>
     <string name="SOS_OUTOFFUEL_Reward">Bardzo dziękujemy! Oto twoja nagroda.</string>
     <string name="SOS_OUTOFFUEL_ACTION_Give">Daj im trochę paliwa.</string>
@@ -91,7 +82,6 @@
     <string name="Beacon_Merchant_Loot">Większość rzeczy została zniszczona w czasie bitwy. Jednak udało ci się odzyskać coś przydatnego.</string>
     <string name="Quest_ComingSoon">Historia nie jest jeszcze skończona. Zostanie kontynuowana wkrótce.</string>
     <string name="Condition_GoToStar">Udaj się do systemu $1.</string>
-    <string name="SOS_EMPTY_Message">Dotraliśmy do celu, ale nie znaleźliśmy nic interesującego.</string>
     <string name="HappyEaster_Message1">Hej kapitanie! Dawno się nie widzieliśmy! Miłej Wielkanocy! To jest jajko dla ciebie.</string>
     <string name="HappyEaster_Message2">Hej kapitanie! Bez obaw, nic się nie stało. Chcę tylko życzyć miłej Wielkanocy. Proszę, twoje jajko.</string>
     <string name="HappyEaster_Message3">Witaj, Dowódco. Mam przesyłkę dla ciebie. Miłej Wielkanocy!</string>

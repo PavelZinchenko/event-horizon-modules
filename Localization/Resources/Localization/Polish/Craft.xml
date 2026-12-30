@@ -1,18 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
     <string name="CraftLevel">Poziom warsztatu:</string>
-    <string name="CraftPrice">Cena:</string>
     <string name="CraftCommonItem">Stwórz przedmiot zwyczajnej jakości</string>
     <string name="CraftImprovedItem">Stwórz przedmiot lepszej jakości</string>
     <string name="CraftSuperiorItem">Stwórz przedmiot najwyższej jakości</string>
     <string name="CraftNotAvailable">Niedostępne dla tego przedmiotu</string>
-    <string name="CraftItem">Stwórz zwykły przedmiot</string>
-    <string name="RareResourceLabel">Rzadkie zasoby</string>
-    <string name="RareResource">Składniki rzemiosła</string>
-    <string name="CraftQueue">Produkcja</string>
-    <string name="CraftCompleted">Ukończono</string>
-    <string name="CraftInQueue">Oczekiwanie</string>
-    <string name="EmptyBuildQueue">Kolejka konstrukcji jest pusta</string>
     <string name="Blueprint">Projekt: $1</string>
     <string name="Shipyard">Stocznia</string>
     <string name="UpgradeShipDescription">UWAGA: jeżeli ulepszysz ten statek, jego poziom spadnie o $1.</string>

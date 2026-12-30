@@ -47,5 +47,5 @@
     <string name="ShieldRechargeNode">Zrychlené štíty</string>
     <string name="ShieldRechargeDesc">Energetické štíty se dobíjejí o $1% rychleji</string>
     <string name="ExceedTheLimitsNode">Překročte limity</string>
-    <string name="ExceedTheLimitsDesc">Level vašich lodí už není limitován na 100</string>
+    <string name="ExceedTheLimitsDesc">Level vašich lodí už není limitován na $1</string>
 </resources>

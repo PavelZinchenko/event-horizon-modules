@@ -10,7 +10,7 @@
     <string name="FirstNameHF">$[Mary|Jennifer|Lisa|Sandra|Michelle|Patricia|Maria|Nancy|Donna|Laura|Linda|Susan|Karen|Carol|Sarah|Barbara|Margaret|Betty|Ruth|Kimberly|Elizabeth|Dorothy|Helen|Sharon|Deborah]</string>
     <string name="LastNameH">$[Smith|Johnson|Williams|Jones|Brown|Davis|Miller|Wilson|Moore|Taylor|Anderson|Thomas|Jackson|White|Harris|Martin|Thompson|Garcia|Martinez|Robinson|Clark|Rodriguez|Lewis|Lee|Walker|Hall|Allen|Young|Hernandez|King|Wright|Lopez|Hill|Scott|Green|Adams|Baker|Gonzalez|Nelson|Carter|Mitchell|Perez|Roberts|Turner|Phillips|Campbell|Parker|Evans|Edwards|Collins|Stewart|Sanchez|Morris|Rogers|Reed|Cook|Morgan|Bell|Murphy|Bailey|Rivera|Cooper|Richardson|Cox|Howard|Ward|Torres|Peterson|Gray|Ramirez|James|Watson|Brooks|Kelly|Sanders|Price|Bennett|Wood|Barnes|Ross|Henderson|Coleman|Jenkins|Perry|Powell|Long|Patterson|Hughes|Flores|Washington|Butler|Simmons|Foster|Gonzales|Bryant|Alexander|Russell|Griffin|Diaz|Hayes]</string>
 	<string name="FirstNameA">$[Clumsy|Bizarre|Big|Furious|Serene|Crispy|Funny|Black|Dark|Hairy|Old|Nimble|Bloody|Vibrant|Stealthy|Majestic|Odd|Whimsical|Elusive|Curly|Mysterious|Frostbitten|Quirky|Rugged|Spongy|Transparent|Slimy|Erratic|Noisy|One-legged|Little|Stinky|Divine|Creepy|Undead|Angry|Muffled|Fabulous|Gleaming|Shifty|Brittle|Sprightly|Tattered|Bulky|Wiry|Dappled|Glimmering|Knobby|Lustrous|Broken|Dry|Naughty]</string>
-    <string name="LastNameA">$[Duck|Comet|Asteroid|Galaxy|Meteor|Tentacle|Antenna|Planetoid|Satellite|Spore|Blob|Prism|Fungus|Slime|Quantum|Flux|Capsule|Drone|Sprocket|Gadget|Widget|Crystal|Orb|Ray|Module|Engine|Fiber|Node|Particle|Beacon|Echo|Spiral|Shard|Cluster|Circuit|Lens|Pulse|Grid|Wave|Portal|Frequency|Coil|Turbine|Vapor|Valve||Vertex|Catalyst|Signal|Mirror|Lens|Worm|Sloth]</string>
+    <string name="LastNameA">$[Duck|Comet|Asteroid|Galaxy|Meteor|Tentacle|Antenna|Planetoid|Satellite|Spore|Blob|Prism|Fungus|Slime|Quantum|Flux|Capsule|Drone|Sprocket|Gadget|Widget|Crystal|Orb|Ray|Module|Engine|Fiber|Node|Particle|Beacon|Echo|Spiral|Shard|Cluster|Circuit|Lens|Pulse|Grid|Wave|Portal|Frequency|Coil|Turbine|Vapor|Valve|Nebula|Vertex|Catalyst|Signal|Mirror|Barnacle|Worm|Sloth]</string>
     <string name="FalconCaptainName">Jan Salo</string>
     <string name="DevCaptainName">Pavel el Desarrollador</string>
     <string name="Gender_HumanMale">Hombre Humano</string>
@@ -46,7 +46,6 @@
     <string name="PerkInfo_Veteran">$1% bonus de ataque y defensa</string>
     <string name="PerkInfo_Hacker">Añade un dron adicional a cada bahía de drones</string>
     <string name="PerkInfo_Berserker">+$1% ataca pero puede dañar a los aliados</string>
-    <string name="ShipLevelText">Nivel de nave:</string>
     <string name="AttackBonusText">Bonificación de ataque:</string>
     <string name="DefenseBonusText">Bonificación de defensa:</string>
     <string name="Speciality">Especialidad:</string>

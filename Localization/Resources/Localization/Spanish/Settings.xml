@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-    <string name="Language">Spanish</string>
     <string name="LanguageLabel">Idioma:</string>
-    <string name="CombatLabel">Combate</string>
-    <string name="AudioLabel">Audio</string>
-    <string name="OtherLabel">Otros</string>
-    <string name="SavedGameLabel">Juego guardado</string>
     <string name="MenuNewGame">Nuevo juego</string>
     <string name="MenuContinueGame">Reanudar juego</string>
     <string name="MenuCombat">Combate rápido</string>
@@ -15,9 +10,7 @@
     <string name="DeleteConfirmationText">¿Quieres borrar la partida guardada? (Sus compras se guardarán)</string>
     <string name="RefreshGames">Actualizar</string>
     <string name="Configure">Configurar</string>
-    <string name="PowerSavingMode">Modo de ahorro de energía</string>
     <string name="RunInBackground">Ejecutar el juego en segundo plano</string>
-    <string name="QuickTravel">Animación de viaje rápido</string>
     <string name="CenterOnPlayer">Centrar en el jugador</string>
     <string name="CameraZoom">Zoom</string>
     <string name="ShowDamageNumbers">Mostrar números de daños</string>
@@ -36,7 +29,6 @@
     <string name="EnableAutoSave">Guarda automáticamente la partida en la nube</string>
     <string name="GameLoadingText">Cargando...</string>
     <string name="GameSavingText">Guardando la partida...</string>
-    <string name="AutoSave">Guardar automáticamente</string>
     <string name="ControlsJoystick">Mando</string>
     <string name="ControlsThrust">Avanzar</string>
     <string name="ControlsLeft">Girar a la izquierda</string>
@@ -53,13 +45,11 @@
     <string name="SlideToMove">Mover la nave deslizando el dedo por la pantalla</string>
     <string name="UseJoystickForThrust">Controlar el motor con un joystick</string>
     <string name="StopWhenShooting">Apagar el motor al disparar</string>
-    <string name="AutoLaunchDrones">Lanzar drones automáticamente</string>
     <string name="FloatingJoystick">Joystick flotante</string>
     <string name="FixedZoom">Fijar vista en el jugador</string>
     <string name="GraphicsQuality">Calidad de gráficos</string>
     <string name="SignIn">Iniciar sesión</string>
     <string name="SignOut">Cerrar sesión</string>
-    <string name="Achievements">Logros</string>
     <string name="Difficulty">Nivel de dificultad</string>
     <string name="GameDifficultyInfo">La dificultad más alta hace que los enemigos sean más fuertes, pero también da más recompensas. No se puede cambiar la dificultad sin empezar una nueva partida.</string>
     <string name="CombatDifficultyInfo">A mayor nivel de dificultad, más fuertes serán los enemigos.</string>

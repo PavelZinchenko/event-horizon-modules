@@ -20,5 +20,4 @@
     <string name="Ship_HeatDefense">Resistenza al calore aumentata</string>
     <string name="Ship_KineticDefense">Resistenza cinetica aumentata</string>
     <string name="Ship_EnergyDefense">Resistenza all\'energia aumentata</string>
-    <string name="Ship_ExtraBlueCells">Spazi di equipaggiamento extra</string>
 </resources>

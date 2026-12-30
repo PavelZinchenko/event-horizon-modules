@@ -26,7 +26,6 @@
     <string name="PerkInfo_QuickRecovery">被击坠后能更快地修理飞船重返战场</string>
     <string name="PerkInfo_Scavenger">被击毁后掉落珍稀物品</string>
     <string name="PerkInfo_Dev">能生产bug</string>
-    <string name="ShipLevelText">飞船等级：</string>
     <string name="AttackBonusText">攻击加成：</string>
     <string name="DefenseBonusText">防御加成：</string>
     <string name="Speciality">专精：</string>

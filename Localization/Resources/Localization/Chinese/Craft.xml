@@ -1,18 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
     <string name="CraftLevel">等级需求:</string>
-    <string name="CraftPrice">价格:</string>
     <string name="CraftCommonItem">制作一般品质的道具</string>
     <string name="CraftImprovedItem">制作改良品质的道具</string>
     <string name="CraftSuperiorItem">制作优秀品质的道具</string>
     <string name="CraftNotAvailable">此项目不可用</string>
-    <string name="CraftItem">制作普通物品</string>
-    <string name="RareResourceLabel">稀有资源</string>
-    <string name="RareResource">合成用材料</string>
-    <string name="CraftQueue">产品列表</string>
-    <string name="CraftCompleted">已完成</string>
-    <string name="CraftInQueue">等待中</string>
-    <string name="EmptyBuildQueue">生产列表为空</string>
     <string name="Blueprint">蓝图: $1</string>
     <string name="Shipyard">船坞</string>
     <string name="UpgradeShipDescription">警告：如果你升级该船，它的等级将会降低$1。</string>

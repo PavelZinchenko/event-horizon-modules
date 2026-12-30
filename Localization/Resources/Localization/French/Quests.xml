@@ -20,8 +20,6 @@
     <string name="PIRATES_ACTION_Ignore">Ignorer</string>
     <string name="MessageCombatReward">Butin de guerre :</string>
     <string name="ACTION_Continue">Continuer</string>
-    <string name="TUTORIAL_NAME">Tutoriel</string>
-    <string name="TUTORIAL_DESCRIPTION">Si c\'est la première fois que vous jouez à Event Horizon, nous vous conseillons le tutoriel.</string>
     <string name="TUTORIAL_Start">Salutations, Commandant. Il vous a été demandé de participer à l\'exploration de l\'espace. Mais d\'abord, laissez-moi vous présenter les bases du jeu.</string>
     <string name="TUTORIAL_Info1">Votre vaisseau, l\'Event Horizon, est équipé d\'un module hyperespace afin de nous permettre de nous déplacer d\'une étoile à une autre.</string>
     <string name="TUTORIAL_Training">L\'Event Horizon peut aussi transporter plusieurs vaisseaux de combat, dans le cas où un ennemi se présenterait. Et si on les essayait ?</string>
@@ -35,13 +33,6 @@
     <string name="WORM_Message">Nous avons trouvé un un géant vers de l\'espace. Il à l\'air dangereux. Que devons-nous faire ?</string>
     <string name="WORM_ACTION_Attack">Attaquer</string>
     <string name="WORM_ACTION_Ignore">Ignorer</string>
-    <string name="SOS_Message">Le signal d\'une balise a été détecté.</string>
-    <string name="SOS_ACTION_Respond">Se déplacer vers la balise\n($1 carburant requis)</string>
-    <string name="SOS_ACTION_Ignore">Ignorer</string>
-    <string name="SOS_DEADSHIP_Message">Nous avons trouvé un vaisseau en mauvais état. Il semble abandonné.</string>
-    <string name="SOS_DEADSHIP_Salvaged">Nous avons trouvé quelque chose d\'utile.</string>
-    <string name="SOS_DEADSHIP_ACTION_Repair">Tenter de le réparer\n($1 ${1|crédit|crédits} requis)</string>
-    <string name="SOS_DEADSHIP_ACTION_Salvage">Chercher des objets utiles</string>
     <string name="SOS_OUTOFFUEL_Message">Salutations ! Nous sommes à court de carburant et nous n\'arrivons plus à nous déplacer. Pourriez-vous nous aider ?</string>
     <string name="SOS_OUTOFFUEL_Reward">Merci beaucoup ! Tenez, acceptez ceci comme récompense.</string>
     <string name="SOS_OUTOFFUEL_ACTION_Give">Leur donner du carburant</string>
@@ -96,7 +87,6 @@
     <string name="Beacon_Merchant_Loot">La plus part des objets ont été détruits pendant la bataille, cependant, vous arrivez a sauver quelque chose d\'utile.</string>
     <string name="Quest_ComingSoon">Cette histoire n\'est pas encore finie. Elle continuera bientôt.</string>
     <string name="Condition_GoToStar">Allez au système solaire $1.</string>
-    <string name="SOS_EMPTY_Message">Nous sommes arrivés à destination et n\'avons rien trouvé d\'intéressant.</string>
     <string name="HappyEaster_Message1">Capitaine ! Ça faisait longtemps ! Joy-œufs-ses Pâques! Voilà votre œuf.</string>
     <string name="HappyEaster_Message2">Capitaine! Ne vous inquiétez pas, rien ne s\'est passé. Je voulais juste vous souhaiter de joyeuses Pâques. Voilà votre œuf.</string>
     <string name="HappyEaster_Message3">Salutations, Commandant. J\'ai une livraison pour vous. Joy-œufs-ses Pâques.</string>

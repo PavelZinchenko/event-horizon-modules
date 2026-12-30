@@ -10,7 +10,7 @@
     <string name="FuelTankCapacity">vergrößerte Treibstofftanks</string>
     <string name="FuelTankCapacityDesc">Treibstoffkapazität +$1</string>
     <string name="MainEnginePower">verbesserte Triebwerke</string>
-    <string name="MainEnginePowerDesc">Flugreichweite +$1%, Geschwindigkeit +$1%</string>
+    <string name="MainEnginePowerDesc">Flugreichweite +$1%, Geschwindigkeit +$2%</string>
     <string name="MainRescueUnit">Rettungseinheit</string>
     <string name="MainRescueUnitDesc">Erlaubt es Schiffen das Schlachtfeld zu verlassen</string>
     <string name="ShipLevelsRequirement">Bringe $1 ${1|Schiff|Schiffe} auf Level $2 oder höher</string>
@@ -22,7 +22,7 @@
     <string name="UpgradeHangarSlotDesc3">Mache den Hangarplatz für Schlachtschiffe benutzbar</string>
     <string name="UpgradeHangarSlotDesc4">Mache den Hangarplatz für Großkampfschiffe benutzbar</string>
     <string name="PlanetaryScannerNode">verbesserte Planetenscanner</string>
-    <string name="PlanetaryScannerDesc">Erhöht die Chance nützliche Gegenstände zu finden</string>
+    <string name="PlanetaryScannerDesc">Erhöht die Chance, nützliche Gegenstände zu finden, um $1%</string>
     <string name="HeatDefenseNode">hitzeresistente Hülle</string>
     <string name="HeatDefenseDesc">Erhöht die Hitzeresistenz von allen Schiffen um $1%</string>
     <string name="EnergyDefenseNode">energieresistente Hülle</string>
@@ -42,5 +42,5 @@
     <string name="ShieldStrengthDesc">Energieschilde werden um $1% stärker</string>
     <string name="ShieldRechargeNode">beschleunigte Schilde</string>
     <string name="ShieldRechargeDesc">Energieschilde laden sich um $1% schneller auf</string>
-    <string name="ExceedTheLimitsDesc">Die Stufe deiner Schiffe ist nicht mehr auf 100 begrenzt</string>
+    <string name="ExceedTheLimitsDesc">Die Stufe deiner Schiffe ist nicht mehr auf $1 begrenzt</string>
 </resources>

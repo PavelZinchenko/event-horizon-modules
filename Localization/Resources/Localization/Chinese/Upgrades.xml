@@ -47,5 +47,5 @@
     <string name="ShieldRechargeNode">护盾快充</string>
     <string name="ShieldRechargeDesc">护盾充能速度增加$1%</string>
     <string name="ExceedTheLimitsNode">超越极限</string>
-    <string name="ExceedTheLimitsDesc">飞船等级不再被局限在100以下</string>
+    <string name="ExceedTheLimitsDesc">飞船等级不再被局限在$1以下</string>
 </resources>

@@ -23,7 +23,6 @@
     <string name="Ship_HeatDefense">erhöhte Hitzeresistenz</string>
     <string name="Ship_KineticDefense">erhöhte Kinetikresistenz</string>
     <string name="Ship_EnergyDefense">erhöhte Energieresistenz</string>
-    <string name="Ship_ExtraBlueCells">zusätzlicher Ausrüstungsplatz</string>
     <string name="Ship_Lightweight">Das Schiffs-Basisgewicht wird um $1% reduziert</string>
     <string name="Ship_Infected">$1% weniger Rüstung, regeneriert $2% / sec</string>
 </resources>

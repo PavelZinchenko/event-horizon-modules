@@ -1,23 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-    <string name="StoreButton">商店</string>
-    <string name="MenuButton">菜单</string>
     <string name="TryAgain">重试</string>
     <string name="GiveUp">放弃</string>
-    <string name="ReturnToBase">返回基地</string>
     <string name="Continue">继续</string>
-    <string name="SellAll">卖掉全部</string>
-    <string name="Sell10Pieces">卖10份</string>
-    <string name="Buy10Pieces">买10份</string>
-    <string name="Pawn">典当</string>
-    <string name="Redeem">赎回</string>
     <string name="AllEnemies">你们一起上吧！</string>
     <string name="Never">不 谢谢</string>
-    <string name="CreateItem">制造</string>
     <string name="Ok">确认</string>
     <string name="Cancel">取消</string>
     <string name="AbortMission">放弃任务</string>
-    <string name="StartGame">开始游戏</string>
     <string name="GalaxyMap">星系地图</string>
     <string name="EnemyShips">敌人剩余：$1</string>
     <string name="NewGame">新游戏</string>
@@ -28,7 +18,6 @@
     <string name="WatchAd">免费星币</string>
     <string name="WatchAdCombat">观看视频免费复活</string>
     <string name="WatchAdError">失败了，请重试</string>
-    <string name="MoreGames">更多游戏</string>
     <string name="AdNotAvailable">视频现在看不了呢，请尝试重新连接到服务器。</string>
     <string name="NotCompatibleWithShip">不适用于该飞船</string>
     <string name="NotCompatibleWithBase">不适用于空间站</string>
@@ -47,28 +36,16 @@
     <string name="SantaShipInfo">想不到吧！
 圣诞快乐！</string>
     <string name="ScavengerShipInfo">我们为你的飞船提供最好的养护服务</string>
-    <string name="ExperienceTitle">飞船经验</string>
-    <string name="SkillPoints">可用技能点 -</string>
-    <string name="SkillLevel">(等级 $1)</string>
     <string name="SkillNotAvaialble">到达关卡$1以解锁这项升级</string>
     <string name="CurrentLevel">当前等级 -</string>
     <string name="NextLevel">下一等级 -</string>
     <string name="MaxLevel">最大</string>
-    <string name="MaxLevelReached">到达最高等级！</string>
     <string name="ResetSkillsConfirmation">你确定想要重置技能吗？</string>
     <string name="ExpPoints">获得$1经验${1|值|值}</string>
     <string name="LevelUp">升至$1级</string>
     <string name="MerchantDeclineMessage">我不想买这个垃圾</string>
     <string name="SmugglerDeclineMessage">我只买高品质物品</string>
-    <string name="LocationCargoHold">放置在货舱中</string>
-    <string name="LocationShip">安装在飞船上</string>
-    <string name="LocationStarbase">安装在空间站上</string>
-    <string name="UpgradeLevel">强化等级：$1</string>
-    <string name="AttackBonus">+$1%伤害</string>
-    <string name="DefenseBonus">+$1%防御</string>
-    <string name="LowQualityWarning">不可以升级低品质物品</string>
     <string name="MaxUpgradeLevel">已到达最高级</string>
-    <string name="UpgradeText">升到$1级</string>
     <string name="ShipAttackSkill">飞船攻击加成</string>
     <string name="ShipAttackDescription">你控制的飞船造成的伤害增加$1%</string>
     <string name="ShipDefenseSkill">飞船防御加成</string>
@@ -119,11 +96,8 @@
     <string name="NotEnoughCP">命令点不足</string>
     <string name="Salary">价钱：</string>
     <string name="NoRecruitsAvailable">这里现在没有新兵了。\n一会再来吧。</string>
-    <string name="NoCaptainsText">你还没有雇佣兵。</string>
     <string name="RefreshRecruitListConfirmation">你确定要刷新列表吗？</string>
     <string name="TooManyCaptainsWarning">你不能再招募雇佣兵了，先解雇一些你的人吧。</string>
-    <string name="CraftTab">制造</string>
-    <string name="UpgradeTab">升级</string>
     <string name="NoBlueprints">你还没有蓝图</string>
     <string name="CraftWithBp">消耗蓝图来制造物品</string>
     <string name="CraftWithoutBp">制造物品但保留蓝图</string>

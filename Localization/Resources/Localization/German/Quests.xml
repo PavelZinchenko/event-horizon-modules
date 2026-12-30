@@ -15,8 +15,6 @@
     <string name="PIRATES_ACTION_Ignore">Ignorieren</string>
     <string name="MessageCombatReward">Wir haben ein paar Dinge nach dem Kampf erhalten</string>
     <string name="ACTION_Continue">Fortfahren</string>
-    <string name="TUTORIAL_NAME">Tutorial</string>
-    <string name="TUTORIAL_DESCRIPTION">Falls du das erste mal spielst, empfehlen wir, zuerst das Tutorial abzuschließen.</string>
     <string name="TUTORIAL_Start">Seid gegrüßt, Commander. Du wurdest ausgewählt, eine Forschungsreise in die Tiefen des Universums zu leiten. Doch  zuerst bringe Ich dir die Grundlagen des Spiels bei.</string>
     <string name="TUTORIAL_Info1">Dein Schiff , Die Event Horizon, ist mit einem Impulstriebwerk ausgestattet, der es dir erlaubt zwischen den Sonnensystemen zu reisen.</string>
     <string name="TUTORIAL_Training">Auch ist Sie mit mehreren Angriffsschiffen ausgestattet, falls du auf Gegner triffst. Willst du sie mal ausprobieren?</string>
@@ -30,13 +28,6 @@
     <string name="WORM_Message">Wir haben einen riesigen Weltraumwurm gefunden. Er scheint Gefährlich zu sein. Was sollen wir tun?</string>
     <string name="WORM_ACTION_Attack">Angreifen</string>
     <string name="WORM_ACTION_Ignore">Ignorieren</string>
-    <string name="SOS_Message">Wir haben das Signal einer Bake erhalten.</string>
-    <string name="SOS_ACTION_Respond">Zum Ursprung des Signals fliegen\n($1 Treibstoff benötigt)</string>
-    <string name="SOS_ACTION_Ignore">Ignorieren</string>
-    <string name="SOS_DEADSHIP_Message">Wir fanden ein schwer beschädigtes Schiff. Es sieht zurückgelassen aus.</string>
-    <string name="SOS_DEADSHIP_Salvaged">Wir haben etwas von Nutzen gefunden.</string>
-    <string name="SOS_DEADSHIP_ACTION_Repair">Versuchen es zu reparieren\n($1 ${1|credit|credits} benötigt)</string>
-    <string name="SOS_DEADSHIP_ACTION_Salvage">Nach nutzbaren Gegenständen durchsuchen</string>
     <string name="SOS_OUTOFFUEL_Message">Seid Gegrüßt! Wir haben keinen Treibstoff mehr und können nicht mehr aus diesem System. Könntest du uns helfen?</string>
     <string name="SOS_OUTOFFUEL_Reward">Habt vielen Dank! Bitte, nehmt dies als Belohnung.</string>
     <string name="SOS_OUTOFFUEL_ACTION_Give">Ihnen etwas Treibstoff geben</string>
@@ -87,6 +78,5 @@
     <string name="Beacon_Merchant_Loot">Die meisten Güter wurden in dem Kampf zerstört, allerdings konnten wir ein paar Güter retten.</string>
     <string name="Quest_ComingSoon">Diese Geschichte wurde noch nicht beendet. Sie wird bald weitergehen.</string>
     <string name="Condition_GoToStar">Gehe zum $1 Sternensystem</string>
-    <string name="SOS_EMPTY_Message">Wir haben die Bake erreicht, fanden aber nichts von Nutzen.</string>
     <string name="HappyEaster_Message1">Hey Kapitän! Lang nicht gesehen! Ich wünsch dir Er-EI-gnissreiche Ostern</string>
 </resources>

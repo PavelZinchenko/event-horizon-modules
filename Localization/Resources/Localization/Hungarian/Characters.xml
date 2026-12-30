@@ -26,7 +26,6 @@
     <string name="PerkInfo_QuickRecovery">Gyorsabban javítja a hajót ha lelövik</string>
     <string name="PerkInfo_Scavenger">Elpusztításkor értékes zsákmányt hagy hátra</string>
     <string name="PerkInfo_Dev">Bugokat okozhat</string>
-    <string name="ShipLevelText">Hajó Szintje:</string>
     <string name="AttackBonusText">Támadásbónusz:</string>
     <string name="DefenseBonusText">Védekezésbónusz:</string>
     <string name="Speciality">Specialitás:</string>

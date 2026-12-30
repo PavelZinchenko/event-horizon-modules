@@ -20,8 +20,6 @@
     <string name="PIRATES_ACTION_Ignore">无视</string>
     <string name="MessageCombatReward">我们获得了一些战利品.</string>
     <string name="ACTION_Continue">继续</string>
-    <string name="TUTORIAL_NAME">教程</string>
-    <string name="TUTORIAL_DESCRIPTION">如果你是第一次玩，我们建议你从教程开始。</string>
     <string name="TUTORIAL_Start">您好，指挥官。您被任命领导此次深空探索，但首先我将教您一些游戏的基本知识。</string>
     <string name="TUTORIAL_Info1">您的母舰，Event Horizon，装备了可以让您在星系间航行的超级引擎。</string>
     <string name="TUTORIAL_Training">它也能够搭载少量的战斗船只，以防您遭遇敌人。您想进行一下实战演练吗?</string>
@@ -35,13 +33,6 @@
     <string name="WORM_Message">我们发现了一条巨大的星际蠕虫，它看起来十分危险，我们该怎么做？</string>
     <string name="WORM_ACTION_Attack">攻击</string>
     <string name="WORM_ACTION_Ignore">无视</string>
-    <string name="SOS_Message">我们检测到了信标信号。</string>
-    <string name="SOS_ACTION_Respond">前往信标地点\n(需要$1燃料)</string>
-    <string name="SOS_ACTION_Ignore">无视</string>
-    <string name="SOS_DEADSHIP_Message">我们找到了一艘严重损毁的飞船，它似乎被遗弃了。</string>
-    <string name="SOS_DEADSHIP_Salvaged">我们找到了一些有用的。</string>
-    <string name="SOS_DEADSHIP_ACTION_Repair">试图修复它\n(需要$1 ${1|信用点|信用点})</string>
-    <string name="SOS_DEADSHIP_ACTION_Salvage">寻找有用的部件</string>
     <string name="SOS_OUTOFFUEL_Message">你好！我们耗尽了燃料因此无法离开这个星系。你能帮帮我们吗？</string>
     <string name="SOS_OUTOFFUEL_Reward">非常感谢！给你这些作为回报。</string>
     <string name="SOS_OUTOFFUEL_ACTION_Give">给他们一些燃料</string>
@@ -96,7 +87,6 @@
     <string name="Beacon_Merchant_Loot">大部分货物在战斗中被损坏了。不过你还是抢救出了一些有用的东西。</string>
     <string name="Quest_ComingSoon">这个故事还未完成，敬请期待。</string>
     <string name="Condition_GoToStar">前往$1星系</string>
-    <string name="SOS_EMPTY_Message">我们到达了目的地但是好像被耍了。</string>
     <string name="HappyEaster_Message1">好久不见啊指挥官！复活节快乐！送你一个彩蛋。</string>
     <string name="HappyEaster_Message2">嗨嗨指挥官，别担心我不是来借油的，我只是想祝你复活节快乐，这个彩蛋是送你的。</string>
     <string name="HappyEaster_Message3">你好, 指挥官。我给你搞来了好东西。一个复活节彩蛋！</string>

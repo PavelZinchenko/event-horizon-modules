@@ -20,8 +20,6 @@
     <string name="PIRATES_ACTION_Ignore">Не трогать</string>
     <string name="MessageCombatReward">Нам удалось собрать немного трофеев после боя.</string>
     <string name="ACTION_Continue">Продолжить</string>
-    <string name="TUTORIAL_NAME">Обучение</string>
-    <string name="TUTORIAL_DESCRIPTION">Рекомендуем вам пройти обучение прежде чем приступать к игре.</string>
     <string name="TUTORIAL_Start">Приветствую, командир. Вам поручено командование исследовательской экспедицией к далеким звездам. Но для начала я расскажу вам об основах игры.</string>
     <string name="TUTORIAL_Info1">Ваш корабль, Event Horizon, оснащен гипердвигателем, позволяющим быстро перемещаться между звездами. Для работы ему нужно топливо. Если запасы топлива подойдут к концу, вы всегда можете вернуться на базу и заправиться.</string>
     <string name="TUTORIAL_Training">Кроме того на борту есть ангары с боевыми кораблями на тот случай, если вы столкнетесь с противником. Хотите опробовать их в действии?</string>
@@ -35,13 +33,6 @@
     <string name="WORM_Message">Мы обнаружили гигантского космического червя. Он выглядит опасным. Что будем делать?</string>
     <string name="WORM_ACTION_Attack">Атаковать</string>
     <string name="WORM_ACTION_Ignore">Игнорировать</string>
-    <string name="SOS_Message">Мы засекли сигнал радиомаяка.</string>
-    <string name="SOS_ACTION_Respond">Лететь к источнику сигнала\n(требуется $1 топлива)</string>
-    <string name="SOS_ACTION_Ignore">Не обращать внимания</string>
-    <string name="SOS_DEADSHIP_Message">Мы обнаружили сильно поврежденный корабль без признаков жизни на борту.</string>
-    <string name="SOS_DEADSHIP_Salvaged">Нам удалось найти что-то полезное.</string>
-    <string name="SOS_DEADSHIP_ACTION_Repair">Попытаться его отремонтировать\n(требуется $1 ${1|кредит|кредита|кредитов})</string>
-    <string name="SOS_DEADSHIP_ACTION_Salvage">Разобрать на части</string>
     <string name="SOS_OUTOFFUEL_Message">Приветствую! У нас закончилось топливо и мы не можем улететь из этой системы. Не могли бы вы нам помочь?</string>
     <string name="SOS_OUTOFFUEL_Reward">Большое спасибо! Возьмите это в знак благодарности.</string>
     <string name="SOS_OUTOFFUEL_ACTION_Give">Поделиться с ними топливом</string>
@@ -94,7 +85,6 @@
     <string name="Beacon_Merchant_Loot">Большая часть товаров была уничтожена в бою, но нам все же удалось спасти кое-что ценное.</string>
     <string name="Quest_ComingSoon">Эта история еще не дописана. Она скоро продолжится.</string>
     <string name="Condition_GoToStar">Отправляйтесь в систему $1.</string>
-    <string name="SOS_EMPTY_Message">Мы прибыли на место но не обнаружили ничего интересного.</string>
     <string name="HappyEaster_Message1">Приветствую, командир! Давно не виделись! Поздравляю с пасхой! Вот ваше яйцо.</string>
     <string name="HappyEaster_Message2">Приветствую, командир! Не беспокойтесь, ничего не случилось. Всего лишь хотел поздравить вас с пасхой. Вот ваше яйцо.</string>
     <string name="HappyEaster_Message3">Приветствую, командир! У меня для вас посылка. Поздравляю с пасхой!</string>

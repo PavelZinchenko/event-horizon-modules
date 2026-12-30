@@ -147,10 +147,6 @@
 <string name="DroneBay_M_A1">Hangar de drones A1</string>
 <string name="DroneBay_S_81">Hangar de drones M81 pequeno</string>
 <string name="DroneBay_M_81">Hangar de drones M81</string>
-<string name="DroneControlUnit">Unidade de controlo de drones</string>
-<string name="DroneDamageAmplifier">Amplificador de dano para drones</string>
-<string name="DroneNavigationComputer">Computador de navegação para drones</string>
-<string name="DroneFactory">Fábrica de drones</string>
 <string name="Pulsar_M_1">Pulsar</string>
 <string name="Pulsar_M_2">Pulsar M2</string>
 <string name="AntiMatterBomb_L_1">Bomba pesada anti-matéria</string>

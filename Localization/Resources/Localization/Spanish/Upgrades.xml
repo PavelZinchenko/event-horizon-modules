@@ -47,5 +47,5 @@
     <string name="ShieldRechargeNode">Escudos acelerados</string>
     <string name="ShieldRechargeDesc">Los escudos de energía se recargan un $1% más rápido</string>
     <string name="ExceedTheLimitsNode">Superar los límites</string>
-    <string name="ExceedTheLimitsDesc">El nivel de tus naves ya no está limitado a 100</string>
+    <string name="ExceedTheLimitsDesc">El nivel de tus naves ya no está limitado a $1</string>
 </resources>

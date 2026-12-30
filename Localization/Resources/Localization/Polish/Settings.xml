@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-    <string name="Language">Polski</string>
     <string name="LanguageLabel">Język:</string>
-    <string name="CombatLabel">Walka</string>
-    <string name="AudioLabel">Audio</string>
-    <string name="OtherLabel">Inne</string>
-    <string name="SavedGameLabel">Zapisane stany gry</string>
     <string name="MenuNewGame">Nowa gra</string>
     <string name="MenuContinueGame">Kontynuuj</string>
     <string name="MenuCombat">Szybka bitwa</string>
@@ -15,8 +10,6 @@
     <string name="DeleteConfirmationText">Czy na pewno chcesz usunąć stan gry? (twoje zakupy zostaną zapisane)</string>
     <string name="RefreshGames">Odśwież</string>
     <string name="Configure">Konfiguracja</string>
-    <string name="PowerSavingMode">Tryb oszczędzania baterii</string>
-    <string name="QuickTravel">Animacja Szybkiej Podróży</string>
     <string name="CenterOnPlayer">Wyśrodkuj na graczu</string>
     <string name="CameraZoom">Przybliż</string>
     <string name="ShowDamageNumbers">Pokaż obrażenia</string>
@@ -34,7 +27,6 @@
     <string name="EnableAutoSave">Automatycznie zapisuj grę w chmurze</string>
     <string name="GameLoadingText">Ładowanie...</string>
     <string name="GameSavingText">Zapisywanie...</string>
-    <string name="AutoSave">Autozapis</string>
     <string name="ControlsJoystick">Joystick</string>
     <string name="ControlsThrust">Przód</string>
     <string name="ControlsLeft">Lewo</string>
@@ -51,10 +43,8 @@
     <string name="SlideToMove">Steruj statkiem przesuwając palcem po ekranie</string>
     <string name="UseJoystickForThrust">Steruj silnikiem używając joysticka</string>
     <string name="StopWhenShooting">Wyłązca silnik w czasie ostrzału</string>
-    <string name="AutoLaunchDrones">Automatycznie aktywuj drony</string>
     <string name="SignIn">Zaloguj</string>
     <string name="SignOut">Wyloguj</string>
-    <string name="Achievements">Osiągnięcia</string>
     <string name="Difficulty">Poziom trudności</string>
     <string name="GameDifficultyInfo">Wyższe poziomy trudności sprawiają, że wrogowie stają się potężniejsi, ale zwiększa także pozostawiane przez nich łupy. Po rozpoczęciu gry nie można zmienić poziomu trudności.</string>
     <string name="CombatDifficultyInfo">Wyższy poziom trudności sprawi, że wrogowie będą potężniejsi.</string>

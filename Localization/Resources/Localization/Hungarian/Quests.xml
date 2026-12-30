@@ -20,8 +20,6 @@
     <string name="PIRATES_ACTION_Ignore">Mellőzés</string>
     <string name="MessageCombatReward">Némi zsákmányra tettünk szert a csatát követően.</string>
     <string name="ACTION_Continue">Folytatás</string>
-    <string name="TUTORIAL_NAME">Bevezető</string>
-    <string name="TUTORIAL_DESCRIPTION">Ha újonc vagy a játékban, ajánlott először a bevezetőt befejezni.</string>
     <string name="TUTORIAL_Start">Üdvözlet, Parancsnok! Ön lett kinevezve az űrexpedíció vezetésére. Mindenekelőtt azonban engedje meg, hogy ismertessem küldetése alapjait.</string>
     <string name="TUTORIAL_Info1">Az Ön anyahajója, az Event Horizon, egy hiperhajtóművel van felszerelve, mellyel a csillagközi térben mozoghat.</string>
     <string name="TUTORIAL_Training">Ugyancsak képes számos hadihajót is szállítani, ha támadás érné. Kívánja őket élesben is kipróbálni?</string>
@@ -35,13 +33,6 @@
     <string name="WORM_Message">Egy óriási űrféreg került az utunkba. Veszélyesnek látszik. Mit tegyünk?</string>
     <string name="WORM_ACTION_Attack">Támadás</string>
     <string name="WORM_ACTION_Ignore">Összetűzés kerülése</string>
-    <string name="SOS_Message">Jeladást észleltünk.</string>
-    <string name="SOS_ACTION_Respond">Utazás a jeladás forrásához \n($1 üzemanyag szükséges)</string>
-    <string name="SOS_ACTION_Ignore">Mellőzés</string>
-    <string name="SOS_DEADSHIP_Message">Megtaláltuk a megsebzett hajót. Elhagyatottnak tűnik.</string>
-    <string name="SOS_DEADSHIP_Salvaged">Találtunk valami hasznosat.</string>
-    <string name="SOS_DEADSHIP_ACTION_Repair">Hajó javítása\n($1 ${1|kredit|kredit} szükséges)</string>
-    <string name="SOS_DEADSHIP_ACTION_Salvage">Átkutatás felszerelésért</string>
     <string name="SOS_OUTOFFUEL_Message">Üdvözlet! Kifogyott az üzemanyagunk és a rendszerben ragadtunk. Kisegítenél minket?</string>
     <string name="SOS_OUTOFFUEL_Reward">Köszönjük! Fogadd el ezt hálánk jeléül.</string>
     <string name="SOS_OUTOFFUEL_ACTION_Give">Üzemanyag adása</string>
@@ -96,7 +87,6 @@
     <string name="Beacon_Merchant_Loot">Az áruk nagy része elpusztult a csatában, valami hasznosat azonban sikerült megmenteni.</string>
     <string name="Quest_ComingSoon">Ez a történet még nincs kész. Hamarosan folytatódik.</string>
     <string name="Condition_GoToStar">Utazás a $1 csillagrendszerhez.</string>
-    <string name="SOS_EMPTY_Message">Megérkeztünk az úti célhoz de nem találtunk semmit.</string>
     <string name="HappyEaster_Message1">Kapitány! Jó újra látni. Kellemes húsvétot! Itt a tojása.</string>
     <string name="HappyEaster_Message2">Kapitány! Ne aggódjon, nem történt semmi. Csupán kellemes húsvétot jöttem kívánni. Itt a megérdemelt tojása.</string>
     <string name="HappyEaster_Message3">Üdvözlet, Parancsnok, küldeményt hoztam Önnek. Kellemes húsvétot!</string>

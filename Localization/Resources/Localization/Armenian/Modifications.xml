@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-    <string name="HitPointsMod">Կենսունակության միավորներ</string>
+    <string name="HitPointsMod">Կենսունակության միավորներ $1</string>
     <string name="DefenseMod">Պաշտպանություն $1</string>
-    <string name="WeightMod">Ծանրություն</string>
+    <string name="WeightMod">Ծանրություն $1</string>
     <string name="EnergyCostMod">Էներգիայի Արժեք $1</string>
     <string name="DamageMod">Վնասի չափը $1</string>
     <string name="CooldownMod">Վերալիցքավորման Ժամանակ $1</string>
@@ -23,7 +23,6 @@
     <string name="Ship_HeatDefense">Բարձր ջերմության դիմադրություն</string>
     <string name="Ship_KineticDefense">Բարձր կինետիկ դիմադրություն</string>
     <string name="Ship_EnergyDefense">Բարձր էներգիայի դիմադրություն</string>
-    <string name="Ship_ExtraBlueCells">Լրացուցիչ սարքավորումներ շլիցներ</string>
     <string name="Ship_Lightweight">Նավի հիմնական քաշը կրճատվել է $1%</string>
-    <string name="Ship_Infected">$ 1% ավելի քիչ զրահ, վերականգնում է $2% / վրկ</string>
+    <string name="Ship_Infected">$1% ավելի քիչ զրահ, վերականգնում է $2% / վրկ</string>
 </resources>

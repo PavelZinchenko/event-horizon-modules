@@ -24,9 +24,8 @@ Hasar $2</string>
     <string name="Ship_HeatDefense">Artırılmış ısı direnci</string>
     <string name="Ship_KineticDefense">Artırılımış kinetik direnci</string>
     <string name="Ship_EnergyDefense">Artırılmış enerji direnci</string>
-    <string name="Ship_ExtraBlueCells">Ekstra ekipman yeri</string>
     <string name="Ship_Lightweight">Geminin temel ağırlığı $1% azaltıldı</string>
     <string name="Ship_Infected">$1% daha az zırh, yenileme $2% / sn</string>
     <string name="Ship_UnlimitedRespawn">Savaş başına $1 defaya kadar yeniden doğabilir</string>
-    <string name="Ship_WeaponClassMod">Gemi her türlü silahla donatılabilir</string>
+    <string name="Ship_WeaponClassMod">Gemi her türlü silahla donatılabilir, ancak $1% daha az hasar verir</string>
 </resources>

@@ -368,14 +368,12 @@
   <string name="ClusterTorpedo">Cluster Torpedo</string>
   <string name="HeavyLightningCannon">Heavy Lightning Cannon</string>
   <string name="GreenLightning">Oblivion Cannon</string>
-  <string name="HeavyLightningCannon">Heavy Lightning Cannon</string>
-  <string name="HeavyLightningCannon">Heavy Lightning Cannon</string>
   <string name="BionicArmor_S">Light Bionic Armor</string>
   <string name="BionicArmor_M">Bionic Armor</string>
   <string name="BionicArmor_L">Heavy Bionic Armor</string>
-  <string name="ClonningCenter_S">Small Clonning Center</string>
-  <string name="ClonningCenter_M">Clonning Center</string>
-  <string name="ClonningCenter_L">Large Clonning Center</string>
+  <string name="ClonningCenter_S">Small Cloning Center</string>
+  <string name="ClonningCenter_M">Cloning Center</string>
+  <string name="ClonningCenter_L">Large Cloning Center</string>
   <string name="InfinityStone_S">Infinity Stone</string>
   <string name="EcmDroneBay_S">Small ECM Drone Bay</string>
   <string name="EcmDroneBay_M">ECM Drone Bay</string>
@@ -400,7 +398,6 @@
   <string name="WraithMissile">Wraith Missile</string>
   <string name="WraithMissile_L">Heavy Wraith Missile</string>
   <string name="StickyBomb">Sticky Bomb</string>
-  <string name="GravityShield">Repulsion Field Generator</string>
   <string name="GravityBomb">Gravity Bomb</string>
   <string name="Sentinel">Sentinel</string>
   <string name="TitaniumArmor_T">Capital Titanium Armor</string>

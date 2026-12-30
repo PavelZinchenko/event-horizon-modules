@@ -21,8 +21,6 @@
     <string name="PIRATES_ACTION_Ignore">Ignorar</string>
     <string name="MessageCombatReward">Recibimos un botín después de la batalla.</string>
     <string name="ACTION_Continue">Continuar</string>
-    <string name="TUTORIAL_NAME">Tutorial</string>
-    <string name="TUTORIAL_DESCRIPTION">Si es la primera vez que juegas, te recomendamos que juegues primero al tutorial.</string>
     <string name="TUTORIAL_Start">Saludos, Comandante. Has sido asignado para liderar la expedición al espacio profundo. Pero primero, te enseñaré lo básico de tu misión.</string>
     <string name="TUTORIAL_Info1">Tu nave está equipada con un hipermotor, que te permite atravesar las estrellas.</string>
     <string name="TUTORIAL_Training">También puede transportar varias naves de combate, en caso de encontrar hostiles. ¿Quieres probarlas en acción?</string>
@@ -36,13 +34,6 @@
     <string name="WORM_Message">Hemos encontrado un gusano espacial gigante. Parece ser peligroso. ¿Qué debemos hacer?</string>
     <string name="WORM_ACTION_Attack">Atacar</string>
     <string name="WORM_ACTION_Ignore">Ignorar</string>
-    <string name="SOS_Message">Hemos detectado señal de baliza.</string>
-    <string name="SOS_ACTION_Respond">Ir a la ubicación de la baliza\n($1 combustible necesario)</string>
-    <string name="SOS_ACTION_Ignore">Ignorar</string>
-    <string name="SOS_DEADSHIP_Message">Encontramos una nave gravemente dañada. Parece abandonada.</string>
-    <string name="SOS_DEADSHIP_Salvaged">Hemos encontrado algo útil.</string>
-    <string name="SOS_DEADSHIP_ACTION_Repair">Intentar reparar\n($1 ${1|crédito requerido|créditos requeridos})</string>
-    <string name="SOS_DEADSHIP_ACTION_Salvage">Buscar objetos útiles</string>
     <string name="SOS_OUTOFFUEL_Message">¡Saludos! Nos quedamos sin combustible y no podemos salir de este sistema. ¿Podría ayudarnos?</string>
     <string name="SOS_OUTOFFUEL_Reward">Muchas gracias. Toma esto como recompensa.</string>
     <string name="SOS_OUTOFFUEL_ACTION_Give">Darles algo de combustible</string>
@@ -97,7 +88,6 @@
     <string name="Beacon_Merchant_Loot">La mayoría de los bienes fueron destruidos durante la batalla, sin embargo, lograste rescatar algo útil.</string>
     <string name="Quest_ComingSoon">Esta historia aún no se ha completado. Continuará pronto.</string>
     <string name="Condition_GoToStar">Ir al sistema estelar $1.</string>
-    <string name="SOS_EMPTY_Message">Llegamos al destino pero no encontramos nada interesante.</string>
     <string name="HappyEaster_Message1">¡Hola capitán! ¡Cuánto tiempo sin vernos! ¡Que tengas una Pascua llena de huevos! Aquí está tu huevo.</string>
     <string name="HappyEaster_Message2">¡Hola capitán! No te preocupes, no ha pasado nada. Sólo quiero desearte feliz Pascua. Aquí tienes tu huevo.</string>
     <string name="HappyEaster_Message3">Saludos, Comandante. Tengo una entrega para ti. ¡Que tenga una Pascua llena de huevos!</string>

@@ -24,9 +24,8 @@
     <string name="Ship_HeatDefense">增加热能抗性</string>
     <string name="Ship_KineticDefense">增加动能抗性</string>
     <string name="Ship_EnergyDefense">增加能量抗性</string>
-    <string name="Ship_ExtraBlueCells">额外装备槽位</string>
     <string name="Ship_Lightweight">船体基础重量减轻 $1%</string>
     <string name="Ship_Infected">减少$1%装甲值，但每秒回复装甲值的$2%</string>
     <string name="Ship_UnlimitedRespawn">每场战斗中的复活次数提升至$1${1|次|次}</string>
-    <string name="Ship_WeaponClassMod">这艘船可以装备任意类型的武器</string>
+    <string name="Ship_WeaponClassMod">这艘船可以装备任意类型的武器，但伤害降低$1%</string>
 </resources>

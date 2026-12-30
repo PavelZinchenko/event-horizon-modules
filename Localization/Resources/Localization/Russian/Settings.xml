@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-    <string name="Language">Русский</string>
     <string name="LanguageLabel">Язык:</string>
-    <string name="CombatLabel">Режим боя</string>
-    <string name="AudioLabel">Аудио</string>
-    <string name="OtherLabel">Прочее</string>
-    <string name="SavedGameLabel">Сохранения</string>
     <string name="MenuNewGame">Новая игра</string>
     <string name="MenuContinueGame">Продолжить</string>
     <string name="MenuCombat">Быстрый бой</string>
@@ -15,9 +10,7 @@
     <string name="DeleteConfirmationText">Вы точно хотите начать игру сначала? (Ваши покупки сохранятся)</string>
     <string name="RefreshGames">Обновить</string>
     <string name="Configure">Настроить</string>
-    <string name="PowerSavingMode">Режим экономии энергии</string>
     <string name="RunInBackground">Продолжать работу когда окно не активно</string>
-    <string name="QuickTravel">Быстрая анимация полета</string>
     <string name="CenterOnPlayer">Игрок всегда в центре</string>
     <string name="CameraZoom">Масштаб</string>
     <string name="ShowDamageNumbers">Показывать урон</string>
@@ -36,7 +29,6 @@
     <string name="EnableAutoSave">Автосохранение в облаке</string>
     <string name="GameLoadingText">Игра загружается...</string>
     <string name="GameSavingText">Игра сохраняется...</string>
-    <string name="AutoSave">Автосохранение</string>
     <string name="ControlsJoystick">Джойстик</string>
     <string name="ControlsThrust">Вперед</string>
     <string name="ControlsLeft">Влево</string>
@@ -53,13 +45,11 @@
     <string name="SlideToMove">Управлять кораблем, двигая пальцем по экрану</string>
     <string name="UseJoystickForThrust">Управлять двигателем при помощи джойстика</string>
     <string name="StopWhenShooting">Отключать двигатель при стрельбе</string>
-    <string name="AutoLaunchDrones">Запускать дронов автоматически</string>
     <string name="FloatingJoystick">Плавающий джойстик</string>
     <string name="FixedZoom">Фиксированная камера</string>
     <string name="GraphicsQuality">Качество графики</string>
     <string name="SignIn">Войти</string>
     <string name="SignOut">Выйти</string>
-    <string name="Achievements">Достижения</string>
     <string name="Difficulty">Выберите сложность</string>
     <string name="GameDifficultyInfo">Чем выше сложность, тем сильнее противники, но и награда выше. Вы сможете изменить сложность только начав игру сначала.</string>
     <string name="CombatDifficultyInfo">Чем выше сложность, тем сильнее противники.</string>

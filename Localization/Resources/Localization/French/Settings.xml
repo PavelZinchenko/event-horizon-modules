@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-    <string name="Language">Français</string>
     <string name="LanguageLabel">Langue :</string>
-    <string name="CombatLabel">Combat</string>
-    <string name="AudioLabel">Audio</string>
-    <string name="OtherLabel">Autre</string>
-    <string name="SavedGameLabel">Partie sauvegardée</string>
     <string name="MenuNewGame">Nouvelle partie</string>
     <string name="MenuContinueGame">Reprendre la partie</string>
     <string name="MenuCombat">Combat rapide</string>
@@ -15,9 +10,7 @@
     <string name="DeleteConfirmationText">Voulez-vous vraiment supprimer votre partie en cours ? (Vos achats seront préservés)</string>
     <string name="RefreshGames">Rafraîchir</string>
     <string name="Configure">Configuration</string>
-    <string name="PowerSavingMode">Mode économie d\'énergie</string>
     <string name="RunInBackground">Lancer le jeu en arrière-plan</string>
-    <string name="QuickTravel">Animation de voyage rapide</string>
     <string name="CenterOnPlayer">Centrer sur le joueur</string>
     <string name="CameraZoom">Zoom</string>
     <string name="ShowDamageNumbers">Afficher les dégâts</string>
@@ -35,7 +28,6 @@
     <string name="EnableAutoSave">Sauvegarder automatiquement vers le cloud</string>
     <string name="GameLoadingText">Chargement...</string>
     <string name="GameSavingText">Sauvegarde de la partie</string>
-    <string name="AutoSave">Sauvegarde automatique</string>
     <string name="ControlsJoystick">Joystick</string>
     <string name="ControlsThrust">Avant</string>
     <string name="ControlsLeft">Tourner à gauche</string>
@@ -52,10 +44,8 @@
     <string name="SlideToMove">Bouger le vaisseau en glissant le doigt à travers l\'écran</string>
     <string name="UseJoystickForThrust">Contrôler les moteurs avec le joystick</string>
     <string name="StopWhenShooting">Désactiver les moteurs lors du tir</string>
-    <string name="AutoLaunchDrones">Lancer les drones automatiquement</string>
     <string name="SignIn">Connexion</string>
     <string name="SignOut">Déconnexion</string>
-    <string name="Achievements">Succès</string>
     <string name="Difficulty">Niveau de difficulté</string>
     <string name="GameDifficultyInfo">Un niveau de difficulté plus élevé rend les ennemis plus fort, mais rapporte aussi davantage de butin. Vous ne pouvez changer la difficulté sans commencer une nouvelle partie.</string>
     <string name="CombatDifficultyInfo">Un plus haut niveau de difficulté rendra les ennemis plus forts.</string>
@@ -64,8 +54,6 @@
     <string name="NoMods">Jeu original</string>
     <string name="AvailableMods">Modifications possibles:</string>
     <string name="LoadModConfirmation">Voulez-vous réellement continuer ? Chaque modification à sa propre partie sauvegardée.</string>
-    <string name="ResolutionLabel">Résolution</string>
-    <string name="WindowedMode">Fenêtré</string>
     <string name="KeyTurnLeft">Tournez à gauche</string>
     <string name="KeyTurnRight">Tournez à droite</string>
     <string name="KeyForward">Avancer</string>

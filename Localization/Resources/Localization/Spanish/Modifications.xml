@@ -23,7 +23,6 @@
     <string name="Ship_HeatDefense">Mayor resistencia térmica</string>
     <string name="Ship_KineticDefense">Mayor resistencia cinética</string>
     <string name="Ship_EnergyDefense">Mayor resistencia energética</string>
-    <string name="Ship_ExtraBlueCells">Ranuras de equipamiento adicionales</string>
     <string name="Ship_Lightweight">Peso de la nave reducido en $1%</string>
     <string name="Ship_Infected">$1% menos de armadura, regenera $2% / seg</string>
     <string name="Ship_UnlimitedRespawn">Puede reaparecer hasta $1 ${1|vez|veces} por combate</string>

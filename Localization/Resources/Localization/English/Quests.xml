@@ -21,8 +21,6 @@
     <string name="PIRATES_ACTION_Ignore">Ignore</string>
     <string name="MessageCombatReward">We received some loot after battle.</string>
     <string name="ACTION_Continue">Continue</string>
-    <string name="TUTORIAL_NAME">Tutorial</string>
-    <string name="TUTORIAL_DESCRIPTION">If you are playing for the first time, it is recommended that you play the tutorial first.</string>
     <string name="TUTORIAL_Start">Greetings, Commander. You have been assigned to lead the deep space expedition. But first, I will teach you the basics of your mission.</string>
     <string name="TUTORIAL_Info1">Your ship is equipped with a hyperdrive, which allows you to traverse the stars.</string>
     <string name="TUTORIAL_Training">It can also carry several combat ships, in case you encounter hostiles. Would you like to try them in action?</string>
@@ -36,13 +34,6 @@
     <string name="WORM_Message">We have found a giant space worm. It seems to be dangerous. What should we do?</string>
     <string name="WORM_ACTION_Attack">Attack</string>
     <string name="WORM_ACTION_Ignore">Ignore</string>
-    <string name="SOS_Message">We have detected beacon signal.</string>
-    <string name="SOS_ACTION_Respond">Go to the beacon location\n($1 fuel required)</string>
-    <string name="SOS_ACTION_Ignore">Ignore</string>
-    <string name="SOS_DEADSHIP_Message">We found the badly damaged ship. It seems abandoned.</string>
-    <string name="SOS_DEADSHIP_Salvaged">We found something useful.</string>
-    <string name="SOS_DEADSHIP_ACTION_Repair">Try to repair it\n($1 ${1|credit|credits} reqired)</string>
-    <string name="SOS_DEADSHIP_ACTION_Salvage">Search for useful items</string>
     <string name="SOS_OUTOFFUEL_Message">Greetings! We ran out of fuel and can\'t get out of this system. Could you help us out?</string>
     <string name="SOS_OUTOFFUEL_Reward">Thank you very much! Take this as a reward.</string>
     <string name="SOS_OUTOFFUEL_ACTION_Give">Give them some fuel</string>
@@ -56,8 +47,8 @@
     <string name="Mission_DestroyPirates_Completed">Good job. We appreciate your help.</string>
     <string name="Mission_DestroyPirates_Failed">You have failed your mission.</string>
     <string name="Mission_Resources">Critical resources</string>
-    <string name="Mission_Resources_Intro">We lack some critical resources. We\'d really appreciate if you could find them for us.</string>
-    <string name="Mission_Resources_Completed">We are very greatful for the resources. We will always remember this.</string>
+    <string name="Mission_Resources_Intro">We lack some critical resources. We\'d really appreciate it if you could find them for us.</string>
+    <string name="Mission_Resources_Completed">We are very grateful for the resources. We will always remember this.</string>
     <string name="Action_Accept">Accept</string>
     <string name="Action_Decline">Decline</string>
     <string name="Action_GiveMoney">Give Money</string>
@@ -70,15 +61,15 @@
     <string name="Quest_Tutorial">Tutorial</string>
     <string name="Quest_JanSalo">Fellow traveller</string>
     <string name="JanSalo_1_Description">Jan Salo has joined us, hopefully not for long...</string>
-    <string name="JanSalo_1_Intro">Greetings, Commander. I am a travelling merchant who has lost his comrades. Would you mind if join you for a while?</string>
-    <string name="JanSalo_1_Message1">I won\'t make any troubles. I promise.</string>
+    <string name="JanSalo_1_Intro">Greetings, Commander. I am a travelling merchant who has lost his comrades. Would you mind if I join you for a while?</string>
+    <string name="JanSalo_1_Message1">I won\'t make any trouble. I promise.</string>
     <string name="JanSalo_1_Message2">I know a lot. I can be useful to you.</string>
     <string name="JanSalo_1_Message3">It\'s too dangerous to travel alone. How can you be so cruel?</string>
     <string name="JanSalo_1_End">Thank you for everything, captain. From now on, we will go our separate ways. I have a farewell present for you. I bought it a long time ago, and I still don\'t know its purpose.</string>
     <string name="JanSalo_2_Intro">Good day, commander. Unfortunately, I ran out of fuel. Could you let me use some of yours?</string>
     <string name="JanSalo_2_Message1">I\'ll pay you back soon. I promise.</string>
     <string name="JanSalo_2_Message2">Don\'t leave me here! I\'ll die!</string>
-    <string name="JanSalo_3_Attack">One of your men owe us some money. It\'s time to pay back!</string>
+    <string name="JanSalo_3_Attack">One of your men owes us some money. It\'s time to pay back!</string>
     <string name="JanSalo_3_Message1">I don\'t know these guys. Don\'t let them kill me!</string>
     <string name="JanSalo_3_Message2">Thank you so much! I owe you my life.</string>
     <string name="JanSalo_3_Failure">Fine, we will take this. Don\'t ever let us cross paths again.</string>
@@ -97,7 +88,6 @@
     <string name="Beacon_Merchant_Loot">Most of the goods were destroyed during the battle, however, you managed to rescue something useful.</string>
     <string name="Quest_ComingSoon">This story has not been completed yet. It will continue soon.</string>
     <string name="Condition_GoToStar">Go to $1 star system.</string>
-    <string name="SOS_EMPTY_Message">We arrived at the destination but did not find anything interesting.</string>
     <string name="HappyEaster_Message1">Hey captain! Long time no see! Have an egg-celent Easter! Here is your egg.</string>
     <string name="HappyEaster_Message2">Hey captain! Don\'t worry, nothing has happened. I just want to wish you happy Easter. Here is your egg.</string>
     <string name="HappyEaster_Message3">Greetings, Commander. I have a delivery for you. Have an egg-celent Easter!</string>
@@ -109,7 +99,7 @@
     <string name="Mission_Delivery_Failed">Cargo lost in space. Colony faces dire consequences. Reputation tarnished.</string>
 
     <string name="Quest_Covid">COVID-6019</string>
-    <string name="Covidr_Message1">I send you an urgent appeal for help. We are faced with the unknown enemy. We won't last long...</string>
+    <string name="Covidr_Message1">I send you an urgent appeal for help. We are faced with an unknown enemy. We won't last long...</string>
     <string name="Covidr_Message2">We are under attack.</string>
     <string name="Covidr_Message3">We are very grateful, Commander. Our nation will never forget that.</string>
 
