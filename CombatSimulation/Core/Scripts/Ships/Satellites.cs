@@ -151,7 +151,7 @@ namespace CombatSimulation.Core
         // The spawn identity source of a satellite: no device has this index.
         private const uint SpawnSource = uint.MaxValue;
 
-        // After the ship pose is set. Legacy SatelliteFactory starts each satellite at the ship centre and heading, at rest.
+        // After the ship pose is set. Each satellite starts at the ship centre and its rest heading, at rest.
         // Only a destructible satellite gets its shapes and an entity of its own.
         public static void Add(BattleWorld world, ShipEntity ship)
         {
@@ -174,7 +174,7 @@ namespace CombatSimulation.Core
                 satellite.Body = physics.CreateBody(new BodyDef
                 {
                     Position = physics.GetPosition(ship.Body),
-                    Angle = physics.GetAngle(ship.Body),
+                    Angle = physics.GetAngle(ship.Body) + definition.Angle,
                     Mass = definition.Mass,
                 });
 
@@ -222,7 +222,7 @@ namespace CombatSimulation.Core
         }
 
         // Stage 2, before the barrels and devices: Frontier DestructibleSatellite.FakeRespawn moves the satellite to the
-        // ship centre and heading with full hit points; it then steers to its slot.
+        // ship centre and its rest heading with full hit points; it then steers to its slot.
         public static void Respawn(BattleWorld world, ShipEntity ship)
         {
             for (var i = 0; i < ship.Definition.Satellites.Count; ++i)
@@ -233,7 +233,8 @@ namespace CombatSimulation.Core
                 satellite.Destroyed = false;
                 satellite.HitPoints = satellite.Definition.HitPoints;
                 satellite.Damage = 0f;
-                physics.SetPose(satellite.Body, physics.GetPosition(ship.Body), physics.GetAngle(ship.Body));
+                physics.SetPose(satellite.Body, physics.GetPosition(ship.Body),
+                    physics.GetAngle(ship.Body) + satellite.Definition.Angle);
                 foreach (var shape in satellite.Shapes) physics.SetShapeFilter(shape, Filter(ship, satellite));
                 world.Events.Add(BattleEvent.SatelliteChange(world.BattleId, world.Tick, world.Events.Count, ship, i,
                     physics.GetPosition(satellite.Body), false, world.Authority(ship.Owner)));

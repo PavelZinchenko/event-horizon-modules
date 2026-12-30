@@ -523,8 +523,8 @@ A `BarrelDefinition` names its carrier: `Hull` or a satellite index. Its positio
 2. **Kinds.** Legacy `SatelliteFactory` rules. An arc of at least 5° below 360° without an image makes an aiming satellite:
    its one barrel is fixed (arc 0) and the whole satellite turns. Any other satellite keeps the ship heading plus its rest
    heading; an auto-aiming barrel on it turns as a hull barrel, relative to the satellite.
-3. **Body.** Each satellite is a physics body without a shape, created at the ship centre and heading when the ship gets
-   its pose. Stage 4, after the engines, sets its velocities (legacy `UnitExtensions.MoveTowards`): the ship velocity plus
+3. **Body.** Each satellite is a physics body without a shape, created at the ship centre and its rest heading when the
+   ship gets its pose. Stage 4, after the engines, sets its velocities (legacy `UnitExtensions.MoveTowards`): the ship velocity plus
    the slot offset × 0.75 × w, and the heading error × 3 × w, with w = 1 / (√(1 + mass) − 1) and Unity's angular drag 0.05.
    More than 50 units from its slot, it jumps there. The ship's removal destroys the body.
 4. **Shots.** Projectiles, beams and attached ammunition leave from the satellite's present pose and inherit its velocity.
@@ -575,7 +575,7 @@ Examples. `$IronBall` (satellite 24): model scale 1.2, 37 cells, one turret barr
 
 | # | Situation | Result |
 | --- | --- | --- |
-| 1 | The ship spawns with `IronBall` | The satellite starts at the ship centre and steers to its slot |
+| 1 | The ship spawns with `IronBall` | The satellite starts at the ship centre, at its rest heading, and steers to its slot |
 | 2 | The ship turns 90° in place | The satellite swings after its slot with inertia; it never collides |
 | 3 | The ship warps 44 units | The satellite steers after it; beyond 50 units it jumps |
 | 4 | An enemy is behind the ship | The `IronBall` turret turns at 90°/s and fires from the satellite |
